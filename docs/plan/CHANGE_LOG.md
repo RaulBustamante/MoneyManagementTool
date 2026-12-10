@@ -1,0 +1,49 @@
+---
+type: change-log
+project: solvencia
+updated: 2026-12-10
+---
+
+# Change Log: Solvencia
+
+Bitácora de cambios de alcance. **Solo se agrega; nunca se borra ni se edita una entrada anterior** (única excepción, documentada abajo: la edición por privacidad del 10-dic, antes de la primera publicación).
+
+Regla: si el alcance cambia, se registra aquí **antes** de modificar cualquier otro documento. El dueño aprueba todos los cambios. Los que muevan una fecha de compromiso, sumen más de 8 h o entren a otra fase se revisan en el siguiente cierre del jueves.
+
+Formato: `[YYYY-MM-DD] TIPO: qué cambió | MOTIVO: por qué | IMPACTO: qué documentos, fechas u horas se tocan`
+
+---
+
+[2026-12-09] ALTA: Se crea el proyecto a partir de la hoja de cálculo anterior del usuario (18 pestañas), una retroalimentación externa sobre ella y una entrevista de descubrimiento de 4 rondas. Repositorio `MoneyManagementTool`, público por decisión del dueño. | MOTIVO: Poner orden al dinero desde ya. | IMPACTO: Se crean el paquete de planeación, el diseño (impeccable) y el prototipo.
+
+[2026-12-09] DECISIÓN DE ALCANCE: Cobro semanal, los jueves; la cifra principal es "Libre hasta el jueves". | MOTIVO: Así cobra el usuario. | IMPACTO: Motor (RN-02, RN-09) y diseño de Hoy.
+
+[2026-12-09] DECISIÓN DE ALCANCE: Arquitectura multiusuario desde el inicio, con registro cerrado. | MOTIVO: Puede volverse producto. | IMPACTO: D-05, NFR-05; la Fase 4 (producto) queda fuera de la línea base, con Go propio.
+
+[2026-12-09] DECISIÓN DE ALCANCE: Dos libros separados desde el MVP, Personal y negocio, con retiro de dueño y aportación entre ellos. | MOTIVO: Decisión del dueño. | IMPACTO: LIB-01 a LIB-05, NEG-01 a NEG-05, RN-08.
+
+[2026-12-09] DECISIÓN DE ALCANCE: Captura manual rápida durante un ciclo completo; la automatización se decide después, con datos. | MOTIVO: Decisión del dueño; evita construir integraciones antes de saber qué cuesta capturar. | IMPACTO: Importación y Banxico pasan a la Fase 2; avisos de bancos, al backlog.
+
+[2026-12-09] DECISIÓN DE ALCANCE: Sin conexión con otras apps del autor. | MOTIVO: Decisión del dueño. | IMPACTO: Fuera de alcance.
+
+[2026-12-09] DECISIÓN DE ALCANCE: Laravel API + React PWA en un servidor propio. | MOTIVO: Decisión del dueño. | IMPACTO: D-01 a D-03.
+
+[2026-12-09] DECISIÓN DE DISEÑO: Nombre visible "Solvencia" (en configuración), jade como único color de "libre", la app sigue el tema del teléfono y el brief se confirmó. | MOTIVO: Decisión del dueño con impeccable. | IMPACTO: PRODUCT.md, DESIGN.md, design-brief.md y prototipo.
+
+[2026-12-09] DECISIÓN DE ALCANCE: Línea base en dos entregas (Orden y Ciclo), Fase 2 (Estrategia) y Fase 3 (Patrimonio). | MOTIVO: El dueño aprobó el alcance propuesto. | IMPACTO: BUILD_PLAN.md.
+
+[2026-12-10] CAMBIO: Cada entrega tiene fecha meta y fecha de compromiso. | MOTIVO: El 9-dic se alcanzó dos veces el límite de uso de la cuenta. | IMPACTO: PROJECT_CHARTER.md y BUILD_PLAN.md (hitos).
+
+[2026-12-10] REVISIÓN: Revisión adversarial con 2 revisores independientes (consistencia; privacidad y exactitud financiera): 53 hallazgos, todos atendidos antes de publicar. | MOTIVO: Regla de la metodología: revisar antes de compartir. | IMPACTO: Todos los documentos del paquete, el método y el prototipo (detalle en las entradas siguientes).
+
+[2026-12-10] CAMBIO DE REGLAS: Tarjeta (reserva = máx(pago del estado, compras antes del corte) + compras después del corte; meses sin intereses apartan solo su mensualidad; cargos al corte), crédito por nómina registrado antes del descuento, cuentas de capital (RN-21), anulación con un solo mecanismo, ciclo que empieza al registrar el depósito, dólares valuados a hoy, reparto en dos capas, "Para ti" como tope, deuda cara por saldo que genera intereses y días de respaldo con los pagos esenciales. | MOTIVO: La revisión encontró cifras falsas posibles (tarjeta contada dos veces, meses sin intereses restados completos, un negativo falso cada jueves de cobro). | IMPACTO: REQUIREMENTS (RN-02 a RN-21), DATA_SOURCES, ARCHITECTURE (D-19 a D-25), UAT y METODO.
+
+[2026-12-10] CAMBIO DE ALCANCE: Se agregan PRE-01 (prestaciones por cobrar), AVI-05 (correo de respaldo), EST-03 (cierre mensual), INV-06 (ingreso pasivo), INV-07 (aportaciones a retiro) y NFR-12 (passkeys); TC-01 pasa a FX-01; el cierre agrega la conciliación como paso 1; los niveles 5 a 8 se calculan desde la Fase 3. | MOTIVO: Requisitos sin bloque, trabajo sin ID y colisión de IDs. | IMPACTO: REQUIREMENTS, BUILD_PLAN y UAT (de 40 a 57 casos; de 23 a 29 críticos).
+
+[2026-12-10] CAMBIO DE FECHAS: La Entrega 1 pasa de meta 16-dic a **meta vie 18-dic**; su compromiso (22-dic) no cambia. El esfuerzo sube de 174 a 183 h (MVP de 94 a 103 h) y se parten los bloques de más de 4 h. | MOTIVO: La capacidad declarada no cubría la meta. | IMPACTO: BUILD_PLAN (capacidad, ruta crítica, Gantt, hitos) y PROJECT_CHARTER.
+
+[2026-12-10] CAMBIO DEL MÉTODO: El fondo de ahorro con aportación patronal pasa a regla desde el nivel 1; el nivel 5 queda solo para el retiro deducible, con el requisito de permanencia; el art. 185 se describe como diferimiento; el colchón se mide en días de gasto; la avalancha se ordena por tasa ordinaria. | MOTIVO: Corrección financiera y fiscal de la revisión. | IMPACTO: METODO.md y prototipo (niveles).
+
+[2026-12-10] PRIVACIDAD: Antes de la primera publicación se quitaron del repo detalles de infraestructura, el perfil personal del dueño, su nombre en roles y las citas textuales de las entradas del 9-dic de esta bitácora; el libro de negocio se muestra como "Mi negocio" y cada captura lleva el rótulo "Datos de ejemplo". | MOTIVO: Repositorio público. | IMPACTO: ARCHITECTURE, PRODUCT, PROJECT_CHARTER, STAKEHOLDERS, RIESGOS, esta bitácora y el prototipo.
+
+[2026-12-10] DECISIÓN: El dueño autoriza instalar el entorno local (G1) con PHP 8.4, Composer y Node 22, usando el MySQL de su XAMPP (MariaDB 10.4) en lugar de Laragon, y pide que quede "tipo producción". | MOTIVO: Decisión del dueño. | IMPACTO: ARCHITECTURE (D-14), BUILD_PLAN (1.1) y GO-NO-GO (G1).

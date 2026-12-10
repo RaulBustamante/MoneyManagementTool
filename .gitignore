@@ -1,0 +1,59 @@
+# Secrets and environment files: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+auth.json
+
+# Real personal data never lives in this public repository
+*.xlsx
+*.xls
+*.xlsm
+*.ods
+datos-reales/
+privado/
+exports/
+backups/
+*.sql.gz
+*.dump
+*.sql
+*.csv
+*.pdf
+*.ofx
+*.qfx
+*.qif
+*.age
+*.gpg
+*.enc
+*.har
+rclone.conf
+capturas-reales/
+test-results/
+playwright-report/
+# Synthetic fixtures are allowed
+!tests/fixtures/**/*.csv
+!api/tests/fixtures/**/*.csv
+
+# Dependencies and builds
+/vendor/
+node_modules/
+/api/vendor/
+/app/node_modules/
+/app/dist/
+/public/build/
+/public/hot
+
+# Laravel runtime
+/storage/*.key
+/storage/logs/
+/bootstrap/cache/*.php
+
+# Tooling and OS
+.phpunit.result.cache
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log

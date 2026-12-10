@@ -1,0 +1,131 @@
+---
+type: architecture
+project: solvencia
+status: linea-base-propuesta
+updated: 2026-12-10
+---
+
+# Arquitectura: Solvencia
+
+> Repositorio público: este documento describe el diseño, no la infraestructura concreta. Nombres de servidor, accesos, versiones del sistema y pendientes de seguridad viven en las notas privadas del dueño.
+
+## 1. ¿Página web o aplicación?
+
+**App web instalable (PWA).** Se instala desde el navegador a la pantalla de inicio del celular, abre como app, recibe avisos push y captura sin señal. No pasa por tiendas: no hay revisiones, costos de publicación ni esperas para corregir algo. Es el patrón que el autor ya opera en otra app propia.
+
+## 2. Vista general
+
+```mermaid
+flowchart LR
+  subgraph Celular
+    PWA["React PWA<br/>(Vite + TypeScript)"]
+    SW["Service worker<br/>caché + cola sin red (IndexedDB)"]
+    RULES["Módulo de reglas compartido<br/>(mismas pruebas que el servidor)"]
+  end
+  subgraph Servidor["Servidor propio"]
+    WEB["Servidor web<br/>HTTPS"]
+    API["Laravel API<br/>(PHP)"]
+    Q["Cola y tareas programadas"]
+    DB[("MySQL<br/>base propia")]
+  end
+  BK[("Respaldo cifrado<br/>fuera del servidor")]
+  PUSH["Servicios de push<br/>(Apple / Google)"]
+  MAIL["Correo de respaldo"]
+
+  PWA <--> SW
+  PWA --- RULES
+  SW <-->|HTTPS| WEB --> API --> DB
+  Q --> DB
+  Q -->|VAPID| PUSH --> PWA
+  Q --> MAIL
+  Q --> BK
+```
+
+## 3. Decisiones
+
+| ID | Decisión | Alternativas | Por qué | Estado |
+|---|---|---|---|---|
+| D-01 | **PWA con Laravel API + React** | Laravel + Livewire; app nativa | Instalable, rápida, captura sin red y push. El autor ya opera este patrón | ✓ dueño, 9-dic |
+| D-02 | **Laravel 13 sobre PHP 8.4** | Versiones anteriores | Stack vigente que el autor ya usa | ✓ |
+| D-03 | **React + TypeScript + Vite**, service worker con cola en IndexedDB | Next.js; Livewire | Sin servidor de Node en producción: la PWA es estática | ✓ |
+| D-04 | **Partida doble y centavos enteros** | Saldos sueltos por cuenta | Hace imposible contar un peso dos veces y deja listos los estados financieros de la Fase 2 | ✓ |
+| D-05 | **Multiusuario desde el día uno.** Cada usuario es dueño de sus libros; todas las tablas llevan `user_id` o `ledger_id`; aislamiento con políticas y un *scope* global probado; registro cerrado por invitación | Un solo usuario | Puede volverse producto sin rehacer la base | ✓ |
+| D-06 | **Sanctum (cookie de sesión) + Fortify con segundo factor TOTP obligatorio**; llaves de acceso en la Fase 2 (NFR-12) | Solo contraseña | Son datos financieros: el segundo factor no es opcional | ✓ |
+| D-07 | **Cifrado por campo** (acreedores, instituciones, notas, nombres de compromisos) con *casts* cifrados. La `APP_KEY` vive solo en el entorno del proceso de Solvencia (archivo con permisos 600 de su usuario; la caché de configuración no es legible por otros usuarios), tiene copia de resguardo fuera del servidor y se rota con `APP_PREVIOUS_KEYS`. **Alcance honesto:** protege volcados y respaldos sueltos, no un servidor comprometido | Cifrado de disco solamente | Reduce el daño de una fuga de base o de respaldo | ✓ |
+| D-08 | **El servidor es la fuente de verdad; el cliente aplica las mismas reglas** (RN-02, RN-05, RN-13) con un módulo compartido que pasa las mismas pruebas (TC-001 a TC-005) y se concilia con el servidor al sincronizar. Sin datos suficientes, la cifra dice "Libre por actualizar" | El cliente solo resta | Una resta simple da cifras falsas con esenciales, tarjetas y gastos sin red | ✓ |
+| D-09 | **Web Push con VAPID** y **correo de respaldo** (AVI-05) | SMS; WhatsApp | Gratis y nativo. En iPhone exige la PWA instalada (iOS 16.4 o posterior); se prueba en el equipo del dueño (G5) | ✓ |
+| D-10 | **Despliegue aislado** en un servidor propio: usuario del sistema, proceso de PHP, base y usuario de base de datos con permisos solo sobre su base, sitio con HTTPS y script de despliegue | Contenedores | Patrón ya operado por el autor; no toca a otros sitios | ✓ |
+| D-11 | **Subdominio de un dominio propio** (detalle en las notas privadas) | Dominio nuevo | Costo cero hoy; si se vuelve producto, se muda a dominio propio con redirección | Por confirmar en el Go (G4) |
+| D-12 | **Respaldo diario cifrado con llave pública** (la privada vive fuera del servidor), copia fuera del servidor, retención de 30 días y prueba de restauración mensual | Solo respaldo del proveedor | Un respaldo robado no se puede leer | ✓ |
+| D-13 | **Repo público mientras se construye, sin licencia abierta** (todos los derechos reservados), sin datos reales; revisión automática de secretos antes de cada commit | Privado desde ya | Decisión del dueño; se recomienda hacerlo privado antes de que la app tenga datos reales | ✓ / revisable |
+| D-14 | **Entorno local tipo producción:** PHP 8.4 con `php.ini` de producción (OPcache, sin mostrar errores), Composer 2 y Node 22 LTS instalados en la PC; base de datos: el MySQL de XAMPP del dueño (MariaDB 10.4), con base y usuario propios. Producción usa MySQL 8: las migraciones y las pruebas de integración se corren también contra MySQL 8 antes de cada despliegue | Laragon; Docker / Sail | Decisión del dueño (10-dic): reutilizar su XAMPP sin tocarlo y dejar el entorno como en producción | ✓ dueño, 10-dic |
+| D-15 | **Pruebas:** Pest con al menos una prueba por regla de negocio (RN-01 a RN-21), Vitest en el cliente (incluido el módulo de reglas) y Playwright para los flujos críticos | Pruebas manuales | El motor de dinero no se libera sin sus pruebas en verde | ✓ |
+| D-16 | **Zona horaria del usuario** (`users.timezone`) en el dominio y UTC en la base | Hora del servidor | Ciclos y avisos correctos aunque cambie el horario de verano | ✓ |
+| D-17 | **Tipo de cambio manual en E1**; Banxico FIX en la Fase 2 (FX-01) | Banxico desde el inicio | Al principio el USD es ocasional | ✓ |
+| D-18 | **Nombres en configuración:** "Solvencia" y el nombre del libro de negocio (`config/brand.php`) | En el código | Cambiar un nombre cuesta un archivo | ✓ |
+
+### Decisiones de la revisión adversarial (10-dic)
+
+| ID | Decisión | Requisito |
+|---|---|---|
+| D-19 | **Tarjeta:** reserva por tarjeta = máx(pago del estado pendiente, apartado de compras antes del corte) + apartado de compras después del corte; nunca un pago más las compras que ya incluye. Los meses sin intereses fondean solo cada mensualidad. Los cargos del banco se registran al corte. Pagar es transferencia y consume el apartado en orden de antigüedad (`CardReserveCalculator`) | RN-02, RN-05, RN-07 |
+| D-20 | **Cuentas de capital** por libro (Patrimonio inicial, Aportaciones y Retiros del dueño) y transacciones ligadas por `transfer_group_id` | RN-21, LIB-04 |
+| D-21 | **Anular = marcar `voided_at`**: deja de contar en todo, incluidos apartados y compromisos. Sin contramovimientos ni borrado suave en transacciones y asientos | RN-18 |
+| D-22 | **El ciclo empieza al registrar el depósito**; los pagos que vencen el día de cobro cuentan en el ciclo que termina | RN-09 |
+| D-23 | **Reparto en dos capas** (obligado primero, porcentajes después); "Para ti" es tope, "Caridad" es apartado, el colchón es transferencia a la reserva e imprevistos se queda en el Libre | RN-11, RN-14 |
+| D-24 | **Formato:** pesos enteros en la interfaz y centavos solo cuando los hay; cálculos en centavos con redondeo al par y residuo al último renglón | NFR-01, NFR-09 |
+| D-25 | **Negocio:** el IVA cobrado es pasivo, no ingreso; el apartado de impuestos es IVA neto + ISR estimado según régimen; Profit First sobre lo cobrado sin IVA | NEG-01 a NEG-03 |
+
+## 4. Componentes
+
+### 4.1 API (Laravel)
+
+Controladores delgados, lógica en servicios y validación en Form Requests.
+
+| Módulo | Servicios principales | Requisitos |
+|---|---|---|
+| Acceso | Registro por invitación, 2FA y sesiones | NFR-03, NFR-05 |
+| Libros y cuentas | `LedgerService`, `AccountService`, capital y ajustes de saldo | LIB, CTA, RN-21 |
+| Movimientos | `TransactionService` (asientos que suman cero, anulación, idempotencia por `client_uuid`) | MOV, OFF-02, RN-18 |
+| Compromisos | `DebtService`, `CardStatementService`, `InstallmentService`, `PayrollDeductionService`, `ScheduleService` | COM, RN-05 a RN-07 |
+| Motor | `FreeMoneyCalculator`, `PayCycleService`, `FxService` | MOT, ALC, RN-02, RN-09, RN-10 |
+| Apartados y reglas | `EnvelopeService`, `AllocationService` (dos capas) | APA, RN-14 |
+| Prestaciones | `BenefitService` | PRE-01, ONB-03 |
+| Cierre | `CycleCloseService` (conciliación, reparto y snapshot inmutable), `ParetoService` | CIE |
+| Niveles | `LevelEvaluator`, `KpiService` | NIV, RN-15 a RN-17 |
+| Negocio | `BusinessLedgerService` (IVA, ISR, retiros y aportaciones) | NEG, D-25 |
+| Avisos | `PushNotifier`, `MailNotifier`, recordatorios programados | AVI |
+| Operación | Respaldo, restauración de prueba, revisión de seguridad | NFR-06 |
+
+### 4.2 Cliente (React PWA)
+
+Pantallas del [prototipo](../../prototype/): Hoy, Movimientos, Compromisos (y detalle de deuda), Plan, Cierre del jueves y Foto de hoy, más las hojas Registrar, ¿Me alcanza?, Abonar y Cómo salió. Los tokens de diseño salen de [DESIGN.md](../../DESIGN.md). Los contenedores llevan los datos, los componentes presentacionales solo pintan, y el módulo de reglas (D-08) es el mismo que prueba el servidor.
+
+### 4.3 Modelo de datos
+
+Ver [DATA_SOURCES.md](DATA_SOURCES.md).
+
+## 5. Entornos
+
+| Entorno | Dónde | Para qué |
+|---|---|---|
+| Local | PC del dueño (PHP 8.4, Node 22 y MariaDB de XAMPP) | Desarrollo y pruebas, solo con datos sintéticos |
+| Producción | Subdominio propio en un servidor propio | Uso real. Los datos reales solo existen aquí y en sus respaldos cifrados |
+
+No hay ambiente de pruebas en el servidor: cada entrega se prueba completa en local y se despliega con un script que puede revertir.
+
+## 6. Seguridad
+
+- Segundo factor obligatorio, límite de intentos, sesiones que expiran y cierre remoto de sesiones.
+- HTTPS con HSTS, CSP estricta, cookies `Secure` y `SameSite`, y CSRF en todo cambio de estado.
+- Cifrado por campo con el alcance de D-07; nada sensible en logs.
+- Base de datos con usuario propio y permisos solo sobre su base.
+- **Condición de seguridad previa a datos reales (G3):** se cumple antes de cargar el primer dato real. El detalle vive en las notas privadas del dueño.
+- Revisión automática de secretos antes de cada commit (hook con gitleaks) y protección contra secretos del propio GitHub.
+
+## 7. Operación
+
+- **Despliegue:** `git pull`, `composer install --no-dev`, migraciones, compilación del cliente, limpieza de cachés **antes** de reiniciar la cola, y reinicio.
+- **Revisiones mensuales:** restauración de prueba del respaldo y revisión de seguridad.
+- **Niveles de atención:** nivel 1, el dueño (uso y datos); nivel 2, Claude Code en sesión (correcciones, despliegue y restauración).
+- **Consumo acotado:** la app es ligera (sin procesos pesados) para convivir con otros sitios del servidor.

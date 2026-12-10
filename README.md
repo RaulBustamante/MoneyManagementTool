@@ -1,0 +1,58 @@
+# Solvencia
+
+**Tu director financiero de bolsillo.** Cuánto tienes libre hasta el jueves, qué vence y cuál es tu siguiente paso.
+
+> Repositorio `MoneyManagementTool` · nombre de producto **Solvencia** (vive en configuración).
+> **Estado:** planeación completa, revisada de forma adversarial, y prototipo navegable (10-dic-2026). Entorno de desarrollo en instalación; la Entrega 1 tiene meta el 18-dic.
+
+<p>
+  <img src="prototype/capturas/01-hoy-claro.png" alt="Pantalla Hoy en tema claro: Te quedan $1,600 libres hasta el jueves 17" width="230">
+  <img src="prototype/capturas/04-me-alcanza.png" alt="¿Me alcanza? en tema oscuro: con $380 te quedarían $1,220" width="230">
+  <img src="prototype/capturas/09-cierre-reparto.png" alt="Cierre del jueves: el cobro repartido en dos capas, sin pesos sin destino" width="230">
+</p>
+
+## Qué es
+
+Una app web instalable en el celular para administrar el dinero personal y el de un negocio propio como lo haría un director financiero, sobre tres ideas:
+
+1. **Números confiables.** Cada peso se aparta una sola vez. Lo esperado no se mezcla con lo recibido, el negocio no se mezcla con lo personal y una deuda nunca es ingreso.
+2. **Un orden de prioridades.** Ocho niveles, de "foto y control" a "deuda positiva y libertad", con criterios de salida medibles.
+3. **Un ciclo cerrado cada jueves.** Reparte el cobro, decide con "¿Me alcanza?", revisa la semana en tres cifras y elige un ajuste.
+
+El método completo, con los mejores libros de finanzas personales adaptados a México, está en **[docs/METODO.md](docs/METODO.md)**.
+
+## Documentos
+
+| Documento | Para qué |
+|---|---|
+| [PRODUCT.md](PRODUCT.md) | Usuarios, propósito, personalidad y principios de diseño (impeccable) |
+| [DESIGN.md](DESIGN.md) | Sistema visual: tokens, tipografía y componentes (impeccable) |
+| [docs/design-brief.md](docs/design-brief.md) | Brief de diseño confirmado |
+| [docs/METODO.md](docs/METODO.md) | El método: reglas, niveles, ciclo e indicadores |
+| [docs/plan/PROJECT_CHARTER.md](docs/plan/PROJECT_CHARTER.md) | Objetivo, problema, entregables, fuera de alcance y criterios de éxito |
+| [docs/plan/REQUIREMENTS.md](docs/plan/REQUIREMENTS.md) | Requisitos con ID, reglas de negocio y casos de uso |
+| [docs/plan/DATA_SOURCES.md](docs/plan/DATA_SOURCES.md) | Fuentes, modelo en partida doble y esquema |
+| [docs/plan/ARCHITECTURE.md](docs/plan/ARCHITECTURE.md) | Arquitectura y decisiones D-01 a D-25 |
+| [docs/plan/MOCKUPS.md](docs/plan/MOCKUPS.md) | Pantallas, flujos y estados |
+| [docs/plan/BUILD_PLAN.md](docs/plan/BUILD_PLAN.md) | Etapas, horas, hitos, ruta crítica y Gantt |
+| [docs/plan/RIESGOS.md](docs/plan/RIESGOS.md) | Registro de riesgos |
+| [docs/plan/STAKEHOLDERS.md](docs/plan/STAKEHOLDERS.md) | Interesados, RACI y comunicación |
+| [docs/plan/UAT_CHECKLIST.md](docs/plan/UAT_CHECKLIST.md) | 57 casos de aceptación (29 críticos) |
+| [docs/plan/GO-NO-GO.md](docs/plan/GO-NO-GO.md) | 12 checkpoints, condiciones y recomendación |
+| [docs/plan/CHANGE_LOG.md](docs/plan/CHANGE_LOG.md) | Bitácora de cambios de alcance |
+
+## Ver el prototipo
+
+Abre [`prototype/index.html`](prototype/) en el navegador, de preferencia con el modo de dispositivo móvil (390 × 844). Detalles en [prototype/README.md](prototype/README.md).
+
+## Stack (planeado)
+
+Laravel 13 (PHP 8.4) como API, React + TypeScript + Vite como PWA y MySQL 8, en un servidor propio. Partida doble con montos en centavos. Ver [ARCHITECTURE.md](docs/plan/ARCHITECTURE.md).
+
+## Privacidad
+
+Este repositorio es público mientras se construye. **No contiene datos reales de nadie:** el prototipo y las pruebas usan datos de ejemplo (rotulados así en cada captura), y ningún secreto ni detalle de infraestructura entra a git.
+
+## Licencia
+
+Todos los derechos reservados. El código es visible, pero no se otorga licencia de uso, copia ni distribución.

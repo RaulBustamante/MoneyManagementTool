@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Prototipo de Solvencia: cuánto tienes libre hasta el jueves, qué vence y cuál es tu siguiente paso. Datos ficticios.">
+  <title>Solvencia · prototipo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app" id="app" aria-live="off"></div>
+
+  <nav class="tabbar" id="tabbar" aria-label="Secciones">
+    <button class="tab" type="button" data-action="go" data-screen="hoy">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      Hoy
+    </button>
+    <button class="tab" type="button" data-action="go" data-screen="movimientos">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+      Movimientos
+    </button>
+    <button class="tab tab-add" type="button" data-action="open-sheet" data-sheet="registrar" aria-label="Registrar gasto">
+      <span class="tab-add-circle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+      Registrar
+    </button>
+    <button class="tab" type="button" data-action="go" data-screen="compromisos">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg>
+      Compromisos
+    </button>
+    <button class="tab" type="button" data-action="go" data-screen="plan">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg>
+      Plan
+    </button>
+  </nav>
+
+  <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-hidden="true"></section>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
