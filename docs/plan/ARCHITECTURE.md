@@ -58,7 +58,7 @@ flowchart LR
 | D-11 | **Subdominio de un dominio propio** (detalle en las notas privadas) | Dominio nuevo | Costo cero hoy; si se vuelve producto, se muda a dominio propio con redirección | Por confirmar en el Go (G4) |
 | D-12 | **Respaldo diario cifrado con llave pública** (la privada vive fuera del servidor), copia fuera del servidor, retención de 30 días y prueba de restauración mensual | Solo respaldo del proveedor | Un respaldo robado no se puede leer | ✓ |
 | D-13 | **Repo público mientras se construye, sin licencia abierta** (todos los derechos reservados), sin datos reales; revisión automática de secretos antes de cada commit | Privado desde ya | Decisión del dueño; se recomienda hacerlo privado antes de que la app tenga datos reales | ✓ / revisable |
-| D-14 | **Entorno local tipo producción:** PHP 8.4 con `php.ini` de producción (OPcache, sin mostrar errores), Composer 2 y Node 22 LTS instalados en la PC; base de datos: el MySQL de XAMPP del dueño (MariaDB 10.4), con base y usuario propios. Producción usa MySQL 8: las migraciones y las pruebas de integración se corren también contra MySQL 8 antes de cada despliegue | Laragon; Docker / Sail | Decisión del dueño (10-dic): reutilizar su XAMPP sin tocarlo y dejar el entorno como en producción | ✓ dueño, 10-dic |
+| D-14 | **Entorno local tipo producción:** PHP 8.4 con `php.ini` de producción (OPcache, sin mostrar errores), Composer 2 y Node 26 LTS instalados en la PC; base de datos: el MySQL de XAMPP del dueño (MariaDB 10.4), con base y usuario propios; en su `my.ini` solo se ajustó que escuche en 127.0.0.1 y acepte paquetes de 64 MB, como producción. Producción usa MySQL 8: las migraciones y las pruebas de integración se corren también contra MySQL 8 antes de cada despliegue | Laragon; Docker / Sail | Decisión del dueño (10-dic): reutilizar su XAMPP y dejar el entorno como en producción (ver [ENTORNO.md](../ENTORNO.md)) | ✓ dueño, 10-dic |
 | D-15 | **Pruebas:** Pest con al menos una prueba por regla de negocio (RN-01 a RN-21), Vitest en el cliente (incluido el módulo de reglas) y Playwright para los flujos críticos | Pruebas manuales | El motor de dinero no se libera sin sus pruebas en verde | ✓ |
 | D-16 | **Zona horaria del usuario** (`users.timezone`) en el dominio y UTC en la base | Hora del servidor | Ciclos y avisos correctos aunque cambie el horario de verano | ✓ |
 | D-17 | **Tipo de cambio manual en E1**; Banxico FIX en la Fase 2 (FX-01) | Banxico desde el inicio | Al principio el USD es ocasional | ✓ |
@@ -109,7 +109,7 @@ Ver [DATA_SOURCES.md](DATA_SOURCES.md).
 
 | Entorno | Dónde | Para qué |
 |---|---|---|
-| Local | PC del dueño (PHP 8.4, Node 22 y MariaDB de XAMPP) | Desarrollo y pruebas, solo con datos sintéticos |
+| Local | PC del dueño (PHP 8.4, Node 26 LTS y MariaDB de XAMPP; ver [ENTORNO.md](../ENTORNO.md)) | Desarrollo y pruebas, solo con datos sintéticos |
 | Producción | Subdominio propio en un servidor propio | Uso real. Los datos reales solo existen aquí y en sus respaldos cifrados |
 
 No hay ambiente de pruebas en el servidor: cada entrega se prueba completa en local y se despliega con un script que puede revertir.

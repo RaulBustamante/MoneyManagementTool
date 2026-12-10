@@ -23,7 +23,7 @@ updated: 2026-12-10
 | Capacidad para la Entrega 1 | Del 10-dic (4 h) al 18-dic: 4 + 8 × 7 = **60 h** para **56 h** de trabajo (Etapas 1 y 2) → holgura de 7 %. A la fecha de compromiso (22-dic) son **88 h** → holgura de 57 % | Go |
 | Capacidad para la Entrega 2 | Del 19 al 24-dic: 5 × 7 = **35 h** para **31 h** → holgura de 13 %. A la fecha de compromiso (31-dic) se suman ≈ 24 h → holgura de 90 % | Go |
 | Tiempo propio del dueño | Foto de hoy ≈ 1 h; revisión diaria ≈ 30 min; UAT de cada entrega ≈ 2 h; cierre semanal ≈ 5 min | Go |
-| Entorno | PHP 8.4, Composer y Node 22 se instalan en la PC; la base es el MySQL de XAMPP del dueño (1.1) | ✓ G1 (10-dic) |
+| Entorno | PHP 8.4, Composer y Node 26 LTS instalados en la PC; la base es el MySQL de XAMPP del dueño (1.1, ver [ENTORNO.md](../ENTORNO.md)) | ✓ G1 (10-dic) |
 | Datos reales | Solo en producción, después de G3 y del servidor (1.6) | G3 |
 
 ## Resumen por etapa
@@ -56,7 +56,7 @@ updated: 2026-12-10
 
 | # | Tarea | Horas | Requisitos y reglas | Estado |
 |---|---|---|---|---|
-| 1.1 | Entorno local tipo producción: PHP 8.4, Composer 2 y Node 22, con base y usuario propios en el MySQL de XAMPP | 2 | D-14 | ▶ |
+| 1.1 | Entorno local tipo producción: PHP 8.4, Composer 2 y Node 26 LTS, con base y usuario propios en el MySQL de XAMPP | 2 | D-14 | ✓ 10-dic |
 | 1.2 | Estructura del repo: `api/` (Laravel 13) y `app/` (React + TS + Vite), pruebas y hook de secretos (gitleaks) | 3 | D-13, D-15, NFR-11 | — |
 | 1.3 | Acceso: invitación, contraseña, 2FA TOTP, sesiones y límite de intentos | 3 | NFR-03, NFR-05 | — |
 | 1.4 | Modelo y migraciones: libros, cuentas con capital, categorías, transacciones y asientos, deudas, agenda, apartados y prestaciones; cifrado por campo | 4 | LIB-01, LIB-02, D-07, NFR-04, RN-21 | — |

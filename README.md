@@ -3,7 +3,7 @@
 **Tu director financiero de bolsillo.** Cuánto tienes libre hasta el jueves, qué vence y cuál es tu siguiente paso.
 
 > Repositorio `MoneyManagementTool` · nombre de producto **Solvencia** (vive en configuración).
-> **Estado:** planeación completa, revisada de forma adversarial, y prototipo navegable (10-dic-2026). Entorno de desarrollo en instalación; la Entrega 1 tiene meta el 18-dic.
+> **Estado:** planeación completa, revisada de forma adversarial, y prototipo navegable (10-dic-2026). Entorno de desarrollo listo ([docs/ENTORNO.md](docs/ENTORNO.md)); la Entrega 1 tiene meta el 18-dic.
 
 <p>
   <img src="prototype/capturas/01-hoy-claro.png" alt="Pantalla Hoy en tema claro: Te quedan $1,600 libres hasta el jueves 17" width="230">
@@ -40,6 +40,7 @@ El método completo, con los mejores libros de finanzas personales adaptados a M
 | [docs/plan/UAT_CHECKLIST.md](docs/plan/UAT_CHECKLIST.md) | 57 casos de aceptación (29 críticos) |
 | [docs/plan/GO-NO-GO.md](docs/plan/GO-NO-GO.md) | 12 checkpoints, condiciones y recomendación |
 | [docs/plan/CHANGE_LOG.md](docs/plan/CHANGE_LOG.md) | Bitácora de cambios de alcance |
+| [docs/ENTORNO.md](docs/ENTORNO.md) | Entorno local: versiones, `php.ini`, base de datos y cómo recuperarla |
 
 ## Ver el prototipo
 

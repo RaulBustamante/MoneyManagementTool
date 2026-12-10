@@ -22,7 +22,7 @@ Verificación de los 12 checkpoints de la metodología (`metodologia-proyectos`)
 | 7 | Flujos principales | ✓ | [MOCKUPS.md](MOCKUPS.md) § Flujo; casos de uso CU-01 a CU-08 |
 | 8 | Entidades de base de datos | ✓ | [DATA_SOURCES.md](DATA_SOURCES.md): partida doble con capital, DDL y consulta de referencia |
 | 9 | Pantallas principales | ✓ | 16 pantallas y 9 estados; [prototipo](../../prototype/) con 18 capturas |
-| 10 | Stack técnico | ✓ | [ARCHITECTURE.md](ARCHITECTURE.md): D-01 a D-25 (D-11 y D-14 por confirmar) |
+| 10 | Stack técnico | ✓ | [ARCHITECTURE.md](ARCHITECTURE.md): D-01 a D-25 (D-11 por confirmar en G4) |
 | 11 | Riesgos | ✓ | [RIESGOS.md](RIESGOS.md): 14 riesgos con disparador, respuesta y dueño |
 | 12 | Fases de implementación | ✓ | [BUILD_PLAN.md](BUILD_PLAN.md): 7 etapas, 183 h (MVP 103 h), capacidad, Gantt y ruta crítica |
 
@@ -50,7 +50,7 @@ Verificación de los 12 checkpoints de la metodología (`metodologia-proyectos`)
 
 | # | Condición | Quién | Fecha |
 |---|---|---|---|
-| G1 | Autorizar la instalación del entorno local | Dueño | ✓ 10-dic: PHP 8.4, Composer y Node 22, con el MySQL de su XAMPP, "tipo producción" |
+| G1 | Autorizar la instalación del entorno local | Dueño | ✓ 10-dic: PHP 8.4, Composer y Node 22, con el MySQL de su XAMPP, "tipo producción". Instalado y verificado el mismo día, con Node 26 LTS (ver CHANGE_LOG) |
 | G2 | Foto de hoy con al menos cobro, cuentas y deudas (en las notas privadas) | Dueño | 12-dic |
 | G3 | Condición de seguridad previa a datos reales (detalle en las notas privadas) | Dueño | 15-dic |
 | G4 | Confirmar el subdominio de producción (detalle en las notas privadas) | Dueño | 11-dic |
