@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\LedgerType;
+use App\Models\Scopes\OwnedByAuthenticatedUser;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+#[Fillable(['user_id', 'type', 'name', 'base_currency'])]
+class Ledger extends Model
+{
+    use SoftDeletes;
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new OwnedByAuthenticatedUser);
+    }
+
+    protected function casts(): array
+    {
+        return ['type' => LedgerType::class];
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /** @return HasMany<Account, $this> */
+    public function accounts(): HasMany
+    {
+        return $this->hasMany(Account::class);
+    }
+
+    /** @return HasMany<Category, $this> */
+    public function categories(): HasMany
+    {
+        return $this->hasMany(Category::class);
+    }
+
+    /** @return HasOne<PaySchedule, $this> */
+    public function paySchedule(): HasOne
+    {
+        return $this->hasOne(PaySchedule::class);
+    }
+
+    public function isPersonal(): bool
+    {
+        return $this->type === LedgerType::Personal;
+    }
+
+    public function ownerId(): int
+    {
+        return (int) $this->user_id;
+    }
+}

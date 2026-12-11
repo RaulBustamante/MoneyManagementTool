@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ScheduledPaymentStatus;
+use App\Models\Concerns\BelongsToLedger;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+/**
+ * A commitment in the agenda. status and paid_cents are a cache derived from payment links
+ * by ScheduledPaymentSettler (RN-19): they are never typed in.
+ */
+#[Fillable(['ledger_id', 'debt_id', 'card_statement_id', 'name', 'due_on', 'amount_cents', 'currency', 'essential', 'payroll_deducted', 'recurrence'])]
+class ScheduledPayment extends Model
+{
+    use BelongsToLedger, SoftDeletes;
+
+    protected function casts(): array
+    {
+        return [
+            'name' => 'encrypted',
+            'due_on' => 'date',
+            'amount_cents' => 'integer',
+            'paid_cents' => 'integer',
+            'essential' => 'boolean',
+            'payroll_deducted' => 'boolean',
+            'status' => ScheduledPaymentStatus::class,
+        ];
+    }
+
+    /** @return BelongsTo<Debt, $this> */
+    public function debt(): BelongsTo
+    {
+        return $this->belongsTo(Debt::class);
+    }
+
+    public function remainingCents(): int
+    {
+        return max($this->amount_cents - $this->paid_cents, 0);
+    }
+}
