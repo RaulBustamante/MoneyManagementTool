@@ -42,6 +42,8 @@ node_modules/
 /api/vendor/
 /app/node_modules/
 /app/dist/
+/app/builds/
+/app/current
 /public/build/
 /public/hot
 

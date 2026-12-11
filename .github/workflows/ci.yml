@@ -10,11 +10,16 @@ permissions:
 
 jobs:
   api:
-    name: API (PHP 8.4, MySQL 8.4)
+    name: API (PHP 8.4, MySQL ${{ matrix.mysql }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 8.0 is what the server runs today; 8.4 is the next LTS.
+        mysql: ['8.0', '8.4']
     services:
       mysql:
-        image: mysql:8.4
+        image: mysql:${{ matrix.mysql }}
         env:
           MYSQL_DATABASE: solvencia_test
           MYSQL_USER: solvencia
@@ -45,7 +50,7 @@ jobs:
       - run: composer install --no-interaction --prefer-dist --no-progress
       - run: vendor/bin/pint --test
       - run: cp .env.example .env && php artisan key:generate
-      # Production runs MySQL 8.4: migrations and tests must pass here before any deploy (D-14).
+      # Migrations and tests must pass on the server engine before any deploy (D-14).
       - run: php artisan migrate --force
       - run: vendor/bin/pest
 

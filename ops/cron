@@ -1,0 +1,9 @@
+# Solvencia · scheduled jobs. Installed as a COPY at /etc/cron.d/solvencia (root:root 644). Server clock is UTC.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Laravel scheduler.
+* * * * * solvencia umask 027; cd /var/www/solvencia/api && /usr/bin/php8.4 artisan schedule:run >> /dev/null 2>&1
+
+# Encrypted backup, 10:50 UTC: after the other apps' backups and away from the 03:00 UTC updates.
+50 10 * * * root /usr/local/sbin/solvencia-backup >> /var/log/solvencia-root/backup.log 2>&1

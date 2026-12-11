@@ -1,0 +1,22 @@
+[Unit]
+Description=Solvencia PHP-FPM 8.4 (dedicated master)
+After=network.target mysql.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+ExecStartPre=/usr/sbin/php-fpm8.4 -t -y /etc/solvencia/php-fpm.conf
+ExecStart=/usr/sbin/php-fpm8.4 --nodaemonize -y /etc/solvencia/php-fpm.conf
+ExecReload=/usr/sbin/php-fpm8.4 -t -y /etc/solvencia/php-fpm.conf
+ExecReload=/bin/kill -USR2 $MAINPID
+RuntimeDirectory=solvencia
+RuntimeDirectoryMode=0755
+UMask=0027
+Restart=always
+RestartSec=5
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
