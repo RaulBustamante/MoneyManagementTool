@@ -1,0 +1,11 @@
+title = "Solvencia"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Dependency lock files only hold package integrity hashes"
+paths = [
+  '''(^|/)composer\.lock$''',
+  '''(^|/)package-lock\.json$''',
+]

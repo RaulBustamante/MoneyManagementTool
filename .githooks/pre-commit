@@ -1,0 +1,24 @@
+#!/bin/sh
+# Blocks secrets and real data before every commit (D-13, NFR-11, TC-036).
+# One-time setup per clone: git config core.hooksPath .githooks
+set -eu
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed (see docs/ENTORNO.md); commit blocked." >&2
+  exit 1
+fi
+
+if ! gitleaks git --pre-commit --staged --redact --no-banner; then
+  echo "pre-commit: a possible secret is staged; commit blocked." >&2
+  exit 1
+fi
+
+# Real personal data never lives in this public repository: spreadsheets, statements, dumps and env files.
+blocked=$(git diff --cached --name-only --diff-filter=ACMR \
+  | grep -E -i '\.(xlsx|xls|xlsm|ods|csv|pdf|ofx|qfx|qif|sql|dump|age|gpg|enc)$|(^|/)\.env(\..+)?$' \
+  | grep -v -E '^(api/)?tests/fixtures/.+\.csv$|(^|/)\.env\.example$' || true)
+if [ -n "$blocked" ]; then
+  echo "pre-commit: these files must not be committed:" >&2
+  echo "$blocked" >&2
+  exit 1
+fi
