@@ -16,6 +16,9 @@ class Account extends Model
 {
     use BelongsToLedger, SoftDeletes;
 
+    /** Same defaults as the columns, so a new model knows them before it is reloaded. */
+    protected $attributes = ['currency' => 'MXN', 'for_living' => false, 'liquid' => false];
+
     protected function casts(): array
     {
         return [
@@ -23,6 +26,7 @@ class Account extends Model
             'system_key' => SystemAccount::class,
             'for_living' => 'boolean',
             'liquid' => 'boolean',
+            'name' => 'encrypted',
             'institution' => 'encrypted',
             'archived_at' => 'datetime',
         ];

@@ -21,6 +21,7 @@ use App\Services\Transactions\PayrollDeduction;
 use App\Services\Transactions\PostingLine;
 use App\Services\Transactions\TransactionDraft;
 use App\Services\Transactions\TransactionService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\Scenario;
 
@@ -152,7 +153,9 @@ it('voids an expense: it stops counting and leaves a trace (TC-018, RN-18)', fun
     expect($s->free()->freeCents)->toBe(100000)
         ->and(categorySpent($coffee))->toBe(0)
         ->and(Transaction::query()->count())->toBe(2)
-        ->and(AuditLog::query()->where('action', 'voided')->sole()->changes)->toBe(['reason' => 'Lo registré dos veces']);
+        ->and(AuditLog::query()->where('action', 'voided')->sole()->changes)->toBe(['type' => 'expense'])
+        ->and($t->refresh()->void_reason)->toBe('Lo registré dos veces')
+        ->and((string) DB::table('transactions')->where('id', $t->id)->value('void_reason'))->not->toContain('registré');
 });
 
 it('recalculates the free amount and caps after an edit (TC-019, RN-19)', function () {

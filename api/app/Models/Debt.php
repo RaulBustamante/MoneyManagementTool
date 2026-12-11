@@ -16,6 +16,9 @@ class Debt extends Model
 {
     use BelongsToLedger, SoftDeletes;
 
+    /** Same defaults as the columns, so a new model knows them before it is reloaded. */
+    protected $attributes = ['currency' => 'MXN', 'payroll_deducted' => false, 'balance_is_estimate' => false];
+
     protected function casts(): array
     {
         return [

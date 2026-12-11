@@ -4,6 +4,7 @@ namespace App\Services\Balances;
 
 use App\Models\Category;
 use App\Models\Posting;
+use App\Models\Scopes\OwnedByAuthenticatedUser;
 
 final class CategorySpendingService
 {
@@ -19,12 +20,13 @@ final class CategorySpendingService
             return [];
         }
 
-        return Posting::query()->withoutGlobalScopes()
+        return Posting::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
             ->join('transactions as t', 't.id', '=', 'postings.transaction_id')
             ->where('postings.ledger_id', $ledgerId)
             ->whereIn('postings.category_id', $categoryIds)
             ->whereNull('t.voided_at')
-            ->whereBetween('t.occurred_on', [$from, $to])
+            // Whole days on every engine (SQLite keeps a time part); the plain range keeps the MySQL index.
+            ->whereBetween('t.occurred_on', [$from, $to.' 23:59:59'])
             ->groupBy('postings.category_id')
             ->selectRaw('postings.category_id, SUM(postings.amount_mxn_cents) AS mxn')
             ->pluck('mxn', 'category_id')

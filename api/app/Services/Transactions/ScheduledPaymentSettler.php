@@ -5,6 +5,7 @@ namespace App\Services\Transactions;
 use App\Enums\ScheduledPaymentStatus;
 use App\Models\PaymentLink;
 use App\Models\ScheduledPayment;
+use App\Models\Scopes\OwnedByAuthenticatedUser;
 
 /**
  * Recomputes paid_cents and status of commitments from their payment links (RN-19).
@@ -22,7 +23,7 @@ final class ScheduledPaymentSettler
             return;
         }
 
-        $paid = PaymentLink::query()->withoutGlobalScopes()
+        $paid = PaymentLink::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
             ->join('transactions', 'transactions.id', '=', 'payment_links.transaction_id')
             ->whereIn('payment_links.scheduled_payment_id', $ids)
             ->whereNull('transactions.voided_at')
@@ -30,7 +31,7 @@ final class ScheduledPaymentSettler
             ->selectRaw('payment_links.scheduled_payment_id AS sp_id, SUM(payment_links.amount_cents) AS paid')
             ->pluck('paid', 'sp_id');
 
-        ScheduledPayment::query()->withoutGlobalScopes()->whereIn('id', $ids)->get()
+        ScheduledPayment::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->whereIn('id', $ids)->get()
             ->each(function (ScheduledPayment $payment) use ($paid): void {
                 $cents = (int) ($paid[$payment->id] ?? 0);
                 $status = match (true) {

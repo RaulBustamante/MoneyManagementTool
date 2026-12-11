@@ -11,6 +11,9 @@ class PaySchedule extends Model
 {
     use BelongsToLedger;
 
+    /** Same defaults as the columns, so a new model knows them before it is reloaded. */
+    protected $attributes = ['currency' => 'MXN', 'frequency' => 'weekly'];
+
     protected function casts(): array
     {
         return [

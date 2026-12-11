@@ -23,7 +23,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('ledger_id')->constrained();
             $table->string('type', 20);
-            $table->string('name', 120);
+            $table->text('name'); // encrypted: a card or loan name often names the creditor (NFR-04)
             $table->char('currency', 3)->default('MXN');
             $table->boolean('for_living')->default(false);
             $table->boolean('liquid')->default(false);

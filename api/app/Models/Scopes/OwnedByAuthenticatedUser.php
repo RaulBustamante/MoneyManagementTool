@@ -30,7 +30,7 @@ final class OwnedByAuthenticatedUser implements Scope
 
         $builder->whereIn(
             $model->qualifyColumn('ledger_id'),
-            Ledger::query()->withoutGlobalScopes()->select('id')->where('user_id', $userId)
+            Ledger::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->select('id')->where('user_id', $userId)
         );
     }
 }

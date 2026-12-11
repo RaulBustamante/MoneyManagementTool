@@ -50,12 +50,46 @@ it('signs in with the right TOTP code and not with a wrong one (TC-032)', functi
         ->postJson('/two-factor-challenge', ['code' => $code])
         ->assertNoContent();
     $this->assertAuthenticatedAs($user);
+
+    $this->withHeader('Referer', 'http://localhost:5173')->getJson('/api/me')->assertOk()->assertJsonPath('data.id', $user->id);
 });
 
 it('blocks every data endpoint until the second factor is confirmed (D-06)', function () {
     Sanctum::actingAs(User::factory()->create());
 
     $this->getJson('/api/me')->assertForbidden()->assertJson(['code' => 'two_factor_required']);
+});
+
+it('blocks a session that did not pass the TOTP challenge, even with 2FA confirmed (D-06)', function () {
+    [$user] = userWithTwoFactor();
+
+    $this->actingAs($user)->withHeader('Referer', 'http://localhost:5173')
+        ->getJson('/api/me')
+        ->assertForbidden()
+        ->assertJson(['code' => 'two_factor_challenge_required']);
+});
+
+it('ignores "remember me" (NFR-03)', function () {
+    [$user, $secret] = userWithTwoFactor();
+
+    $this->postJson('/login', ['email' => $user->email, 'password' => TEST_PASSWORD, 'remember' => true])
+        ->assertOk()->assertJson(['two_factor' => true]);
+    $response = $this->postJson('/two-factor-challenge', ['code' => app(Google2FA::class)->getCurrentOtp($secret)]);
+
+    $response->assertNoContent();
+    expect(collect($response->headers->getCookies())->first(fn ($cookie) => str_starts_with($cookie->getName(), 'remember_web_')))->toBeNull();
+});
+
+it('answers the same way when the email already has an account (no account oracle)', function () {
+    User::factory()->create(['email' => 'existe@example.com']);
+
+    $this->postJson('/register', [
+        'name' => 'Persona de ejemplo',
+        'email' => 'existe@example.com',
+        'password' => NEW_USER_PASSWORD,
+        'password_confirmation' => NEW_USER_PASSWORD,
+        'invitation' => 'token-falso',
+    ])->assertUnprocessable()->assertJsonValidationErrors('invitation')->assertJsonMissingValidationErrors('email');
 });
 
 it('asks for a session to read data (NFR-03)', function () {

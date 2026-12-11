@@ -1,6 +1,5 @@
 <?php
 
-use Laravel\Sanctum\Sanctum;
 use Tests\Support\Scenario;
 
 it('never returns another user\'s records (TC-033, NFR-05)', function () {
@@ -9,7 +8,7 @@ it('never returns another user\'s records (TC-033, NFR-05)', function () {
     $aPayment = $a->scheduled(10000, '2026-12-16');
     $aEnvelope = $a->envelope('Meta de A');
     $b->confirmTwoFactor();
-    Sanctum::actingAs($b->user);
+    signInWithSecondFactor($b->user);
 
     foreach ([
         "/api/accounts/{$a->checking->id}",
@@ -30,7 +29,7 @@ it('serves the free amount of the owner\'s personal ledger only', function () {
     $s = Scenario::create();
     $s->opening($s->checking, 160000);
     $s->confirmTwoFactor();
-    Sanctum::actingAs($s->user);
+    signInWithSecondFactor($s->user);
 
     $this->getJson("/api/ledgers/{$s->personal->id}/free-money")
         ->assertOk()

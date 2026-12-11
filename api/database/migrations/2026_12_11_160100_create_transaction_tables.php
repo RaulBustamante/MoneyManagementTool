@@ -23,9 +23,10 @@ return new class extends Migration
             $table->text('note')->nullable(); // encrypted
             $table->char('transfer_group_id', 36)->nullable()->index();
             $table->char('client_uuid', 36);
+            $table->char('fingerprint', 64)->nullable(); // a replay with the same client_uuid must carry the same content
             $table->foreignId('replaces_transaction_id')->nullable()->constrained('transactions');
             $table->timestamp('voided_at')->nullable();
-            $table->string('void_reason', 255)->nullable();
+            $table->text('void_reason')->nullable(); // encrypted
             $table->timestamps();
             $table->unique(['ledger_id', 'client_uuid']);
             $table->index(['ledger_id', 'occurred_on']);
@@ -46,7 +47,9 @@ return new class extends Migration
         });
 
         // Exactly one target per posting. MySQL forbids referential actions on these columns, so the FKs stay RESTRICT.
-        DB::statement('ALTER TABLE postings ADD CONSTRAINT chk_postings_target CHECK ((account_id IS NULL) <> (category_id IS NULL))');
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE postings ADD CONSTRAINT chk_postings_target CHECK ((account_id IS NULL) <> (category_id IS NULL))');
+        }
 
         Schema::create('card_statements', function (Blueprint $table) {
             $table->id();
@@ -95,6 +98,8 @@ return new class extends Migration
             $table->string('status', 10)->default('pending'); // derived from payment links (RN-19)
             $table->bigInteger('paid_cents')->default(0);     // derived from payment links (RN-19)
             $table->string('recurrence', 40)->nullable();
+            // A newer statement already includes what an older one left unpaid (RN-01).
+            $table->foreignId('superseded_by_statement_id')->nullable()->constrained('card_statements');
             $table->timestamps();
             $table->softDeletes();
             $table->index(['ledger_id', 'status', 'due_on']);
@@ -113,7 +118,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('ledger_id')->constrained();
             $table->string('type', 20);
-            $table->string('name', 80);
+            $table->text('name'); // encrypted (NFR-04)
             $table->foreignId('debt_id')->nullable()->constrained();
             $table->char('currency', 3)->default('MXN');
             $table->bigInteger('target_cents')->nullable();
@@ -134,7 +139,7 @@ return new class extends Migration
             $table->string('reason', 30);
             $table->date('consumes_through')->nullable(); // a card payment only consumes purchases up to its statement cut
             $table->timestamp('voided_at')->nullable();      // only for entries without a transaction
-            $table->string('void_reason', 255)->nullable();
+            $table->text('void_reason')->nullable();         // encrypted
             $table->timestamps();
             $table->index(['envelope_id', 'entry_on']);
         });

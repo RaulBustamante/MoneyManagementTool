@@ -5,6 +5,7 @@ namespace App\Services\Balances;
 use App\Enums\AccountNature;
 use App\Models\Account;
 use App\Models\Posting;
+use App\Models\Scopes\OwnedByAuthenticatedUser;
 
 /**
  * Balances are always computed from valid postings, never stored (RN-19).
@@ -43,7 +44,7 @@ final class AccountBalanceService
 
     private function query()
     {
-        return Posting::query()->withoutGlobalScopes()
+        return Posting::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
             ->join('transactions as t', 't.id', '=', 'postings.transaction_id')
             ->whereNotNull('postings.account_id')
             ->whereNull('t.voided_at')

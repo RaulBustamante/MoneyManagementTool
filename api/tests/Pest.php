@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Middleware\EnsureTwoFactorConfirmed;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\Debt;
 use App\Models\Envelope;
 use App\Models\Posting;
+use App\Models\User;
 use App\Services\Balances\AccountBalanceService;
 use App\Services\Cards\CardEnvelopeBook;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -33,6 +35,16 @@ function envelopeBalance(Debt $card): int
     $envelope = Envelope::query()->withoutGlobalScopes()->where('debt_id', $card->id)->firstOrFail();
 
     return app(CardEnvelopeBook::class)->available($envelope);
+}
+
+/**
+ * A PWA session that passed the TOTP challenge (D-06): web guard, same-site request, flag in the session.
+ */
+function signInWithSecondFactor(User $user): TestCase
+{
+    return test()->actingAs($user)
+        ->withSession([EnsureTwoFactorConfirmed::SESSION_KEY => now()->getTimestamp()])
+        ->withHeader('Referer', 'http://localhost:5173');
 }
 
 /** What you have for assets, what you owe for liabilities. */

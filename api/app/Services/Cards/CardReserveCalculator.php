@@ -8,6 +8,7 @@ use App\Models\CardStatement;
 use App\Models\Debt;
 use App\Models\Envelope;
 use App\Models\ScheduledPayment;
+use App\Models\Scopes\OwnedByAuthenticatedUser;
 
 final class CardReserveCalculator
 {
@@ -18,9 +19,9 @@ final class CardReserveCalculator
     /**
      * @return list<CardReserveLine>
      */
-    public function forLedger(int $ledgerId, string $nextPayday, string $today): array
+    public function forLedger(int $ledgerId, string $horizon, string $today): array
     {
-        $cards = Debt::query()->withoutGlobalScopes()
+        $cards = Debt::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
             ->where('ledger_id', $ledgerId)->where('type', DebtType::CreditCard->value)
             ->get(['id', 'account_id', 'currency']);
         if ($cards->isEmpty()) {
@@ -28,20 +29,25 @@ final class CardReserveCalculator
         }
 
         $debtIds = $cards->pluck('id')->all();
-        $pending = ScheduledPayment::query()->withoutGlobalScopes()
+        // Superseded statements are already inside a newer one: counting them would reserve twice (RN-01).
+        $pending = ScheduledPayment::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
+            ->where('ledger_id', $ledgerId)
             ->whereIn('debt_id', $debtIds)
+            ->whereNull('superseded_by_statement_id')
             ->where('status', '!=', ScheduledPaymentStatus::Paid->value)
-            ->whereDate('due_on', '<=', $nextPayday)
+            ->whereDate('due_on', '<=', $horizon)
             ->groupBy('debt_id')
             ->selectRaw('debt_id, SUM(amount_cents - paid_cents) AS cents')
             ->pluck('cents', 'debt_id');
-        $lastCuts = CardStatement::query()->withoutGlobalScopes()
+        $lastCuts = CardStatement::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
+            ->where('ledger_id', $ledgerId)
             ->whereIn('debt_id', $debtIds)
             ->whereDate('cut_on', '<=', $today)
             ->groupBy('debt_id')
             ->selectRaw('debt_id, MAX(cut_on) AS cut')
             ->pluck('cut', 'debt_id');
-        $envelopes = Envelope::query()->withoutGlobalScopes()->whereIn('debt_id', $debtIds)->pluck('id', 'debt_id');
+        $envelopes = Envelope::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
+            ->where('ledger_id', $ledgerId)->whereIn('debt_id', $debtIds)->pluck('id', 'debt_id');
         $lots = $this->_book->lotsFor($envelopes->values()->map(fn ($id) => (int) $id)->all());
 
         $lines = [];

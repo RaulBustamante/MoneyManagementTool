@@ -12,6 +12,9 @@ class CardStatement extends Model
 {
     use BelongsToLedger;
 
+    /** Same defaults as the columns, so a new model knows them before it is reloaded. */
+    protected $attributes = ['currency' => 'MXN', 'interest_cents' => 0, 'interest_vat_cents' => 0, 'fees_cents' => 0];
+
     protected function casts(): array
     {
         return [

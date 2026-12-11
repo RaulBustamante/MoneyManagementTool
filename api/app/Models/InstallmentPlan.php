@@ -16,6 +16,9 @@ class InstallmentPlan extends Model
 {
     use BelongsToLedger;
 
+    /** Same defaults as the columns, so a new model knows them before it is reloaded. */
+    protected $attributes = ['currency' => 'MXN', 'billed_count' => 0];
+
     protected function casts(): array
     {
         return [

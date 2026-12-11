@@ -39,8 +39,15 @@ class FortifyServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by(app(LoginRateLimiter::class)->throttleKeyFor($request));
         });
 
+        // TOTP accepts a few codes per attempt, so the challenge also has hourly and daily caps (NFR-03).
         RateLimiter::for('two-factor', function (Request $request) {
-            return Limit::perMinute(5)->by($request->session()->get('login.id'));
+            $user = (string) $request->session()->get('login.id');
+
+            return [
+                Limit::perMinute(5)->by('2fa-minute:'.$user),
+                Limit::perHour(15)->by('2fa-hour:'.$user),
+                Limit::perDay(30)->by('2fa-day:'.$user),
+            ];
         });
     }
 }

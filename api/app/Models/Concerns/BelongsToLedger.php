@@ -21,6 +21,6 @@ trait BelongsToLedger
 
     public function ownerId(): ?int
     {
-        return Ledger::query()->withoutGlobalScopes()->whereKey($this->getAttribute('ledger_id'))->value('user_id');
+        return Ledger::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->whereKey($this->getAttribute('ledger_id'))->value('user_id');
     }
 }

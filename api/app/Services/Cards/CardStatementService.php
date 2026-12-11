@@ -2,6 +2,7 @@
 
 namespace App\Services\Cards;
 
+use App\Enums\ScheduledPaymentStatus;
 use App\Models\Account;
 use App\Models\CardStatement;
 use App\Models\Debt;
@@ -9,6 +10,7 @@ use App\Models\Envelope;
 use App\Models\EnvelopeEntry;
 use App\Models\InstallmentPlan;
 use App\Models\ScheduledPayment;
+use App\Models\Scopes\OwnedByAuthenticatedUser;
 use App\Models\Transaction;
 use App\Services\Transactions\TransactionComposer;
 use App\Services\Transactions\TransactionService;
@@ -16,9 +18,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Registers a card statement: its payment goes to the agenda, the bank charges are booked
- * on the cut date (RN-07), and each "meses sin intereses" installment it includes enters
- * the card envelope on that date (RN-05).
+ * Registers a card statement: its payment goes to the agenda and replaces what older statements
+ * left unpaid (the new one already includes it, RN-01); the bank charges are booked on the cut date
+ * (RN-07); and the "meses sin intereses" installments the cuts include enter the card envelope (RN-05).
  */
 final class CardStatementService
 {
@@ -49,7 +51,7 @@ final class CardStatementService
                 'currency' => $card->currency,
             ]);
 
-            ScheduledPayment::create([
+            $payment = ScheduledPayment::create([
                 'ledger_id' => $card->ledger_id,
                 'debt_id' => $card->id,
                 'card_statement_id' => $statement->id,
@@ -58,8 +60,9 @@ final class CardStatementService
                 'amount_cents' => $data->noInterestPaymentCents,
                 'currency' => $card->currency,
             ]);
+            $this->supersedeOlderStatements($card, $statement, $payment);
 
-            $cardAccount = Account::query()->withoutGlobalScopes()->findOrFail($card->account_id);
+            $cardAccount = Account::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->findOrFail($card->account_id);
             if ($data->chargesCents() > 0) {
                 $charges = $this->_transactions->record($this->_composer->cardCharges(
                     $cardAccount, $data->interestCents, $data->interestVatCents, $data->feesCents, $data->cutOn, (string) Str::uuid(),
@@ -67,33 +70,66 @@ final class CardStatementService
                 $statement->forceFill(['charges_transaction_id' => $charges->id])->save();
             }
 
-            $this->billInstallments($card, $data->cutOn);
+            $this->syncInstallments($card);
 
             return $statement;
         });
     }
 
-    private function billInstallments(Debt $card, string $cutOn): void
+    /**
+     * Bills every installment the registered cuts include, whatever the order in which purchases and
+     * statements were captured: the k-th cut on or after the purchase date carries installment k.
+     * Call it after recording an installment purchase as well.
+     */
+    public function syncInstallments(Debt $card): void
     {
-        $envelope = Envelope::query()->withoutGlobalScopes()->where('debt_id', $card->id)->firstOrFail();
-        $plans = InstallmentPlan::query()->withoutGlobalScopes()
+        $envelope = Envelope::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->where('debt_id', $card->id)->firstOrFail();
+        $cuts = CardStatement::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
+            ->where('debt_id', $card->id)->orderBy('cut_on')
+            ->pluck('cut_on')->map(fn ($cut) => substr((string) $cut, 0, 10))->all();
+        $plans = InstallmentPlan::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
             ->where('debt_id', $card->id)
             ->whereColumn('billed_count', '<', 'months')
-            ->whereIn('purchase_transaction_id', Transaction::query()->withoutGlobalScopes()
-                ->select('id')->whereNull('voided_at')->whereDate('occurred_on', '<=', $cutOn))
+            ->whereIn('purchase_transaction_id', Transaction::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
+                ->select('id')->whereNull('voided_at'))
+            ->with(['purchase' => fn ($q) => $q->withoutGlobalScope(OwnedByAuthenticatedUser::class)])
             ->get();
 
         foreach ($plans as $plan) {
-            // Tied to the purchase: if the purchase is voided, its installments stop counting (RN-18).
-            EnvelopeEntry::create([
-                'ledger_id' => $card->ledger_id,
-                'envelope_id' => $envelope->id,
-                'transaction_id' => $plan->purchase_transaction_id,
-                'amount_cents' => $plan->nextInstallmentCents(),
-                'entry_on' => $cutOn,
-                'reason' => 'installment',
-            ]);
-            $plan->forceFill(['billed_count' => $plan->billed_count + 1])->save();
+            $purchasedOn = $plan->purchase->occurred_on->toDateString();
+            $due = array_slice(array_values(array_filter($cuts, fn (string $cut) => $cut >= $purchasedOn)), 0, $plan->months);
+            while ($plan->billed_count < count($due)) {
+                // Tied to the purchase: if the purchase is voided, its installments stop counting (RN-18).
+                EnvelopeEntry::create([
+                    'ledger_id' => $card->ledger_id,
+                    'envelope_id' => $envelope->id,
+                    'transaction_id' => $plan->purchase_transaction_id,
+                    'amount_cents' => $plan->nextInstallmentCents(),
+                    'entry_on' => $due[$plan->billed_count],
+                    'reason' => 'installment',
+                ]);
+                $plan->forceFill(['billed_count' => $plan->billed_count + 1])->save();
+            }
+        }
+    }
+
+    private function supersedeOlderStatements(Debt $card, CardStatement $statement, ScheduledPayment $payment): void
+    {
+        $open = fn () => ScheduledPayment::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
+            ->where('debt_id', $card->id)
+            ->whereNotNull('card_statement_id')
+            ->whereNull('superseded_by_statement_id')
+            ->where('status', '!=', ScheduledPaymentStatus::Paid->value);
+        $statements = fn () => CardStatement::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->select('id')->where('debt_id', $card->id);
+
+        $open()->where('id', '!=', $payment->id)
+            ->whereIn('card_statement_id', $statements()->whereDate('cut_on', '<', $statement->cut_on->toDateString()))
+            ->update(['superseded_by_statement_id' => $statement->id]);
+
+        // An older statement captured late is already included in a newer one.
+        $newer = $statements()->whereDate('cut_on', '>', $statement->cut_on->toDateString())->orderBy('cut_on')->value('id');
+        if ($newer !== null) {
+            $payment->forceFill(['superseded_by_statement_id' => $newer])->save();
         }
     }
 }

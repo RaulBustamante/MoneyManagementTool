@@ -4,20 +4,24 @@ namespace App\Services\Transactions;
 
 use App\Models\Account;
 use App\Models\Category;
+use App\Models\Cycle;
 use App\Models\Envelope;
 use App\Models\EnvelopeEntry;
 use App\Models\InstallmentPlan;
 use App\Models\PaymentLink;
 use App\Models\ScheduledPayment;
+use App\Models\Scopes\OwnedByAuthenticatedUser;
 use App\Models\Transaction;
 use App\Services\Audit\AuditLogger;
+use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
  * The only writer of transactions. Every transaction is a set of postings that add up to zero in MXN
- * (RN-01, D-04); replays with the same client_uuid return the original (offline sync); nothing is
- * deleted: voiding marks voided_at and the transaction stops counting everywhere (RN-18, D-21).
+ * (RN-01, D-04); a replay with the same client uuid and the same content returns the original
+ * (offline sync); nothing is deleted: voiding marks voided_at and the transaction stops counting
+ * everywhere (RN-18, D-21).
  */
 final class TransactionService
 {
@@ -48,18 +52,22 @@ final class TransactionService
             $touchedPayments = [];
 
             foreach ($drafts as $draft) {
-                $existing = Transaction::query()->withoutGlobalScopes()
+                $fingerprint = $draft->fingerprint();
+                $existing = Transaction::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
                     ->where('ledger_id', $draft->ledgerId)
                     ->where('client_uuid', $draft->clientUuid)
                     ->first();
                 if ($existing !== null) {
+                    if ($existing->fingerprint !== null && $existing->fingerprint !== $fingerprint) {
+                        throw InvalidTransaction::conflictingReplay($draft->clientUuid);
+                    }
                     $recorded[] = $existing;
 
                     continue;
                 }
 
                 $this->assertTargetsBelongToLedger($draft);
-                $recorded[] = $this->persist($draft);
+                $recorded[] = $this->persist($draft, $fingerprint);
                 foreach ($draft->paymentLines as $line) {
                     $touchedPayments[] = $line->scheduledPaymentId;
                 }
@@ -73,6 +81,7 @@ final class TransactionService
 
     /**
      * Voids a transaction and, if it belongs to a group (owner draw, contribution), the whole group.
+     * The reason is stored encrypted; the audit log only records that it was voided (NFR-04).
      */
     public function void(Transaction $transaction, string $reason, ?int $userId = null): Transaction
     {
@@ -83,18 +92,18 @@ final class TransactionService
         return DB::transaction(function () use ($transaction, $reason, $userId): Transaction {
             $group = $transaction->transfer_group_id === null
                 ? collect([$transaction])
-                : Transaction::query()->withoutGlobalScopes()
+                : Transaction::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
                     ->where('transfer_group_id', $transaction->transfer_group_id)
                     ->whereNull('voided_at')
                     ->get();
 
             foreach ($group as $member) {
                 $member->forceFill(['voided_at' => now(), 'void_reason' => Str::limit($reason, 250)])->save();
-                $this->_audit->record($member, 'voided', ['reason' => Str::limit($reason, 250)], $userId);
+                $this->_audit->record($member, 'voided', ['type' => $member->type->value], $userId);
             }
 
             $this->_settler->refresh(
-                PaymentLink::query()->withoutGlobalScopes()
+                PaymentLink::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
                     ->whereIn('transaction_id', $group->pluck('id'))
                     ->pluck('scheduled_payment_id')
                     ->all()
@@ -106,18 +115,42 @@ final class TransactionService
 
     /**
      * Editing is voiding plus recording the corrected version, so history stays intact (RN-18)
-     * and every total recalculates by itself (RN-19).
+     * and every total recalculates by itself (RN-19). Pass a closure to build the replacement
+     * after the original stops counting (needed when the draft depends on balances).
+     * A retried edit returns the replacement it already recorded.
+     *
+     * @param  TransactionDraft|Closure(): TransactionDraft  $replacement
      */
-    public function amend(Transaction $original, TransactionDraft $replacement, string $reason, ?int $userId = null): Transaction
+    public function amend(Transaction $original, TransactionDraft|Closure $replacement, string $reason, ?int $userId = null): Transaction
     {
-        return DB::transaction(function () use ($original, $replacement, $reason, $userId): Transaction {
-            $this->void($original, $reason, $userId);
+        if ($original->transfer_group_id !== null) {
+            throw new InvalidTransaction('Linked transactions are voided and recorded again as a group, not edited one side at a time.');
+        }
+        if (InstallmentPlan::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->where('purchase_transaction_id', $original->id)->exists()) {
+            throw new InvalidTransaction('An installment purchase is voided and recorded again, so its billed installments stay consistent.');
+        }
 
-            return $this->record($replacement->withReplacement($original->id, (string) Str::uuid()));
+        return DB::transaction(function () use ($original, $replacement, $reason, $userId): Transaction {
+            $previous = Transaction::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
+                ->where('replaces_transaction_id', $original->id)->first();
+            if ($original->isVoided() && $previous !== null) {
+                return $previous;
+            }
+
+            $this->void($original, $reason, $userId);
+            $draft = $replacement instanceof Closure ? $replacement() : $replacement;
+            $new = $this->record($draft->replacing($original->id));
+
+            // A pay deposit keeps its cycle when it is edited (RN-09).
+            Cycle::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
+                ->where('pay_transaction_id', $original->id)
+                ->update(['pay_transaction_id' => $new->id, 'started_on' => $new->occurred_on->toDateString()]);
+
+            return $new;
         });
     }
 
-    private function persist(TransactionDraft $draft): Transaction
+    private function persist(TransactionDraft $draft, string $fingerprint): Transaction
     {
         $transaction = Transaction::create([
             'ledger_id' => $draft->ledgerId,
@@ -128,6 +161,7 @@ final class TransactionService
             'note' => $draft->note,
             'transfer_group_id' => $draft->transferGroupId,
             'client_uuid' => $draft->clientUuid,
+            'fingerprint' => $fingerprint,
             'replaces_transaction_id' => $draft->replacesTransactionId,
         ]);
 
@@ -213,7 +247,7 @@ final class TransactionService
         $envelopeIds = array_values(array_unique(array_map(fn (EnvelopeLine $l) => $l->envelopeId, $draft->envelopeLines)));
         $paymentIds = array_values(array_unique(array_map(fn (PaymentLine $l) => $l->scheduledPaymentId, $draft->paymentLines)));
 
-        $accounts = Account::query()->withoutGlobalScopes()->whereIn('id', $accountIds)
+        $accounts = Account::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->whereIn('id', $accountIds)
             ->where('ledger_id', $draft->ledgerId)->get(['id', 'currency'])->keyBy('id');
         if ($accounts->count() !== count($accountIds)) {
             throw new InvalidTransaction('Every account must belong to the transaction ledger.');
@@ -230,7 +264,7 @@ final class TransactionService
             [ScheduledPayment::class, $paymentIds, 'commitment'],
         ];
         foreach ($checks as [$model, $ids, $label]) {
-            if ($ids !== [] && $model::query()->withoutGlobalScopes()->whereIn('id', $ids)->where('ledger_id', $draft->ledgerId)->count() !== count($ids)) {
+            if ($ids !== [] && $model::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->whereIn('id', $ids)->where('ledger_id', $draft->ledgerId)->count() !== count($ids)) {
                 throw new InvalidTransaction("Every {$label} must belong to the transaction ledger.");
             }
         }

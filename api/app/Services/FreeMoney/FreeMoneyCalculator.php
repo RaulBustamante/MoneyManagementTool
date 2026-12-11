@@ -11,6 +11,7 @@ use App\Models\EnvelopeEntry;
 use App\Models\EssentialBudget;
 use App\Models\Ledger;
 use App\Models\ScheduledPayment;
+use App\Models\Scopes\OwnedByAuthenticatedUser;
 use App\Services\Balances\AccountBalanceService;
 use App\Services\Balances\CategorySpendingService;
 use App\Services\Cards\CardReserveCalculator;
@@ -44,13 +45,14 @@ final class FreeMoneyCalculator
         $userId = $ledger->ownerId();
         $todayOn = $today->toDateString();
         $cycle = $this->_cycles->window($ledger, $today);
-        $horizon = $cycle->nextPayday ?? $todayOn;
+        // When the pay is late the payday is already behind: whatever fell due since then still counts.
+        $horizon = max($cycle->nextPayday ?? $todayOn, $todayOn);
         $missing = [];
         $lines = [];
 
         $living = 0;
         $balances = $this->_balances->forLedger($ledger->id);
-        $accounts = Account::query()->withoutGlobalScopes()
+        $accounts = Account::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
             ->where('ledger_id', $ledger->id)->where('for_living', true)->whereNull('archived_at')
             ->get(['id', 'currency']);
         foreach ($accounts as $account) {
@@ -62,13 +64,14 @@ final class FreeMoneyCalculator
         }
 
         $due = 0;
-        $payments = ScheduledPayment::query()->withoutGlobalScopes()
+        $payments = ScheduledPayment::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
             ->where('ledger_id', $ledger->id)
             ->where('status', '!=', ScheduledPaymentStatus::Paid->value)
             ->where('payroll_deducted', false)
+            ->whereNull('card_statement_id')
             ->whereDate('due_on', '<=', $horizon)
             ->where(fn ($q) => $q->whereNull('debt_id')->orWhereNotIn('debt_id',
-                Debt::query()->withoutGlobalScopes()->select('id')->where('type', DebtType::CreditCard->value)))
+                Debt::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->select('id')->where('type', DebtType::CreditCard->value)))
             ->orderBy('due_on')
             ->get(['id', 'amount_cents', 'paid_cents', 'currency', 'due_on']);
         foreach ($payments as $payment) {
@@ -87,7 +90,8 @@ final class FreeMoneyCalculator
         }
 
         $essential = 0;
-        $budgets = EssentialBudget::query()->withoutGlobalScopes()->where('ledger_id', $ledger->id)->get(['category_id', 'weekly_cents', 'currency']);
+        $budgets = EssentialBudget::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
+            ->where('ledger_id', $ledger->id)->get(['category_id', 'weekly_cents', 'currency']);
         $spent = $this->_spending->spent($ledger->id, $budgets->pluck('category_id')->map(fn ($id) => (int) $id)->all(), $cycle->startedOn, $todayOn);
         foreach ($budgets as $budget) {
             [$weekly] = $this->toMxn($budget->weekly_cents, $budget->currency, $todayOn, $userId, $missing);
@@ -97,8 +101,9 @@ final class FreeMoneyCalculator
         }
 
         $envelopes = 0;
-        $sums = EnvelopeEntry::query()->withoutGlobalScopes()->counting()
+        $sums = EnvelopeEntry::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->counting()
             ->join('envelopes as e', 'e.id', '=', 'envelope_entries.envelope_id')
+            ->where('envelope_entries.ledger_id', $ledger->id)
             ->where('e.ledger_id', $ledger->id)
             ->where('e.type', '!=', EnvelopeType::CardPayment->value)
             ->whereNull('e.deleted_at')

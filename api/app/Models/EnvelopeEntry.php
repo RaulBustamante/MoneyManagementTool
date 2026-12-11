@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToLedger;
+use App\Models\Scopes\OwnedByAuthenticatedUser;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +23,7 @@ class EnvelopeEntry extends Model
             'entry_on' => 'date',
             'consumes_through' => 'date',
             'voided_at' => 'datetime',
+            'void_reason' => 'encrypted',
         ];
     }
 
@@ -33,7 +35,7 @@ class EnvelopeEntry extends Model
         $query->whereNull($this->qualifyColumn('voided_at'))
             ->where(function (Builder $q): void {
                 $q->whereNull($this->qualifyColumn('transaction_id'))
-                    ->orWhereIn($this->qualifyColumn('transaction_id'), Transaction::query()->withoutGlobalScopes()->select('id')->whereNull('voided_at'));
+                    ->orWhereIn($this->qualifyColumn('transaction_id'), Transaction::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->select('id')->whereNull('voided_at'));
             });
     }
 }

@@ -10,4 +10,9 @@ final class InvalidTransaction extends DomainException
     {
         return new self("Postings must add up to zero in MXN; they add up to {$sumMxnCents} cents.");
     }
+
+    public static function conflictingReplay(string $clientUuid): self
+    {
+        return new self("The client uuid {$clientUuid} was already used for a different transaction.");
+    }
 }

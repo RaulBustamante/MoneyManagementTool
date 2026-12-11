@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * No soft deletes on purpose: a transaction is voided with voided_at and stops counting everywhere (D-21, RN-18).
  */
-#[Fillable(['ledger_id', 'occurred_on', 'type', 'planned', 'installment_months', 'note', 'transfer_group_id', 'client_uuid', 'replaces_transaction_id'])]
+#[Fillable(['ledger_id', 'occurred_on', 'type', 'planned', 'installment_months', 'note', 'transfer_group_id', 'client_uuid', 'fingerprint', 'replaces_transaction_id'])]
 class Transaction extends Model
 {
     use BelongsToLedger;
@@ -26,6 +26,7 @@ class Transaction extends Model
             'installment_months' => 'integer',
             'note' => 'encrypted',
             'voided_at' => 'datetime',
+            'void_reason' => 'encrypted',
         ];
     }
 

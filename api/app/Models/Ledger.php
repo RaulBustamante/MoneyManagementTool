@@ -16,6 +16,9 @@ class Ledger extends Model
 {
     use SoftDeletes;
 
+    /** Same defaults as the columns, so a new model knows them before it is reloaded. */
+    protected $attributes = ['base_currency' => 'MXN'];
+
     protected static function booted(): void
     {
         static::addGlobalScope(new OwnedByAuthenticatedUser);

@@ -18,3 +18,14 @@ it('stores creditors, institutions, notes and commitment names encrypted (TC-034
         ->and($due->refresh()->name)->toBe('Renta de ejemplo')
         ->and($loan->refresh()->creditor)->toBe('Financiera de ejemplo');
 });
+
+it('stores account and envelope names encrypted, since a card name often names the creditor (NFR-04)', function () {
+    $s = Scenario::create();
+    $card = $s->card('Tarjeta de ejemplo');
+    $envelope = $card->envelope()->firstOrFail();
+    $raw = fn (string $table, int $id) => (string) DB::table($table)->where('id', $id)->value('name');
+
+    expect($raw('accounts', $card->account_id))->not->toContain('Tarjeta')
+        ->and($raw('envelopes', $envelope->id))->not->toContain('Tarjeta')
+        ->and($envelope->name)->toBe('Pago de Tarjeta de ejemplo');
+});

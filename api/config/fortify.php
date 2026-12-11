@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\DisableRememberMe;
 use Laravel\Fortify\Features;
 
 return [
@@ -101,7 +102,7 @@ return [
     |
     */
 
-    'middleware' => ['web'],
+    'middleware' => ['web', DisableRememberMe::class],
 
     /*
     |--------------------------------------------------------------------------
@@ -162,7 +163,8 @@ return [
 
     'features' => [
         Features::registration(),
-        Features::resetPasswords(),
+        // Password reset returns with its PWA screen (stage 2); until then the link has nowhere to land.
+        // Features::resetPasswords(),
         // Features::emailVerification(),
         Features::updateProfileInformation(),
         Features::updatePasswords(),

@@ -4,6 +4,7 @@ namespace App\Services\Cards;
 
 use App\Models\Envelope;
 use App\Models\EnvelopeEntry;
+use App\Models\Scopes\OwnedByAuthenticatedUser;
 
 /**
  * Replays a card envelope oldest first (RN-02): deposits become lots dated on their entry;
@@ -24,7 +25,7 @@ final class CardEnvelopeBook
             return $lots;
         }
 
-        $entries = EnvelopeEntry::query()->withoutGlobalScopes()->counting()
+        $entries = EnvelopeEntry::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->counting()
             ->whereIn('envelope_id', $envelopeIds)
             ->orderBy('entry_on')->orderBy('id')
             ->get(['envelope_id', 'amount_cents', 'entry_on', 'consumes_through']);
