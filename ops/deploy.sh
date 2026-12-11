@@ -12,6 +12,8 @@ main() {
   local STATE=/var/log/solvencia-root/deploys.log
   local DOMAIN; DOMAIN=$(grep -m1 '^DOMAIN=' /etc/solvencia/site.conf | cut -d= -f2)
   local STAMP; STAMP=$(date -u +%Y%m%d-%H%M%S)
+  # Commands run as other users; they need a working directory they can read.
+  cd "$APP"
   as_deploy() { sudo -u solvencia-deploy -H "$@"; }
   # umask 027: nothing the app writes (logs, cached config) is readable by other accounts.
   artisan() { sudo -u solvencia -H bash -c 'umask 027; exec php8.4 "$@"' -- "$APP/api/artisan" "$@"; }

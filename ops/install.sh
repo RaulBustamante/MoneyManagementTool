@@ -11,6 +11,7 @@ main() {
   local REPO=https://github.com/RaulBustamante/MoneyManagementTool.git
   local OPS="$APP/ops"
   umask 022
+  cd /
 
   # 1. Users and directories.
   id solvencia >/dev/null 2>&1 || useradd --system --home-dir /var/lib/solvencia --create-home --shell /usr/sbin/nologin solvencia
