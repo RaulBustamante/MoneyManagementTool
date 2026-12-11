@@ -3,7 +3,7 @@
 **Tu director financiero de bolsillo.** Cuánto tienes libre hasta el jueves, qué vence y cuál es tu siguiente paso.
 
 > Repositorio `MoneyManagementTool` · nombre de producto **Solvencia** (vive en configuración).
-> **Estado:** Etapa 1 (base técnica) terminada el 11-dic-2026: API con acceso de segundo factor, partida doble y el motor del Libre, con 70 pruebas en verde; PWA con su base. Falta el servidor, que espera la revisión de seguridad. La Entrega 1 tiene meta el 18-dic.
+> **Estado:** Etapa 1 (base técnica) terminada y en producción el 11-dic-2026: API con acceso de segundo factor, partida doble y el motor del Libre, con 70 pruebas en verde; PWA con su base; servidor con HTTPS, despliegue con vuelta atrás y respaldo cifrado ya probado. Antes de cargar datos reales falta la revisión de seguridad del servidor. La Entrega 1 tiene meta el 18-dic.
 
 <p>
   <img src="prototype/capturas/01-hoy-claro.png" alt="Pantalla Hoy en tema claro: Te quedan $1,600 libres hasta el jueves 17" width="230">
@@ -48,7 +48,7 @@ Abre [`prototype/index.html`](prototype/) en el navegador, de preferencia con el
 
 ## Stack y estructura
 
-Laravel 13 (PHP 8.4) como API, React + TypeScript + Vite como PWA y MySQL 8.4, en un servidor propio. Partida doble con montos en centavos. Ver [ARCHITECTURE.md](docs/plan/ARCHITECTURE.md).
+Laravel 13 (PHP 8.4) como API, React + TypeScript + Vite como PWA y MySQL 8, en un servidor propio. Partida doble con montos en centavos. Ver [ARCHITECTURE.md](docs/plan/ARCHITECTURE.md).
 
 | Carpeta | Qué hay |
 |---|---|
@@ -56,8 +56,9 @@ Laravel 13 (PHP 8.4) como API, React + TypeScript + Vite como PWA y MySQL 8.4, e
 | [`app/`](app/) | PWA (las pantallas llegan en la Etapa 2) |
 | [`prototype/`](prototype/) | Prototipo navegable y capturas |
 | [`docs/`](docs/) | Método, plan y entorno ([ENTORNO.md](docs/ENTORNO.md)) |
+| [`ops/`](ops/) | Servidor: instalación, despliegue, respaldo ([README](ops/README.md)) |
 
-Cada push corre el CI: pruebas de la API contra MySQL 8.4, pruebas y build de la PWA, y revisión de secretos.
+Cada push corre el CI: pruebas de la API contra MySQL 8.0 y 8.4, pruebas y build de la PWA, y revisión de secretos.
 
 ## Privacidad
 

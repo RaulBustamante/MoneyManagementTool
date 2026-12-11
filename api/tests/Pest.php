@@ -13,7 +13,7 @@ use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
 /*
- * Feature tests run against the real engine (MariaDB locally, MySQL 8.4 in CI); no DB mocks.
+ * Feature tests run against the real engine (MariaDB or in-memory SQLite locally, MySQL 8.0 and 8.4 in CI); no DB mocks.
  * Unit tests cover pure logic.
  */
 pest()->extend(TestCase::class)->use(LazilyRefreshDatabase::class)->in('Feature');

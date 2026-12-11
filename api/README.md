@@ -25,4 +25,4 @@ php vendor/bin/pint --test   # estilo
 php artisan solvencia:invite persona@example.com   # invitación de un solo uso
 ```
 
-Las pruebas usan datos sintéticos (`tests/Support/Scenario.php`) y corren contra el motor real, nunca contra SQLite. El CI las repite contra MySQL 8.4, el motor de producción.
+Las pruebas usan datos sintéticos (`tests/Support/Scenario.php`) y corren contra una base real: MariaDB local o, para no levantar MySQL, SQLite en memoria (`DB_CONNECTION=sqlite DB_DATABASE=:memory:`). El CI las repite contra MySQL 8.0, el del servidor, y 8.4.

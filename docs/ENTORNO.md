@@ -15,7 +15,7 @@ Cómo está armado el entorno de desarrollo de Solvencia en Windows, cómo compr
 | PHP | 8.4.28, NTS x64 | `C:\php84` | `php.ini` de producción con los ajustes de abajo |
 | Composer | 2.11 | `C:\php84\composer.phar` (`composer.bat` y `composer` para Git Bash) | Usa siempre el PHP de la misma carpeta |
 | Node.js | 26.15 LTS, con npm 11 | `C:\node26` | LTS activo, con soporte hasta abril de 2029 |
-| Base de datos | MariaDB 10.4.32 del XAMPP del dueño | `C:\xampp\mysql` | Producción usa MySQL 8.4: las pruebas se corren también contra MySQL 8.4 en CI antes de cada despliegue |
+| Base de datos | MariaDB 10.4.32 del XAMPP del dueño | `C:\xampp\mysql` | El servidor usa MySQL 8.0: el CI corre las pruebas contra MySQL 8.0 y 8.4 antes de cada despliegue |
 | gitleaks | 8.30.1 | `C:\tools\gitleaks` | Revisión de secretos antes de cada commit (D-13, NFR-11) |
 
 - `C:\php84`, `C:\node26`, `%APPDATA%\npm` y `C:\tools\gitleaks` están en el PATH del usuario. Después de instalar hay que reiniciar VS Code y las terminales para que lo tomen.
@@ -84,7 +84,7 @@ opcache.revalidate_freq = 0
 - **Cuenta:** `solvencia`, solo para `localhost`, `127.0.0.1` y `::1`. Tiene todos los permisos sobre esas dos bases y ningún permiso global. La contraseña vive en el gestor de secretos del dueño, nunca en git.
 - **`my.ini` de XAMPP:** solo se cambiaron dos líneas de `[mysqld]`, y el original quedó respaldado junto a él:
   - `bind-address="127.0.0.1"`: la base no escucha en la red.
-  - `max_allowed_packet=64M`: el mismo valor que MySQL 8.4.
+  - `max_allowed_packet=64M`: el mismo valor que el MySQL del servidor.
 - **Conexión de Laravel:** en local, `DB_CONNECTION=mariadb`; en producción, `mysql`. Las migraciones no usan nada propio de un solo motor.
 
 ### Arrancar y detener
@@ -127,7 +127,7 @@ El hook bloquea el commit si gitleaks encuentra un posible secreto o si hay hoja
 |---|---|---|
 | Instalar | `composer install` y copiar `.env.example` a `.env` con la contraseña del gestor de secretos | `npm install` |
 | Levantar | `php artisan migrate` y `php artisan serve` | `npm run dev` → http://localhost:5173 (pasa las llamadas a la API por un proxy, como en producción, que sirve ambos desde un solo dominio) |
-| Probar | `php vendor/bin/pest` (con MySQL arriba) y `php vendor/bin/pint --test` | `npm test`, `npm run lint` y `npm run build` |
+| Probar | `php vendor/bin/pest` (con MySQL arriba; sin MySQL: `DB_CONNECTION=sqlite DB_DATABASE=:memory: php vendor/bin/pest`) y `php vendor/bin/pint --test` | `npm test`, `npm run lint` y `npm run build` |
 
 ## Comprobar el entorno
 
