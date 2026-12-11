@@ -68,7 +68,7 @@ flowchart LR
 
 | ID | Decisión | Requisito |
 |---|---|---|
-| D-19 | **Tarjeta:** reserva por tarjeta = máx(pago del estado pendiente, apartado de compras antes del corte) + apartado de compras después del corte; nunca un pago más las compras que ya incluye. Los meses sin intereses fondean solo cada mensualidad. Los cargos del banco se registran al corte. Pagar es transferencia y consume el apartado en orden de antigüedad (`CardReserveCalculator`) | RN-02, RN-05, RN-07 |
+| D-19 | **Tarjeta:** reserva por tarjeta = máx(pago del estado pendiente, apartado de compras antes del corte) + apartado de compras después del corte; nunca un pago más las compras que ya incluye. Los meses sin intereses fondean solo cada mensualidad. Los cargos del banco se registran al corte. Pagar es transferencia y consume el apartado en orden de antigüedad (`CardReserveCalculator`) Pagar un estado consume del apartado solo las compras hasta su corte; un abono suelto, las más antiguas. | RN-02, RN-05, RN-07 |
 | D-20 | **Cuentas de capital** por libro (Patrimonio inicial, Aportaciones y Retiros del dueño) y transacciones ligadas por `transfer_group_id` | RN-21, LIB-04 |
 | D-21 | **Anular = marcar `voided_at`**: deja de contar en todo, incluidos apartados y compromisos. Sin contramovimientos ni borrado suave en transacciones y asientos | RN-18 |
 | D-22 | **El ciclo empieza al registrar el depósito**; los pagos que vencen el día de cobro cuentan en el ciclo que termina | RN-09 |

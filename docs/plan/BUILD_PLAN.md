@@ -54,14 +54,16 @@ updated: 2026-12-10
 
 ## Etapa 1: Base técnica (10 a 14-dic)
 
+Terminada el 11-dic salvo el servidor (1.6), que espera G3 y el acceso al servidor. Pruebas: 52 de la API contra MariaDB y 4 de la PWA, en verde; el CI repite las de la API contra MySQL 8.4.
+
 | # | Tarea | Horas | Requisitos y reglas | Estado |
 |---|---|---|---|---|
 | 1.1 | Entorno local tipo producción: PHP 8.4, Composer 2 y Node 26 LTS, con base y usuario propios en el MySQL de XAMPP | 2 | D-14 | ✓ 10-dic |
-| 1.2 | Estructura del repo: `api/` (Laravel 13) y `app/` (React + TS + Vite), pruebas y hook de secretos (gitleaks) | 3 | D-13, D-15, NFR-11 | — |
-| 1.3 | Acceso: invitación, contraseña, 2FA TOTP, sesiones y límite de intentos | 3 | NFR-03, NFR-05 | — |
-| 1.4 | Modelo y migraciones: libros, cuentas con capital, categorías, transacciones y asientos, deudas, agenda, apartados y prestaciones; cifrado por campo | 4 | LIB-01, LIB-02, D-07, NFR-04, RN-21 | — |
-| 1.5a | Motor I: `TransactionService` (asientos que suman cero, anulación e idempotencia) | 4 | RN-01, RN-04, RN-18, RN-19, RN-21 | — |
-| 1.5b | Motor II: `FreeMoneyCalculator`, `PayCycleService` y `FxService` | 4 | MOT-01, RN-02, RN-03, RN-09 a RN-13 | — |
+| 1.2 | Estructura del repo: `api/` (Laravel 13) y `app/` (React + TS + Vite), pruebas y hook de secretos (gitleaks) | 3 | D-13, D-15, NFR-11 | ✓ 11-dic |
+| 1.3 | Acceso: invitación, contraseña, 2FA TOTP, sesiones y límite de intentos | 3 | NFR-03, NFR-05 | ✓ 11-dic |
+| 1.4 | Modelo y migraciones: libros, cuentas con capital, categorías, transacciones y asientos, deudas, agenda, apartados y prestaciones; cifrado por campo | 4 | LIB-01, LIB-02, D-07, NFR-04, RN-21 | ✓ 11-dic |
+| 1.5a | Motor I: `TransactionService` (asientos que suman cero, anulación e idempotencia) | 4 | RN-01, RN-04, RN-18, RN-19, RN-21 | ✓ 11-dic |
+| 1.5b | Motor II: `FreeMoneyCalculator`, `PayCycleService` y `FxService` | 4 | MOT-01, RN-02, RN-03, RN-09 a RN-13 | ✓ 11-dic |
 | 1.6 | Servidor (**después de G3**): usuario, proceso, base, sitio con HTTPS, despliegue y respaldo cifrado | 3 | D-10, D-12, NFR-06 | — |
 
 ## Etapa 2: Entrega 1 · Orden (13 a 18-dic; compromiso 22-dic)

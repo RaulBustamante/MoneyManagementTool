@@ -83,16 +83,17 @@ erDiagram
 |---|---|---|
 | `users` | Dueño de los datos; base multiusuario | email, contraseña (hash), secreto 2FA (cifrado), `timezone` |
 | `ledgers` | Libro Personal o de negocio | user_id, tipo (`personal`, `business`), nombre, moneda base |
-| `accounts` | Activos, pasivos y capital | ledger_id, tipo (`debit`, `cash`, `savings`, `investment`, `credit_card`, `loan`, `voucher`, `equity`), moneda, `for_living`, `liquid`, institución (cifrada), archivada |
+| `accounts` | Activos, pasivos y capital | ledger_id, tipo (`debit`, `cash`, `savings`, `investment`, `voucher`, `receivable`, `credit_card`, `loan`, `payable`, `equity`), moneda, `for_living`, `liquid`, institución (cifrada), archivada |
 | `categories` | Ingresos y gastos | ledger_id, tipo, `essential`, `weekly_cap_cents` (tope), orden por uso |
-| `transactions` | El hecho | ledger_id, fecha, tipo (`expense`, `income`, `transfer`, `debt_payment`, `loan_disbursement`, `owner_draw`, `capital_contribution`, `card_charges`, `fx_revaluation`, `adjustment`), `planned`, `installment_months`, nota (cifrada), `transfer_group_id`, `voided_at`, `void_reason`, `client_uuid` (idempotencia sin red). Sin borrado suave |
+| `transactions` | El hecho | ledger_id, fecha, tipo (`expense`, `income`, `transfer`, `debt_payment`, `loan_disbursement`, `owner_draw`, `capital_contribution`, `card_charges`, `fx_revaluation`, `opening_balance`, `adjustment`), `planned`, `installment_months`, nota (cifrada), `transfer_group_id`, `voided_at`, `void_reason`, `client_uuid` (idempotencia sin red). Sin borrado suave |
 | `postings` | Asientos que suman cero | transaction_id, account_id **o** category_id, `amount_cents` con signo, moneda, `fx_rate`, `fx_date`, `fx_source`, `amount_mxn_cents` |
 | `debts` | Datos de la deuda | ledger_id, account_id, tipo, acreedor (cifrado), `ordinary_rate` (tasa anual sin IVA), `cat`, `payroll_deducted`, `productive` (F3), monto original, moneda |
 | `card_statements` | Estado de cuenta | debt_id, corte, fecha límite, saldo al corte, mínimo, pago sin intereses, intereses, IVA, comisiones, límite, moneda |
 | `installment_plans` | Meses sin intereses | debt_id, descripción, total, mensualidad, pagadas, total de meses, primera fecha |
 | `scheduled_payments` | Agenda de compromisos | ledger_id, debt_id opcional, nombre (cifrado, o el del acreedor de la deuda), `due_on`, monto, moneda, `essential`, `payroll_deducted`, estado (`pending`, `partial`, `paid`), `paid_cents`, recurrencia |
 | `envelopes` | Apartados de dinero en cuentas para vivir | ledger_id, tipo (`debt_extra`, `card_payment`, `goal`, `charity`, `custom`), debt_id (si es de tarjeta), moneda, meta y fecha |
-| `envelope_entries` | Entradas y salidas de un apartado | envelope_id, transaction_id opcional, monto con signo, motivo. Si su transacción se anula, la entrada deja de contar |
+| `envelope_entries` | Entradas y salidas de un apartado | envelope_id, transaction_id opcional, monto con signo, fecha, motivo, `consumes_through` (el pago de un estado solo consume compras hasta su corte). Si su transacción se anula, la entrada deja de contar; las manuales se anulan con `voided_at` |
+| `payment_links` | Qué transacción paga qué compromiso | scheduled_payment_id, transaction_id, monto. El estado y lo pagado del compromiso se calculan de aquí (RN-19); si la transacción se anula, el compromiso vuelve a pendiente |
 | `allocation_rules` | Reglas de reparto versionadas | ledger_id, vigencia, renglones con destino (`debt_extra`, `reserve_transfer`, `weekly_cap`, `charity`, `keep_free`) y puntos base que suman 10,000 |
 | `pay_schedules` | Cobro | ledger_id, frecuencia, día, neto esperado, cuenta, excepciones de fecha |
 | `essential_budgets` | Gasto esencial por ciclo | ledger_id, category_id, monto semanal, moneda |
@@ -103,7 +104,8 @@ erDiagram
 | `assets` y `valuations` (F3) | Inversiones, INFONAVIT, Afore, PPR e inmuebles | ledger_id, tipo, valuaciones con fecha y fuente |
 | `fx_rates` | Tipo de cambio | fecha, moneda, tipo, fuente |
 | `push_subscriptions` | Avisos | user_id, endpoint y llaves (cifradas) |
-| `audit_log` | Bitácora (RN-18) | user_id, entidad, acción, antes y después, fecha |
+| `audit_logs` | Bitácora (RN-18) | user_id, ledger_id, entidad, acción, cambios sin datos sensibles (NFR-04), fecha |
+| `invitations` | Registro cerrado (NFR-05) | email, hash del token (el token solo se muestra una vez), vence, aceptada |
 
 ## 3. Esquema base (MySQL 8, extracto)
 

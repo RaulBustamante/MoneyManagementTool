@@ -16,8 +16,9 @@ Cómo está armado el entorno de desarrollo de Solvencia en Windows, cómo compr
 | Composer | 2.11 | `C:\php84\composer.phar` (`composer.bat` y `composer` para Git Bash) | Usa siempre el PHP de la misma carpeta |
 | Node.js | 26.15 LTS, con npm 11 | `C:\node26` | LTS activo, con soporte hasta abril de 2029 |
 | Base de datos | MariaDB 10.4.32 del XAMPP del dueño | `C:\xampp\mysql` | Producción usa MySQL 8.4: las pruebas se corren también contra MySQL 8.4 en CI antes de cada despliegue |
+| gitleaks | 8.30.1 | `C:\tools\gitleaks` | Revisión de secretos antes de cada commit (D-13, NFR-11) |
 
-- `C:\php84`, `C:\node26` y `%APPDATA%\npm` están en el PATH del usuario. Después de instalar hay que reiniciar VS Code y las terminales para que lo tomen.
+- `C:\php84`, `C:\node26`, `%APPDATA%\npm` y `C:\tools\gitleaks` están en el PATH del usuario. Después de instalar hay que reiniciar VS Code y las terminales para que lo tomen.
 - Cada descarga se verificó contra el SHA-256 oficial de su sitio (windows.php.net, nodejs.org, getcomposer.org y curl.se).
 - El PHP 8.2 propio de XAMPP no se tocó ni está en el PATH.
 
@@ -111,6 +112,22 @@ La base local solo tiene datos sintéticos, así que se reconstruye en minutos e
    ```
 
 3. Corre las migraciones con datos de ejemplo (`php artisan migrate --seed`, cuando exista `api/`).
+
+## Trabajar en el repo
+
+Una vez por clon, para que el hook de secretos corra antes de cada commit:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+El hook bloquea el commit si gitleaks encuentra un posible secreto o si hay hojas de cálculo, CSV, PDF, volcados o archivos `.env` en lo que se va a subir.
+
+| Para | En `api/` | En `app/` |
+|---|---|---|
+| Instalar | `composer install` y copiar `.env.example` a `.env` con la contraseña del gestor de secretos | `npm install` |
+| Levantar | `php artisan migrate` y `php artisan serve` | `npm run dev` → http://localhost:5173 (pasa las llamadas a la API por un proxy, como en producción, que sirve ambos desde un solo dominio) |
+| Probar | `php vendor/bin/pest` (con MySQL arriba) y `php vendor/bin/pint --test` | `npm test`, `npm run lint` y `npm run build` |
 
 ## Comprobar el entorno
 
