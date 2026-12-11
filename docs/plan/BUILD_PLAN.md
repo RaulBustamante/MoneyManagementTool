@@ -54,7 +54,7 @@ updated: 2026-12-10
 
 ## Etapa 1: Base técnica (10 a 14-dic)
 
-Terminada el 11-dic salvo el servidor (1.6), que espera G3 y el acceso al servidor. Pruebas: 52 de la API contra MariaDB y 4 de la PWA, en verde; el CI repite las de la API contra MySQL 8.4.
+Terminada el 11-dic salvo el servidor (1.6), que espera G3 y el acceso al servidor. Pruebas: 70 de la API (las 18 nuevas cubren la revisión adversarial del 11-dic) y 4 de la PWA, en verde; el CI repite las de la API contra MySQL 8.4.
 
 | # | Tarea | Horas | Requisitos y reglas | Estado |
 |---|---|---|---|---|
@@ -64,7 +64,7 @@ Terminada el 11-dic salvo el servidor (1.6), que espera G3 y el acceso al servid
 | 1.4 | Modelo y migraciones: libros, cuentas con capital, categorías, transacciones y asientos, deudas, agenda, apartados y prestaciones; cifrado por campo | 4 | LIB-01, LIB-02, D-07, NFR-04, RN-21 | ✓ 11-dic |
 | 1.5a | Motor I: `TransactionService` (asientos que suman cero, anulación e idempotencia) | 4 | RN-01, RN-04, RN-18, RN-19, RN-21 | ✓ 11-dic |
 | 1.5b | Motor II: `FreeMoneyCalculator`, `PayCycleService` y `FxService` | 4 | MOT-01, RN-02, RN-03, RN-09 a RN-13 | ✓ 11-dic |
-| 1.6 | Servidor (**después de G3**): usuario, proceso, base, sitio con HTTPS, despliegue y respaldo cifrado | 3 | D-10, D-12, NFR-06 | — |
+| 1.6 | Servidor (adelantado por el dueño el 11-dic; **G3 antes de datos reales**): usuario, proceso, base, sitio con HTTPS, despliegue y respaldo cifrado | 3 | D-10, D-12, NFR-06 | — |
 
 ## Etapa 2: Entrega 1 · Orden (13 a 18-dic; compromiso 22-dic)
 

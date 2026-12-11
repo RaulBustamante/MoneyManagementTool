@@ -3,7 +3,7 @@
 **Tu director financiero de bolsillo.** Cuánto tienes libre hasta el jueves, qué vence y cuál es tu siguiente paso.
 
 > Repositorio `MoneyManagementTool` · nombre de producto **Solvencia** (vive en configuración).
-> **Estado:** Etapa 1 (base técnica) terminada el 11-dic-2026: API con acceso de segundo factor, partida doble y el motor del Libre, con 52 pruebas en verde; PWA con su base. Falta el servidor, que espera la revisión de seguridad. La Entrega 1 tiene meta el 18-dic.
+> **Estado:** Etapa 1 (base técnica) terminada el 11-dic-2026: API con acceso de segundo factor, partida doble y el motor del Libre, con 70 pruebas en verde; PWA con su base. Falta el servidor, que espera la revisión de seguridad. La Entrega 1 tiene meta el 18-dic.
 
 <p>
   <img src="prototype/capturas/01-hoy-claro.png" alt="Pantalla Hoy en tema claro: Te quedan $1,600 libres hasta el jueves 17" width="230">
