@@ -3,7 +3,7 @@
 **Tu director financiero de bolsillo.** Cuánto tienes libre hasta el jueves, qué vence y cuál es tu siguiente paso.
 
 > Repositorio `MoneyManagementTool` · nombre de producto **Solvencia** (vive en configuración).
-> **Estado:** Etapa 1 (base técnica) terminada y en producción el 11-dic-2026: API con acceso de segundo factor, partida doble y el motor del Libre, con 70 pruebas en verde; PWA con su base; servidor con HTTPS, despliegue con vuelta atrás y respaldo cifrado ya probado. Antes de cargar datos reales falta la revisión de seguridad del servidor. La Entrega 1 tiene meta el 18-dic.
+> **Estado:** la Entrega 1 · Orden está terminada en código y revisada (13-dic-2026): Foto de hoy, registrar en 3 toques, deudas y tarjetas, agenda, ¿Me alcanza?, apartados, libro del negocio y app instalable, con 126 pruebas de la API y 45 de la PWA en verde. Para usarla con datos reales faltan la revisión de seguridad del servidor, el despliegue y la prueba del dueño. La Entrega 2 · Ciclo (cierre del jueves, niveles y avisos) tiene meta el 24-dic.
 
 <p>
   <img src="prototype/capturas/01-hoy-claro.png" alt="Pantalla Hoy en tema claro: Te quedan $1,600 libres hasta el jueves 17" width="230">
@@ -32,7 +32,7 @@ El método completo, con los mejores libros de finanzas personales adaptados a M
 | [docs/plan/PROJECT_CHARTER.md](docs/plan/PROJECT_CHARTER.md) | Objetivo, problema, entregables, fuera de alcance y criterios de éxito |
 | [docs/plan/REQUIREMENTS.md](docs/plan/REQUIREMENTS.md) | Requisitos con ID, reglas de negocio y casos de uso |
 | [docs/plan/DATA_SOURCES.md](docs/plan/DATA_SOURCES.md) | Fuentes, modelo en partida doble y esquema |
-| [docs/plan/ARCHITECTURE.md](docs/plan/ARCHITECTURE.md) | Arquitectura y decisiones D-01 a D-25 |
+| [docs/plan/ARCHITECTURE.md](docs/plan/ARCHITECTURE.md) | Arquitectura y decisiones D-01 a D-29 |
 | [docs/plan/MOCKUPS.md](docs/plan/MOCKUPS.md) | Pantallas, flujos y estados |
 | [docs/plan/BUILD_PLAN.md](docs/plan/BUILD_PLAN.md) | Etapas, horas, hitos, ruta crítica y Gantt |
 | [docs/plan/RIESGOS.md](docs/plan/RIESGOS.md) | Registro de riesgos |
@@ -53,7 +53,7 @@ Laravel 13 (PHP 8.4) como API, React + TypeScript + Vite como PWA y MySQL 8, en 
 | Carpeta | Qué hay |
 |---|---|
 | [`api/`](api/) | API: modelo, motor del Libre, acceso y pruebas ([README](api/README.md)) |
-| [`app/`](app/) | PWA (las pantallas llegan en la Etapa 2) |
+| [`app/`](app/) | PWA: pantallas, hojas de captura y módulo de reglas ([README](app/README.md)) |
 | [`prototype/`](prototype/) | Prototipo navegable y capturas |
 | [`docs/`](docs/) | Método, plan y entorno ([ENTORNO.md](docs/ENTORNO.md)) |
 | [`ops/`](ops/) | Servidor: instalación, despliegue, respaldo ([README](ops/README.md)) |

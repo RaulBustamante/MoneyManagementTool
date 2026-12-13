@@ -2,7 +2,7 @@
 type: architecture
 project: solvencia
 status: linea-base-propuesta
-updated: 2026-12-10
+updated: 2026-12-13
 ---
 
 # Arquitectura: Solvencia
@@ -76,6 +76,15 @@ flowchart LR
 | D-24 | **Formato:** pesos enteros en la interfaz y centavos solo cuando los hay; cálculos en centavos con redondeo al par y residuo al último renglón | NFR-01, NFR-09 |
 | D-25 | **Negocio:** el IVA cobrado es pasivo, no ingreso; el apartado de impuestos es IVA neto + ISR estimado según régimen; Profit First sobre lo cobrado sin IVA | NEG-01 a NEG-03 |
 
+### Decisiones de la Entrega 1 (13-dic)
+
+| ID | Decisión | Requisito |
+|---|---|---|
+| D-26 | **Reintentos seguros.** Un movimiento lleva su `client_uuid` en el libro; todo lo demás que agrega algo (cuentas, deudas, compromisos, apartar dinero) lleva la cabecera `Idempotency-Key`. Repetir la petición devuelve la primera respuesta durante 24 horas; la misma llave con otros datos se rechaza | RN-01, OFF-02 |
+| D-27 | **La app declara su origen.** Las páginas se sirven con `no-referrer`; las peticiones de la app a su propia API usan `same-origin`, porque Sanctum solo abre la sesión de un origen conocido | NFR-03, D-06 |
+| D-28 | **Un resumen por libro.** Una sola lectura (`/overview`) trae lo que pintan Hoy, Compromisos y Plan; "¿Me alcanza?" responde con esos datos, sin ir al servidor | NFR-02, ALC-01 |
+| D-29 | **El service worker de la Entrega 1 solo guarda el cascarón** (página, estilos, código e íconos). Los datos sin conexión llegan con OFF-01 | D-01, NFR-04 |
+
 ## 4. Componentes
 
 ### 4.1 API (Laravel)
@@ -85,15 +94,16 @@ Controladores delgados, lógica en servicios y validación en Form Requests.
 | Módulo | Servicios principales | Requisitos |
 |---|---|---|
 | Acceso | Registro por invitación, 2FA y sesiones | NFR-03, NFR-05 |
-| Libros y cuentas | `LedgerService`, `AccountService`, capital y ajustes de saldo | LIB, CTA, RN-21 |
-| Movimientos | `TransactionService` (asientos que suman cero, anulación, idempotencia por `client_uuid`) | MOV, OFF-02, RN-18 |
-| Compromisos | `DebtService`, `CardStatementService`, `InstallmentService`, `PayrollDeductionService`, `ScheduleService` | COM, RN-05 a RN-07 |
+| Libros y cuentas | `LedgerProvisioner`, `AccountService`, `CategoryService`, capital y ajustes de saldo | LIB, CTA, RN-21 |
+| Movimientos | `TransactionService` (asientos que suman cero, anulación, idempotencia por `client_uuid`); `TransactionComposer`, `DebtComposer` y `BusinessComposer` convierten cada hecho en asientos; `ExpenseService` | MOV, OFF-02, RN-18 |
+| Compromisos | `DebtRegistrar`, `DebtPaymentService`, `CardStatementService`, `AgendaService`, `InterestEstimator` | COM, RN-05 a RN-07 |
+| Resumen | `OverviewBuilder`, `LedgerCatalog`, `CommitmentBoard`, `DebtDetail` | NFR-02, MOT, COM |
 | Motor | `FreeMoneyCalculator`, `PayCycleService`, `FxService` | MOT, ALC, RN-02, RN-09, RN-10 |
 | Apartados y reglas | `EnvelopeService`, `AllocationService` (dos capas) | APA, RN-14 |
 | Prestaciones | `BenefitService` | PRE-01, ONB-03 |
 | Cierre | `CycleCloseService` (conciliación, reparto y snapshot inmutable), `ParetoService` | CIE |
 | Niveles | `LevelEvaluator`, `KpiService` | NIV, RN-15 a RN-17 |
-| Negocio | `BusinessLedgerService` (IVA, ISR, retiros y aportaciones) | NEG, D-25 |
+| Negocio | `BusinessSummary` y `OwnerTransferService` (IVA, ISR, retiros y aportaciones) | NEG, D-25 |
 | Avisos | `PushNotifier`, `MailNotifier`, recordatorios programados | AVI |
 | Operación | Respaldo, restauración de prueba, revisión de seguridad | NFR-06 |
 

@@ -2,7 +2,7 @@
 type: build-plan
 project: solvencia
 status: linea-base-propuesta
-updated: 2026-12-10
+updated: 2026-12-13
 ---
 
 # Build Plan: Solvencia
@@ -70,17 +70,17 @@ Terminada el 11-dic, servidor incluido. Fuera de la app quedan dos pendientes de
 
 | # | Tarea | Horas | Requisitos y reglas | Estado |
 |---|---|---|---|---|
-| 2.1 | Foto de hoy en 5 pasos y prestaciones por cobrar | 4 | ONB-01, ONB-02, PRE-01 | — |
-| 2.2 | Cuentas y movimientos: registrar en 3 toques, accesos rápidos y filtro sin planear | 4 | LIB-03, CTA-01 a CTA-04, MOV-01 a MOV-06 | — |
-| 2.3a | Deudas, estados de tarjeta, cargos al corte y meses sin intereses | 4 | COM-01 a COM-03, COM-07, RN-05, RN-07 | — |
-| 2.3b | Crédito por nómina, agenda y abonos | 3 | COM-04 a COM-06, COM-08, RN-06 | — |
-| 2.4a | Hoy y Cómo salió | 3 | MOT-01 a MOT-05 | — |
-| 2.4b | ¿Me alcanza? (comprar o apartar) y apartados con topes | 3 | ALC-01, ALC-02, APA-01 a APA-03 | — |
-| 2.5 | Libro del negocio: cobros con IVA, gastos, impuestos, retiros y aportaciones | 4 | LIB-04, NEG-01, NEG-02, RN-08, RN-21 | — |
-| 2.6 | PWA instalable: manifiesto, íconos y caché del *shell* | 2 | D-01 | — |
-| 2.7 | Revisión de código a fondo (SOLID, seguridad y rendimiento) y correcciones | 3 | — | — |
-| 2.8 | Despliegue a producción (requiere G3 y 1.6) y prueba en el celular del dueño | 1 | TC-035, TC-039 | — |
-| 2.9 | UAT de la Entrega 1 con la carga real de la Foto de hoy | 2 | UAT | — |
+| 2.1 | Foto de hoy en 5 pasos y prestaciones por cobrar | 4 | ONB-01, ONB-02, PRE-01 | ✓ 13-dic |
+| 2.2 | Cuentas y movimientos: registrar en 3 toques, accesos rápidos y filtro sin planear | 4 | LIB-03, CTA-01 a CTA-04, MOV-01 a MOV-06 | ✓ 13-dic |
+| 2.3a | Deudas, estados de tarjeta, cargos al corte y meses sin intereses | 4 | COM-01 a COM-03, COM-07, RN-05, RN-07 | ✓ 13-dic |
+| 2.3b | Crédito por nómina, agenda y abonos | 3 | COM-04 a COM-06, COM-08, RN-06 | ✓ 13-dic |
+| 2.4a | Hoy y Cómo salió | 3 | MOT-01 a MOT-05 | ✓ 13-dic |
+| 2.4b | ¿Me alcanza? (comprar o apartar) y apartados con topes | 3 | ALC-01, ALC-02, APA-01 a APA-03 | ✓ 13-dic |
+| 2.5 | Libro del negocio: cobros con IVA, gastos, impuestos, retiros y aportaciones | 4 | LIB-04, NEG-01, NEG-02, RN-08, RN-21 | ✓ 13-dic |
+| 2.6 | PWA instalable: manifiesto, íconos y caché del *shell* | 2 | D-01 | ✓ 13-dic |
+| 2.7 | Revisión de código a fondo (SOLID, seguridad y rendimiento) y correcciones | 3 | — | ✓ 13-dic |
+| 2.8 | Despliegue a producción (requiere G3 y 1.6) y prueba en el celular del dueño | 1 | TC-035, TC-039 | — espera G3 |
+| 2.9 | UAT de la Entrega 1 con la carga real de la Foto de hoy | 2 | UAT | — espera 2.8 y al dueño |
 
 ## Etapa 3: Entrega 2 · Ciclo (19 a 24-dic; compromiso 31-dic)
 
@@ -92,9 +92,9 @@ Terminada el 11-dic, servidor incluido. Fuera de la app quedan dos pendientes de
 | 3.3 | Reparto en dos capas, Para ti, Caridad, ingresos extraordinarios y Profit First del negocio | 4 | APA-04, APA-05, ONB-03, NEG-03, RN-14 | — |
 | 3.4 | Niveles 1 a 4 y pantalla Plan | 3 | NIV-01, NIV-02, RN-15, RN-17 | — |
 | 3.5 | Lo pienso 24 horas y lista "Lo quiero comprar" | 2 | ALC-02, ALC-03, AVI-04 | — |
-| 3.6 | Push con VAPID, correo de respaldo y recordatorios | 4 | AVI-01, AVI-02, AVI-03, AVI-05 | — |
+| 3.6 | Push con VAPID, correo de respaldo, recordatorios y pantalla para recuperar la contraseña | 4 | AVI-01, AVI-02, AVI-03, AVI-05 | — |
 | 3.7 | Sin conexión: cola en IndexedDB, idempotencia y módulo de reglas compartido | 4 | OFF-01, OFF-02, D-08 | — |
-| 3.8 | Revisión de código y correcciones | 3 | — | — |
+| 3.8 | Revisión de código, recorridos de Playwright en el CI (D-15) y correcciones | 3 | — | — |
 | 3.9 | UAT de la Entrega 2 y despliegue | 2 | UAT | — |
 
 ## Etapa 4: Uso real y estabilización (24-dic a 14-ene)

@@ -1,13 +1,13 @@
 ---
 type: uat
 project: solvencia
-status: listo-antes-del-codigo
-updated: 2026-12-10
+status: entrega-1-por-confirmar
+updated: 2026-12-13
 ---
 
 # UAT Checklist: Solvencia
 
-Estado: ⬜ sin probar · ✅ pasa · ❌ falla · ⏸️ bloqueado. **Ninguna entrega se libera con un caso crítico en falla.**
+Estado: ⬜ sin probar · 🧪 pasa con datos ficticios (prueba automática o recorrido en Chrome) y falta que el dueño lo confirme · ✅ pasa · ❌ falla · ⏸️ bloqueado. **Ninguna entrega se libera con un caso crítico en falla.**
 Los casos de cálculo se automatizan además como pruebas (Pest y Vitest); aquí el dueño los confirma con la app real.
 
 ## Criterios de aceptación
@@ -24,49 +24,49 @@ Los casos de cálculo se automatizan además como pruebas (Pest y Vitest); aquí
 
 | ID | Caso | Entrada | Resultado esperado | Crítico | Entrega | Estado |
 |---|---|---|---|---|---|---|
-| TC-001 | Libre básico (RN-02) | Cuentas para vivir $6,000; pagos $950 (internet y préstamo); tarjeta con pago pendiente $1,250 y apartado $0; esencial $1,400; apartado de abono extra $800 | Libre = $1,600 y el desglose muestra cada renglón | Sí | E1 | ⬜ |
-| TC-002 | Crédito por nómina (RN-06) | Cobro neto $7,850 con descuento de $520 (capital $420; interés con IVA $100) | No resta del Libre; ingreso por sueldo $8,370; la deuda baja $420; gasto Intereses $100; el compromiso del día queda pagado | Sí | E1 | ⬜ |
-| TC-003 | Vence el día del cobro (RN-09) | Pago de $650 que vence el mismo jueves de cobro | Resta del Libre del ciclo que termina, no del siguiente | Sí | E1 | ⬜ |
-| TC-004 | Compra con tarjeta después del corte (RN-02, RN-05) | Estado pendiente de $1,250 que vence antes del cobro; comida fuera $500 con tarjeta después del corte; después pagar el estado y $500 más | La compra baja el Libre $500 (reserva = $1,250 + $500); el gasto cuenta una vez. Los pagos no mueven el Libre y el apartado queda en $0 | Sí | E1 | ⬜ |
-| TC-005 | Esencial reservado | Súper $640 con $900 reservados; luego otro súper de $400 | El primero no mueve el Libre; el segundo lo baja $140 | Sí | E1 | ⬜ |
-| TC-006 | Prestación por cobrar (RN-03, PRE-01) | Aguinaldo esperado para el viernes | El Libre no cambia hasta registrar el depósito; al recibirlo es ingreso | Sí | E1 | ⬜ |
-| TC-007 | Préstamo recibido (RN-04, MOV-04) | Préstamo de $3,000 depositado | Suben efectivo y pasivo; no aparece como ingreso; su primera cuota entra a la agenda | No | E1 | ⬜ |
-| TC-008 | Abono a préstamo (RN-07) | Abono de $1,000: capital $800, interés $172.41, IVA $27.59 | La deuda baja $800; gastos de interés e IVA por $200 | Sí | E1 | ⬜ |
-| TC-009 | Retiro de dueño (RN-08, RN-21) | Retirar $1,800 del negocio | Negocio: caja −$1,800 y Retiros del dueño +$1,800, utilidad sin cambio. Personal: +$1,800 como "Retiro de mi negocio". Las dos transacciones comparten grupo | Sí | E1 | ⬜ |
-| TC-010 | Registrar en ≤ 3 toques (MOV-01) | Desde Hoy: + Registrar → (teclear 55) → Café → Registrar $55, con cronómetro | 3 toques y ≤ 10 s, con el aviso "Te quedan…" | Sí | E1 | ⬜ |
-| TC-011 | Planeado por defecto (RN-13) | Súper; comida fuera dentro del tope; comida fuera pasado el tope; café | Planeado, planeado, improvisado, improvisado | No | E1 | ⬜ |
-| TC-012 | Apartar más de lo libre (RN-12) | Libre $800; "Mejor lo aparto" sobre una compra de $4,000 | Se apartan $800 y el mensaje lo explica | No | E1 | ⬜ |
-| TC-013 | ¿Me alcanza? (ALC-01) | $380 de comida fuera con Libre $1,600 y tope restante $500, en 4G | "Te quedarían $1,220" y "$120 para comida fuera", en < 200 ms | Sí | E1 | ⬜ |
-| TC-014 | Libre negativo (MOT-03) | Saldos que dejan −$550 | "Te faltan $550…" en coral con una jugada sugerida | No | E1 | ⬜ |
-| TC-015 | Inicio de ciclo (RN-09) | Jueves de cobro, sin el depósito registrado; después registrarlo | Antes: "Hoy cobras" con el Libre del ciclo que termina. Después: empieza el ciclo nuevo | Sí | E1 | ⬜ |
-| TC-016 | Cobro movido (MOT-05) | Cobro adelantado a miércoles | El ciclo y el Libre usan la nueva fecha | No | E1 | ⬜ |
-| TC-017 | Movimiento en USD (RN-10) | Gasto de USD 20 con tipo 18.20 | Se guardan $364, el tipo, la fecha y la fuente | No | E1 | ⬜ |
-| TC-018 | Anular un gasto (RN-18) | Anular un gasto en débito | Deja de contar en todo y queda en la bitácora con motivo | No | E1 | ⬜ |
-| TC-019 | Totales calculados (RN-19) | Editar el monto de un gasto de hace 3 días | El Libre y los topes se recalculan solos | Sí | E1 | ⬜ |
-| TC-041 | Estado de tarjeta con compras apartadas (RN-02) | Compra de $500 con tarjeta el 14-dic (apartado $500); el estado del 3-ene trae un pago de $1,250 que la incluye y vence antes del cobro | El Libre resta $1,250, no $1,750. Al pagar $1,250, el apartado queda en $0 | Sí | E1 | ⬜ |
-| TC-042 | Meses sin intereses (RN-05) | Celular de $7,800 a 12 meses | Gasto y pasivo de $7,800 ese día; el Libre baja $650 solo cuando la mensualidad entra al estado | Sí | E1 | ⬜ |
-| TC-043 | Cargos al corte (RN-07) | Estado con intereses $172.41 e IVA $27.59 | Gastos registrados en la fecha de corte; el saldo de la app iguala al del banco | Sí | E1 | ⬜ |
-| TC-044 | Cuenta en USD valuada a hoy (RN-10) | Cuenta para vivir con USD 100 registrados a 17.00; tipo de hoy 18.00 | El Libre la cuenta como $1,800 y muestra el tipo y su fecha; la diferencia va a "Diferencia cambiaria" | No | E1 | ⬜ |
-| TC-045 | Colchón por transferencia (RN-14) | Transferir $785 a la cuenta de reserva | El Libre baja $785 una sola vez; no se crea apartado; los días de respaldo suben | No | E1 | ⬜ |
-| TC-046 | Anular tarjeta y abono (RN-18) | Anular una compra con tarjeta; anular un abono | El apartado y el pasivo regresan; el compromiso vuelve a pendiente; sin doble reverso | Sí | E1 | ⬜ |
-| TC-047 | Foto de hoy retomable (ONB-01, ONB-02) | Dejarla en el paso 3, cerrar la app y volver | Retoma en el paso 3; al terminar aparece la primera cifra Libre | Sí | E1 | ⬜ |
+| TC-001 | Libre básico (RN-02) | Cuentas para vivir $6,000; pagos $950 (internet y préstamo); tarjeta con pago pendiente $1,250 y apartado $0; esencial $1,400; apartado de abono extra $800 | Libre = $1,600 y el desglose muestra cada renglón | Sí | E1 | 🧪 |
+| TC-002 | Crédito por nómina (RN-06) | Cobro neto $7,850 con descuento de $520 (capital $420; interés con IVA $100) | No resta del Libre; ingreso por sueldo $8,370; la deuda baja $420; gasto Intereses $100; el compromiso del día queda pagado | Sí | E1 | 🧪 |
+| TC-003 | Vence el día del cobro (RN-09) | Pago de $650 que vence el mismo jueves de cobro | Resta del Libre del ciclo que termina, no del siguiente | Sí | E1 | 🧪 |
+| TC-004 | Compra con tarjeta después del corte (RN-02, RN-05) | Estado pendiente de $1,250 que vence antes del cobro; comida fuera $500 con tarjeta después del corte; después pagar el estado y $500 más | La compra baja el Libre $500 (reserva = $1,250 + $500); el gasto cuenta una vez. Los pagos no mueven el Libre y el apartado queda en $0 | Sí | E1 | 🧪 |
+| TC-005 | Esencial reservado | Súper $640 con $900 reservados; luego otro súper de $400 | El primero no mueve el Libre; el segundo lo baja $140 | Sí | E1 | 🧪 |
+| TC-006 | Prestación por cobrar (RN-03, PRE-01) | Aguinaldo esperado para el viernes | El Libre no cambia hasta registrar el depósito; al recibirlo es ingreso | Sí | E1 | 🧪 |
+| TC-007 | Préstamo recibido (RN-04, MOV-04) | Préstamo de $3,000 depositado | Suben efectivo y pasivo; no aparece como ingreso; su primera cuota entra a la agenda | No | E1 | 🧪 |
+| TC-008 | Abono a préstamo (RN-07) | Abono de $1,000: capital $800, interés $172.41, IVA $27.59 | La deuda baja $800; gastos de interés e IVA por $200 | Sí | E1 | 🧪 |
+| TC-009 | Retiro de dueño (RN-08, RN-21) | Retirar $1,800 del negocio | Negocio: caja −$1,800 y Retiros del dueño +$1,800, utilidad sin cambio. Personal: +$1,800 como "Retiro de mi negocio". Las dos transacciones comparten grupo | Sí | E1 | 🧪 |
+| TC-010 | Registrar en ≤ 3 toques (MOV-01) | Desde Hoy: + Registrar → (teclear 55) → Café → Registrar $55, con cronómetro | 3 toques y ≤ 10 s, con el aviso "Te quedan…" | Sí | E1 | 🧪 |
+| TC-011 | Planeado por defecto (RN-13) | Súper; comida fuera dentro del tope; comida fuera pasado el tope; café | Planeado, planeado, improvisado, improvisado | No | E1 | 🧪 |
+| TC-012 | Apartar más de lo libre (RN-12) | Libre $800; "Mejor lo aparto" sobre una compra de $4,000 | Se apartan $800 y el mensaje lo explica | No | E1 | 🧪 |
+| TC-013 | ¿Me alcanza? (ALC-01) | $380 de comida fuera con Libre $1,600 y tope restante $500, en 4G | "Te quedarían $1,220" y "$120 para comida fuera", en < 200 ms | Sí | E1 | 🧪 |
+| TC-014 | Libre negativo (MOT-03) | Saldos que dejan −$550 | "Te faltan $550…" en coral con una jugada sugerida | No | E1 | 🧪 |
+| TC-015 | Inicio de ciclo (RN-09) | Jueves de cobro, sin el depósito registrado; después registrarlo | Antes: "Hoy cobras" con el Libre del ciclo que termina. Después: empieza el ciclo nuevo | Sí | E1 | 🧪 |
+| TC-016 | Cobro movido (MOT-05) | Cobro adelantado a miércoles | El ciclo y el Libre usan la nueva fecha | No | E1 | 🧪 |
+| TC-017 | Movimiento en USD (RN-10) | Gasto de USD 20 con tipo 18.20 | Se guardan $364, el tipo, la fecha y la fuente | No | E1 | 🧪 |
+| TC-018 | Anular un gasto (RN-18) | Anular un gasto en débito | Deja de contar en todo y queda en la bitácora con motivo | No | E1 | 🧪 |
+| TC-019 | Totales calculados (RN-19) | Editar el monto de un gasto de hace 3 días | El Libre y los topes se recalculan solos | Sí | E1 | 🧪 |
+| TC-041 | Estado de tarjeta con compras apartadas (RN-02) | Compra de $500 con tarjeta el 14-dic (apartado $500); el estado del 3-ene trae un pago de $1,250 que la incluye y vence antes del cobro | El Libre resta $1,250, no $1,750. Al pagar $1,250, el apartado queda en $0 | Sí | E1 | 🧪 |
+| TC-042 | Meses sin intereses (RN-05) | Celular de $7,800 a 12 meses | Gasto y pasivo de $7,800 ese día; el Libre baja $650 solo cuando la mensualidad entra al estado | Sí | E1 | 🧪 |
+| TC-043 | Cargos al corte (RN-07) | Estado con intereses $172.41 e IVA $27.59 | Gastos registrados en la fecha de corte; el saldo de la app iguala al del banco | Sí | E1 | 🧪 |
+| TC-044 | Cuenta en USD valuada a hoy (RN-10) | Cuenta para vivir con USD 100 registrados a 17.00; tipo de hoy 18.00 | El Libre la cuenta como $1,800 y muestra el tipo y su fecha; la diferencia va a "Diferencia cambiaria" | No | E1 | 🧪 |
+| TC-045 | Colchón por transferencia (RN-14) | Transferir $785 a la cuenta de reserva | El Libre baja $785 una sola vez; no se crea apartado; los días de respaldo suben | No | E1 | 🧪 |
+| TC-046 | Anular tarjeta y abono (RN-18) | Anular una compra con tarjeta; anular un abono | El apartado y el pasivo regresan; el compromiso vuelve a pendiente; sin doble reverso | Sí | E1 | 🧪 |
+| TC-047 | Foto de hoy retomable (ONB-01, ONB-02) | Dejarla en el paso 3, cerrar la app y volver | Retoma en el paso 3; al terminar aparece la primera cifra Libre | Sí | E1 | 🧪 |
 
 ## Compromisos y movimientos
 
 | ID | Caso | Entrada | Resultado esperado | Crítico | Entrega | Estado |
 |---|---|---|---|---|---|---|
-| TC-020 | Costo de la tarjeta (COM-07) | Saldo promedio diario $5,000; tasa ordinaria 54 % anual; periodo de 30 días | Interés estimado $225.00 + IVA $36.00 = $261.00, junto al pago sin intereses y el mínimo | No | E1 | ⬜ |
-| TC-021 | Meses sin intereses (COM-03) | Compra a 12 meses, 4 pagadas | Mensualidad en el estado que toca, 4 de 12 y fecha de término | No | E1 | ⬜ |
-| TC-022 | Agenda (COM-05) | 8 compromisos en 3 periodos, uno vencido | Agrupados por periodo; el vencido en coral con "Pagar ahora" | Sí | E1 | ⬜ |
-| TC-048 | Servicio esencial (COM-08) | Luz bimestral marcada como esencial | Aparece en la agenda y entra al gasto esencial diario (RN-16) | No | E1 | ⬜ |
-| TC-049 | Accesos rápidos (MOV-02) | Registrar 5 cafés y 2 súper | "Café" aparece primero | No | E1 | ⬜ |
-| TC-050 | Filtro sin planear (MOV-05) | Semana con 3 gastos improvisados | El filtro muestra exactamente esos 3 | No | E1 | ⬜ |
+| TC-020 | Costo de la tarjeta (COM-07) | Saldo promedio diario $5,000; tasa ordinaria 54 % anual; periodo de 30 días | Interés estimado $225.00 + IVA $36.00 = $261.00, junto al pago sin intereses y el mínimo | No | E1 | 🧪 |
+| TC-021 | Meses sin intereses (COM-03) | Compra a 12 meses, 4 pagadas | Mensualidad en el estado que toca, 4 de 12 y fecha de término | No | E1 | 🧪 |
+| TC-022 | Agenda (COM-05) | 8 compromisos en 3 periodos, uno vencido | Agrupados por periodo; el vencido en coral con "Pagar ahora" | Sí | E1 | 🧪 |
+| TC-048 | Servicio esencial (COM-08) | Luz bimestral marcada como esencial | Aparece en la agenda y entra al gasto esencial diario (RN-16) | No | E1 | 🧪 |
+| TC-049 | Accesos rápidos (MOV-02) | Registrar 5 cafés y 2 súper | "Café" aparece primero | No | E1 | 🧪 |
+| TC-050 | Filtro sin planear (MOV-05) | Semana con 3 gastos improvisados | El filtro muestra exactamente esos 3 | No | E1 | 🧪 |
 
 ## Libro del negocio
 
 | ID | Caso | Entrada | Resultado esperado | Crítico | Entrega | Estado |
 |---|---|---|---|---|---|---|
-| TC-051 | Cobro con IVA (NEG-01, NEG-02) | Cobro de $6,000 + IVA $960, sin retenciones; ISR estimado de 1 % | Caja +$6,960; ingreso $6,000; IVA por pagar $960; apartado de impuestos $1,020 | Sí | E1 | ⬜ |
+| TC-051 | Cobro con IVA (NEG-01, NEG-02) | Cobro de $6,000 + IVA $960, sin retenciones; ISR estimado de 1 % | Caja +$6,960; ingreso $6,000; IVA por pagar $960; apartado de impuestos $1,020 | Sí | E1 | 🧪 |
 
 ## Cierre del jueves
 
@@ -102,9 +102,9 @@ Los casos de cálculo se automatizan además como pruebas (Pest y Vitest); aquí
 
 | ID | Caso | Entrada | Resultado esperado | Crítico | Entrega | Estado |
 |---|---|---|---|---|---|---|
-| TC-032 | Segundo factor (NFR-03) | Entrar con contraseña correcta y sin código | No entra; con el código TOTP correcto, sí | Sí | E1 | ⬜ |
-| TC-033 | Aislamiento (NFR-05) | El usuario B pide por API una cuenta, un compromiso y un apartado del usuario A | 403 o 404; nunca devuelve datos de A | Sí | E1 | ⬜ |
-| TC-034 | Cifrado por campo (NFR-04) | Leer las tablas en MySQL directo | Acreedores, instituciones, notas y nombres de compromisos ilegibles | No | E1 | ⬜ |
+| TC-032 | Segundo factor (NFR-03) | Entrar con contraseña correcta y sin código | No entra; con el código TOTP correcto, sí | Sí | E1 | 🧪 |
+| TC-033 | Aislamiento (NFR-05) | El usuario B pide por API una cuenta, un compromiso y un apartado del usuario A | 403 o 404; nunca devuelve datos de A | Sí | E1 | 🧪 |
+| TC-034 | Cifrado por campo (NFR-04) | Leer las tablas en MySQL directo | Acreedores, instituciones, notas y nombres de compromisos ilegibles | No | E1 | 🧪 |
 | TC-035 | Respaldo y restauración (NFR-06) | Restaurar el respaldo del día en una base temporal con la llave privada | Todas las tablas y el mismo Libre | Sí | E1 | ⬜ |
 | TC-036 | Repo sin datos reales (NFR-11) | Hook de gitleaks y revisión de datos antes del push | Sin secretos, sin `.env`, sin hojas, CSV, PDF ni volcados reales | Sí | E1 | ⬜ |
 
@@ -112,7 +112,17 @@ Los casos de cálculo se automatizan además como pruebas (Pest y Vitest); aquí
 
 | ID | Caso | Entrada | Resultado esperado | Crítico | Entrega | Estado |
 |---|---|---|---|---|---|---|
-| TC-037 | Contraste y estados (NFR-07) | Revisar claro y oscuro | AA en texto; la cifra principal ≥ 7:1 en ambos temas; ningún estado solo por color | No | E1 | ⬜ |
+| TC-037 | Contraste y estados (NFR-07) | Revisar claro y oscuro | AA en texto; la cifra principal ≥ 7:1 en ambos temas; ningún estado solo por color | No | E1 | 🧪 |
 | TC-038 | Movimiento reducido | Activar "Reducir movimiento" en el iPhone | Sin animaciones; todo funciona | No | E1 | ⬜ |
 | TC-039 | Instalar en iPhone | Safari → Compartir → Agregar a inicio | Abre a pantalla completa con ícono y nombre "Solvencia" | Sí | E1 | ⬜ |
-| TC-040 | Formatos (NFR-09) | Ver montos y fechas | `$1,600` y `$392.50` cuando hay centavos; "jueves 17" en toda la app | No | E1 | ⬜ |
+| TC-040 | Formatos (NFR-09) | Ver montos y fechas | `$1,600` y `$392.50` cuando hay centavos; "jueves 17" en toda la app | No | E1 | 🧪 |
+
+## Qué falta confirmar de la Entrega 1
+
+| Caso | Qué falta |
+|---|---|
+| TC-010 | Los 3 toques están comprobados; falta cronometrar los 10 s con el celular en la mano |
+| TC-013 | La respuesta se calcula en el teléfono, sin esperar al servidor; falta medirla en 4G |
+| TC-035 | El 11-dic se restauraron las 29 tablas en una base temporal; falta comparar el Libre cuando haya datos |
+| TC-036 | Se revisa antes de cada push (gitleaks y búsqueda de datos privados) |
+| TC-038, TC-039 y TC-057 | Necesitan el iPhone del dueño y la app desplegada (2.8) |
