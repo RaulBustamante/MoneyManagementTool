@@ -77,3 +77,5 @@ Formato: `[YYYY-MM-DD] TIPO: qué cambió | MOTIVO: por qué | IMPACTO: qué doc
 [2026-12-13] CAMBIO: La Entrega 1 sale a producción el 13-dic, por decisión del dueño, sin esperar la condición G3 | MOTIVO: El dueño quiere usar la plataforma ya. | IMPACTO: 2.8 hecha 5 días antes de la meta, salvo la prueba en el celular; sigue la UAT (2.9). Sin cambio de horas ni de alcance.
 
 [2026-12-13] CAMBIO: Se entra con correo y contraseña, sin segundo factor, y la sesión dura 30 días sin uso (antes, 2 horas) | MOTIVO: Decisión del dueño: por ahora el acceso no debe estorbar al uso. | IMPACTO: D-06, NFR-03 y TC-032; el segundo factor sigue en el código y se enciende con `SOLVENCIA_REQUIRE_TWO_FACTOR=true`. Sin cambio de fechas.
+
+[2026-12-13] CAMBIO: Versión completa para PC, además de la del celular: menú lateral, dos columnas, "Cómo salió" junto al Libre, movimientos como libro, diálogos centrados y Alt + N para registrar | MOTIVO: El dueño la quiere en los dos equipos; antes, la PC mostraba la columna del celular. | IMPACTO: NFR-13, TC-058, PRODUCT y DESIGN. El celular no cambia. De paso: el límite de peticiones ya no se confunde con una sesión cerrada.

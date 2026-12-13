@@ -1,3 +1,4 @@
+import { Columns } from '../components/Columns'
 import { StatementLine } from '../components/Figures'
 import { RowsLoading } from '../components/Loading'
 import { Meter } from '../components/Meter'
@@ -28,7 +29,7 @@ export function DebtScreen({ id }: { id: number }) {
   const eyebrow = [DEBT_TYPES[debt.type], debt.creditor, debt.cat === null ? null : `CAT ${debt.cat} %`].filter(Boolean).join(' · ')
   const account = { id: debt.account_id, name: debt.name, currency: debt.currency, balance_cents: debt.balance_cents }
 
-  return (
+  const main = (
     <>
       <ScreenHead back={BACK} title={debt.name} eyebrow={eyebrow}>
         {debt.balance_cents > 0 ? <>Debes <strong><Money cents={debt.balance_cents} currency={debt.currency} /></strong>{debt.balance_is_estimate && ' (estimado)'}.</> : 'No debes nada aquí.'}
@@ -44,6 +45,10 @@ export function DebtScreen({ id }: { id: number }) {
       {detail === null && failure !== null && <p className="empty">{failure} <button className="link" type="button" onClick={reload}>Intentar otra vez</button></p>}
       {detail !== null && (debt.type === 'credit_card' ? <CardStatement debt={debt} detail={detail} /> : <LoanTerms debt={debt} detail={detail} />)}
       <NextPayments debt={debt} />
+    </>
+  )
+  const side = (
+    <>
 
       {detail !== null && detail.installment_plans.length > 0 && (
         <Section title="Meses sin intereses">
@@ -71,6 +76,8 @@ export function DebtScreen({ id }: { id: number }) {
       </div>
     </>
   )
+
+  return <Columns main={main} side={side} />
 }
 
 /** COM-02: the statement as the bank prints it, with the plan of the person next to it. */

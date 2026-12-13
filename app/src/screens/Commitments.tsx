@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Columns } from '../components/Columns'
 import { Segmented } from '../components/form'
 import { Meter } from '../components/Meter'
 import { Money } from '../components/Money'
@@ -7,6 +8,7 @@ import { CommitmentRow } from '../components/rows'
 import { addDays, dayName, dayRange } from '../lib/dates'
 import { DEBT_TYPES } from '../lib/labels'
 import { navigate } from '../lib/router'
+import { useScreenSize } from '../lib/screen'
 import { dueTotal, EXPENSIVE_CAT, paidPercent } from '../lib/rules'
 import { formatMoney, sum } from '../lib/money'
 import type { Commitment, Debt } from '../lib/types'
@@ -22,13 +24,30 @@ export function Commitments() {
   const owed = sum(overview.debts, (debt) => debt.balance_mxn_cents)
   const { next_payday: payday } = overview.cycle
   const due = payday === null ? [] : overview.agenda.filter((commitment) => commitment.due_on <= payday)
+  const isWide = useScreenSize() === 'wide'
+  const head = (
+    <ScreenHead title="Compromisos">
+      {overview.debts.length === 0 ? 'No tienes deudas registradas.' : <>Debes <strong><Money cents={owed} /></strong> en {overview.debts.length === 1 ? '1 deuda' : `${overview.debts.length} deudas`}.</>}
+      {payday !== null && <> Hasta el {dayName(payday)} pagas <strong><Money cents={dueTotal(overview, due)} tone="comprometido" /></strong>.</>}
+    </ScreenHead>
+  )
+
+  // What comes due and what is owed answer each other, so a wide screen shows both at once.
+  if (isWide) {
+    return (
+      <>
+        {head}
+        <Columns
+          main={<Section title="Lo que viene" aside={<button className="link" type="button" onClick={() => open({ kind: 'commitment' })}>Agregar un pago</button>}><Agenda /></Section>}
+          side={<Section title="Tus deudas" aside={<button className="link" type="button" onClick={() => open({ kind: 'debt' })}>Agregar una deuda</button>}><Debts debts={overview.debts} /></Section>}
+        />
+      </>
+    )
+  }
 
   return (
     <>
-      <ScreenHead title="Compromisos">
-        {overview.debts.length === 0 ? 'No tienes deudas registradas.' : <>Debes <strong><Money cents={owed} /></strong> en {overview.debts.length === 1 ? '1 deuda' : `${overview.debts.length} deudas`}.</>}
-        {payday !== null && <> Hasta el {dayName(payday)} pagas <strong><Money cents={dueTotal(overview, due)} tone="comprometido" /></strong>.</>}
-      </ScreenHead>
+      {head}
       <Segmented label="Vista" value={view} onChange={setView} options={[{ value: 'date', label: 'Por fecha' }, { value: 'debt', label: 'Por deuda' }]} />
       {view === 'date' ? <Agenda /> : <Debts debts={overview.debts} />}
       <div className="section">
@@ -76,7 +95,7 @@ function Group({ title, items }: { title: string; items: Commitment[] }) {
 function Debts({ debts }: { debts: Debt[] }) {
   if (debts.length === 0) return <p className="empty">Sin deudas. Si debes algo, agrégalo: verlo completo es el primer paso para bajarlo.</p>
   return (
-    <ul className="rows" style={{ marginTop: 16 }}>
+    <ul className="rows debts">
       {debts.map((debt) => {
         const paid = paidPercent(debt)
         const detail = [debt.cat === null ? DEBT_TYPES[debt.type] : `CAT ${debt.cat} %`, paid === null ? null : `llevas ${paid} % pagado`].filter(Boolean).join(' · ')

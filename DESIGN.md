@@ -146,7 +146,18 @@ Solvencia es una herramienta que se abre para contestar una pregunta y se cierra
 
 **Anti-referencias** (de PRODUCT.md): apps de banco saturadas, fintech de juego, Excel con colores, tableros SaaS genéricos, el verde billete y el dorado de "riqueza", y el copy que regaña o celebra todo.
 
-**Layout.** Una columna de máximo 430 px con márgenes de 16 px, pensada para una mano. Arriba se lee (libro, fecha, la oración con la cifra); abajo se toca (acciones, barra de pestañas con "Registrar" al centro). El ritmo vertical alterna 24 y 32 px entre secciones; los renglones de lista se separan con líneas finas, no con cajas.
+**Layout en el celular.** Una columna de máximo 430 px con márgenes de 16 px, pensada para una mano. Arriba se lee (libro, fecha, la oración con la cifra); abajo se toca (acciones, barra de pestañas con "Registrar" al centro). El ritmo vertical alterna 24 y 32 px entre secciones; los renglones de lista se separan con líneas finas, no con cajas.
+
+**Layout en la PC.** La misma información, las mismas secciones y los mismos componentes; cambia dónde se dibujan. Los cortes salen del contenido y viven en `index.css` y `lib/screen.ts`:
+
+| Ancho | Qué cambia |
+|---|---|
+| Hasta 599 px | Celular: una columna de 430 px y barra de pestañas |
+| 600 a 899 px | La misma, con columna de 560 px (tableta vertical o ventana angosta) |
+| 900 a 1179 px | Menú lateral fijo de 240 px, una columna de 680 px y diálogos centrados |
+| Desde 1180 px | Dos columnas (1.3 y 1) en un máximo de 1,120 px |
+
+En dos columnas se ve junto lo que en el celular pide un toque: el Libre con "Cómo salió" abierto, lo que vence con las deudas, y los movimientos como libro (día, concepto, cuenta y monto). Con mucho zoom, la PC usa el diseño del celular.
 
 **Temas.** La app sigue al teléfono. Los dos temas son completos; ninguno es una inversión automática del otro.
 
@@ -219,6 +230,18 @@ Hoja inferior con radio de 14 px arriba, agarradera de 36 × 5 px, título y cer
 ### Hero
 
 Oración en Title 3 (500, `muted`), la cifra en Hero (color de su estado) y la continuación con el dato clave en tinta. La cifra es un botón que abre su desglose.
+
+### Side menu (PC)
+
+Superficie `menu-bg`, sin línea que la separe. Arriba, los dos libros en un segmented control y "Registrar" en tinta (Alt + N); después las cuatro secciones, y Ajustes al pie. La sección activa va en `surface-2` y tinta. Las secciones son enlaces, para poder abrirlas en otra pestaña.
+
+### Dialog (PC)
+
+La hoja inferior es un gesto de teléfono: en la PC la misma hoja es un diálogo de 480 px, centrado y anclado arriba, que aparece en 220 ms. Conserva foco, Escape y el botón que guarda siempre a la vista.
+
+### Hover (PC)
+
+Solo con puntero: los renglones tocables toman fondo `surface` sin mover su contenido, y los enlaces marcan su subrayado. Nada depende del hover para entenderse.
 
 ### Tab bar
 

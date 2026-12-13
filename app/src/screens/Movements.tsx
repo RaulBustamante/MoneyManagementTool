@@ -18,7 +18,7 @@ interface Page {
 }
 
 const EMPTY: Record<Filter, string> = {
-  all: 'Todavía no hay movimientos. Registra el primero con el botón de abajo.',
+  all: 'Todavía no hay movimientos. Registra el primero con el botón Registrar.',
   unplanned: 'Nada sin planear. Así se ve una semana con plan.',
   voided: 'No has anulado ningún movimiento.',
 }
@@ -59,7 +59,7 @@ export function Movements() {
       {first === null && failure !== null && <p className="empty">{failure} <button className="link" type="button" onClick={reload}>Intentar otra vez</button></p>}
       {first !== null && movements.length === 0 && <p className="empty">{EMPTY[filter]}</p>}
       {byDay(movements).map(([day, items]) => (
-        <section className="section section-small" key={day}>
+        <section className="section section-small movement-day" key={day}>
           <h2 className="eyebrow-line">{capitalize(longDate(day, overview.today))}</h2>
           <ul className="rows">{items.map((movement) => <MovementRow key={movement.id} movement={movement} onClick={() => open({ kind: 'movement', movement })} />)}</ul>
         </section>

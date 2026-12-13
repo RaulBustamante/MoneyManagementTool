@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { Icon } from '../../components/Icon'
+import { Money } from '../../components/Money'
 import { dayName } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
+import { useScreenSize } from '../../lib/screen'
 import { useOverview } from '../../state/ledger'
 import { useUi } from '../../state/ui'
 import { SuggestedMove } from './SuggestedMove'
@@ -11,6 +13,8 @@ export function Hero() {
   const { overview } = useOverview()
   const { open } = useUi()
   const { free, cycle, pay } = overview
+  // On a wide screen the breakdown is already open next to the figure.
+  const opensBreakdown = useScreenSize() !== 'wide'
 
   if (free === null || cycle.next_payday === null) {
     return (
@@ -36,8 +40,8 @@ export function Hero() {
         <p className="hero-amount is-neutral num">{formatMoney(pay.expected_net_cents)}</p>
         <p className="hero-line">
           {left >= 0
-            ? <>Te quedan <button className="inline-amount is-libre num" type="button" onClick={() => open({ kind: 'breakdown' })}>{formatMoney(left)}</button> del ciclo que termina.</>
-            : <>Te faltan <button className="inline-amount is-faltante num" type="button" onClick={() => open({ kind: 'breakdown' })}>{formatMoney(-left)}</button> para cerrar este ciclo.</>}
+            ? <>Te quedan <InlineAmount tone="libre" cents={left} onClick={opensBreakdown ? () => open({ kind: 'breakdown' }) : undefined} /> del ciclo que termina.</>
+            : <>Te faltan <InlineAmount tone="faltante" cents={-left} onClick={opensBreakdown ? () => open({ kind: 'breakdown' }) : undefined} /> para cerrar este ciclo.</>}
         </p>
         <div className="actions" style={{ marginTop: 20 }}>
           <button className="btn btn-primary" type="button" onClick={() => open({ kind: 'payday' })}>Registrar mi cobro</button>
@@ -47,20 +51,31 @@ export function Hero() {
   }
 
   const isShort = left < 0
+  const amountClass = isShort ? 'hero-amount is-short num' : 'hero-amount num'
   return (
     <section className="hero">
       <p className="hero-line">{isShort ? 'Te faltan' : 'Te quedan'}</p>
-      <button
-        className={isShort ? 'hero-amount is-short num' : 'hero-amount num'} type="button" onClick={() => open({ kind: 'breakdown' })}
-        aria-label={isShort ? `Te faltan ${formatMoney(-left)} para llegar al ${payday}. Ver cómo salió` : `${formatMoney(left)} libres hasta el ${payday}. Ver cómo salió`}
-      >
-        {formatMoney(Math.abs(left))}
-      </button>
+      {opensBreakdown
+        ? (
+          <button
+            className={amountClass} type="button" onClick={() => open({ kind: 'breakdown' })}
+            aria-label={isShort ? `Te faltan ${formatMoney(-left)} para llegar al ${payday}. Ver cómo salió` : `${formatMoney(left)} libres hasta el ${payday}. Ver cómo salió`}
+          >
+            {formatMoney(Math.abs(left))}
+          </button>
+        )
+        : <p className={amountClass}>{formatMoney(Math.abs(left))}</p>}
       <p className="hero-line">{isShort ? 'para llegar al' : 'libres hasta el'} <strong>{payday}</strong></p>
-      <button className="hero-link" type="button" onClick={() => open({ kind: 'breakdown' })}>Cómo salió<Icon name="chevronRight" small /></button>
+      {opensBreakdown && <button className="hero-link" type="button" onClick={() => open({ kind: 'breakdown' })}>Cómo salió<Icon name="chevronRight" small /></button>}
       {isShort && <SuggestedMove />}
     </section>
   )
+}
+
+function InlineAmount({ cents, tone, onClick }: { cents: number; tone: 'libre' | 'faltante'; onClick?: () => void }) {
+  return onClick === undefined
+    ? <Money cents={cents} tone={tone} />
+    : <button className={`inline-amount is-${tone} num`} type="button" onClick={onClick}>{formatMoney(cents)}</button>
 }
 
 function Missing({ title, action, onAction, children }: { title: string; action: string; onAction: () => void; children: ReactNode }) {

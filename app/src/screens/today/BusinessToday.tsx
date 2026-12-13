@@ -1,3 +1,4 @@
+import { Columns } from '../../components/Columns'
 import { Figures } from '../../components/Figures'
 import { Money } from '../../components/Money'
 import { Section } from '../../components/ScreenHead'
@@ -33,7 +34,7 @@ export function BusinessToday({ business }: { business: Business }) {
   }
 
   const vatInFavor = business.vat_due_cents < 0
-  return (
+  const main = (
     <>
       {eyebrow}
       <section className="hero">
@@ -58,7 +59,10 @@ export function BusinessToday({ business }: { business: Business }) {
           { label: 'Utilidad', value: <Money cents={business.month_profit_cents} tone={business.month_profit_cents < 0 ? 'faltante' : undefined} /> },
         ]} />
       </Section>
-
+    </>
+  )
+  const side = (
+    <>
       <Section title="Impuestos apartados" aside={business.tax_reserve_cents > 0 && <button className="link" type="button" onClick={() => open({ kind: 'taxes' })}>Registrar pago</button>}>
         <Figures items={[
           { label: vatInFavor ? 'IVA a tu favor' : 'IVA por pagar', value: <Money cents={Math.abs(business.vat_due_cents)} tone={vatInFavor ? undefined : 'comprometido'} /> },
@@ -76,4 +80,6 @@ export function BusinessToday({ business }: { business: Business }) {
       <div className="section"><button className="btn btn-plain btn-block" type="button" onClick={() => open({ kind: 'ownerTransfer', mode: 'contribute' })}>Aportar dinero al negocio</button></div>
     </>
   )
+
+  return <Columns main={main} side={side} />
 }

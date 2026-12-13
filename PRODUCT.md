@@ -15,6 +15,8 @@ product
 - **El día de cobro, en la noche** (en casa, con calma, unos 5 minutos): concilia, reparte cada peso, revisa la semana y decide qué ajustar.
 - **De vez en cuando,** para ver el panorama: deudas, metas, patrimonio y en qué nivel va.
 
+**En qué equipo:** en el celular y en la PC, las dos completas. El celular es para contestar y registrar en el momento; la PC, para cargar la Foto de hoy, revisar con calma y ver más de un vistazo.
+
 **Trabajo por hacer:** saber cuánto dinero tiene de verdad libre hasta el próximo cobro, darle un destino a cada peso antes de gastarlo, salir de la deuda cara y después construir solvencia, invertir en su negocio y comprar patrimonio, todo sin hojas de cálculo.
 
 **Mañana, quizá:** otras personas con el mismo perfil, si la app se vuelve producto. La arquitectura lo permite desde el día uno, pero el diseño se hace para el primer usuario.
@@ -72,7 +74,7 @@ La dirección es la contraria: una app *aesthetic*, limpia, súper clara, elegan
 
 - WCAG 2.2 AA como piso. Texto de cuerpo con contraste ≥ 4.5:1 y cifras clave ≥ 7:1.
 - Ningún estado depende solo del color: siempre lleva texto y forma (ícono o signo).
-- Áreas táctiles ≥ 44 × 44 px. Todo se puede usar con una mano y en vertical.
+- Áreas táctiles ≥ 44 × 44 px. En el celular, todo se puede usar con una mano y en vertical; en la PC, todo se puede usar solo con el teclado.
 - Tamaños en `rem`, para respetar el tamaño de letra del sistema. Cifras con `tabular-nums`.
 - Respeta `prefers-reduced-motion` y `prefers-color-scheme` (claro y oscuro, como el teléfono).
 - Español de México. Montos en pesos enteros (`$1,600`) y con centavos solo cuando los hay (`$392.50`); fechas legibles ("jueves 17").

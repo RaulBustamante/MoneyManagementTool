@@ -1,23 +1,16 @@
 import { navigate } from '../lib/router'
-import { useLedgerState } from '../state/ledger'
-import { useUi } from '../state/ui'
 import { Icon } from './Icon'
+import { LEDGER_NAMES, useMenu } from './sections'
 
 export function TopBar() {
-  const { type, switchTo, failure } = useLedgerState()
-  const { toast } = useUi()
-  const name = type === 'personal' ? 'Personal' : 'Mi negocio'
+  const { type, changeTo, failure } = useMenu()
+  const name = LEDGER_NAMES[type]
 
   return (
     <header className="topbar">
       <button
         className="ledger-switch" type="button" aria-label={`Cambiar de libro. Ahora: ${name}`}
-        onClick={() => {
-          const next = type === 'personal' ? 'business' : 'personal'
-          switchTo(next)
-          navigate('/hoy')
-          toast(next === 'personal' ? 'Libro Personal' : 'Libro Mi negocio: su dinero nunca se suma a tu libre.')
-        }}
+        onClick={() => changeTo(type === 'personal' ? 'business' : 'personal')}
       >
         {name}<Icon name="chevronDown" small />
       </button>

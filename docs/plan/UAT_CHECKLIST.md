@@ -113,6 +113,7 @@ Los casos de cálculo se automatizan además como pruebas (Pest y Vitest); aquí
 | ID | Caso | Entrada | Resultado esperado | Crítico | Entrega | Estado |
 |---|---|---|---|---|---|---|
 | TC-037 | Contraste y estados (NFR-07) | Revisar claro y oscuro | AA en texto; la cifra principal ≥ 7:1 en ambos temas; ningún estado solo por color | No | E1 | 🧪 |
+| TC-058 | Versión para PC (NFR-13) | Recorrer la Foto de hoy, Hoy, Movimientos, Compromisos, Plan y Ajustes en una PC; registrar un gasto solo con el teclado | Menú lateral y dos columnas desde 1180 px, sin desbordes de 320 a 2560 px; mismas cifras que en el celular | Sí | E1 | 🧪 |
 | TC-038 | Movimiento reducido | Activar "Reducir movimiento" en el iPhone | Sin animaciones; todo funciona | No | E1 | ⬜ |
 | TC-039 | Instalar en iPhone | Safari → Compartir → Agregar a inicio | Abre a pantalla completa con ícono y nombre "Solvencia" | Sí | E1 | ⬜ |
 | TC-040 | Formatos (NFR-09) | Ver montos y fechas | `$1,600` y `$392.50` cuando hay centavos; "jueves 17" en toda la app | No | E1 | 🧪 |

@@ -10,7 +10,8 @@ async function whoAmI(): Promise<Session> {
   } catch (error) {
     if (!(error instanceof ApiError)) throw error
     if (error.code === 'two_factor_required') return { status: 'enroll', password: null }
-    if (error.isOffline || error.status >= 500) return { status: 'offline' }
+    // Too many requests is not a closed session: asking for the password again would not help.
+    if (error.isOffline || error.status >= 500 || error.status === 429) return { status: 'offline' }
     if (error.code === 'two_factor_challenge_required') {
       // Signed in with the password alone: start over so the code is asked for.
       await api('POST', '/logout').catch(() => null)

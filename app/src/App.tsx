@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
 import { Failure, Loading } from './components/Loading'
+import { SideMenu } from './components/SideMenu'
 import { TabBar } from './components/TabBar'
 import { TopBar } from './components/TopBar'
 import { navigate, usePath } from './lib/router'
+import { useScreenSize } from './lib/screen'
 import { Access } from './screens/access/Access'
 import { Commitments } from './screens/Commitments'
 import { DebtScreen } from './screens/DebtScreen'
@@ -23,7 +25,7 @@ export default function App() {
   return <SessionProvider><Gate /></SessionProvider>
 }
 
-/** Nothing about money is even mounted until the session passed the second factor (D-06). */
+/** Nothing about money is even mounted until the session is ready (D-06). */
 function Gate() {
   const { session, check } = useSession()
   if (session.status === 'loading') return <main className="app"><Loading /></main>
@@ -38,6 +40,7 @@ function Gate() {
 function Shell() {
   const { overview, failure, refresh } = useLedgerState()
   const path = usePath()
+  const isPhone = useScreenSize() === 'phone'
   const isFirstTime = overview !== null && overview.ledger.type === 'personal' && !overview.ledger.setup_completed
 
   // First use: nothing to look at yet, so the Foto de hoy opens by itself (ONB-01).
@@ -47,18 +50,19 @@ function Shell() {
   }, [isFirstTime, path])
 
   if (path === '/foto' && overview !== null) {
-    return <><main className="app app-focus"><Snapshot /></main><SheetHost /></>
+    return <><main className="app app-focus app-steps"><Snapshot /></main><SheetHost /></>
   }
 
   return (
-    <>
+    <div className="frame">
+      {!isPhone && <SideMenu path={path} />}
       <div className="app">
-        <TopBar />
+        {isPhone && <TopBar />}
         <main>{overview === null ? (failure === null ? <Loading /> : <Failure message={failure} onRetry={() => void refresh().catch(() => null)} />) : <Screen path={path} />}</main>
       </div>
-      <TabBar path={path} />
+      {isPhone && <TabBar path={path} />}
       {overview !== null && <SheetHost />}
-    </>
+    </div>
   )
 }
 

@@ -1,4 +1,5 @@
 import { CapLine, EnvelopeLine } from '../../components/Budget'
+import { Columns } from '../../components/Columns'
 import { Money } from '../../components/Money'
 import { Section } from '../../components/ScreenHead'
 import { CommitmentRow, Row, RowText } from '../../components/rows'
@@ -6,10 +7,12 @@ import { capitalize, dayAndMonth, daysBetween, longDate, weekdayName } from '../
 import { BENEFIT_TYPES } from '../../lib/labels'
 import { formatMoney } from '../../lib/money'
 import { navigate } from '../../lib/router'
+import { useScreenSize } from '../../lib/screen'
 import { dueTotal } from '../../lib/rules'
 import { useOverview } from '../../state/ledger'
 import { useUi } from '../../state/ui'
 import { useOpenCommitment } from '../../state/useOpenCommitment'
+import { Breakdown } from './Breakdown'
 import { Hero } from './Hero'
 
 export function PersonalToday() {
@@ -17,13 +20,14 @@ export function PersonalToday() {
   const { open } = useUi()
   const { cycle, today } = overview
   const collects = cycle.is_payday_today || cycle.is_pay_overdue
+  const hasFigure = overview.free !== null && cycle.next_payday !== null && overview.free.missing_rates.length === 0
+  const isWide = useScreenSize() === 'wide'
 
-  return (
+  const main = (
     <>
-      <h1 className="visually-hidden">Hoy</h1>
       <p className="eyebrow-line">{capitalize(longDate(today))}{cycle.iso_week !== null && ` · semana ${cycle.iso_week}`}</p>
       <Hero />
-      {overview.free !== null && cycle.next_payday !== null && overview.free.missing_rates.length === 0 && (
+      {hasFigure && (
         <div className="actions">
           <button className={collects ? 'btn btn-secondary' : 'btn btn-primary'} type="button" onClick={() => open({ kind: 'afford' })}>¿Me alcanza?</button>
           {overview.debts.some((debt) => !debt.payroll_deducted && debt.balance_cents > 0) && (
@@ -40,10 +44,22 @@ export function PersonalToday() {
       )}
       <DueUntilPayday />
       <Incoming />
+    </>
+  )
+  const side = (
+    <>
+      {isWide && hasFigure && overview.free !== null && (
+        <section className="panel breakdown">
+          <h2 className="panel-title">Cómo salió</h2>
+          <Breakdown free={overview.free} />
+        </section>
+      )}
       <ThisWeek />
       <ToConfirm />
     </>
   )
+
+  return <><h1 className="visually-hidden">Hoy</h1><Columns main={main} side={side} /></>
 }
 
 function DueUntilPayday() {

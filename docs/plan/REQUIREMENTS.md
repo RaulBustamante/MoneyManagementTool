@@ -180,6 +180,7 @@ Los IDs son únicos en todo el proyecto: el código, las pruebas y los commits l
 | NFR-10 | **Portabilidad de marca:** el nombre "Solvencia" y el nombre del libro de negocio viven en configuración |
 | NFR-11 | **Repo público:** ningún dato real ni secreto en git; datos de prueba sintéticos; revisión de secretos automática antes de cada commit |
 | NFR-12 | **Llaves de acceso (passkeys)** como alternativa al segundo factor (F2) |
+| NFR-13 | **Celular y PC:** las dos versiones completas, con las mismas funciones; en PC, menú lateral, dos columnas y uso con teclado |
 
 ## 3. Reglas de negocio
 

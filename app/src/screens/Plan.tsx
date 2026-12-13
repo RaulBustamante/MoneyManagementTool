@@ -1,4 +1,5 @@
 import { BudgetLine, CapLine, EnvelopeLine } from '../components/Budget'
+import { Columns } from '../components/Columns'
 import { Meter } from '../components/Meter'
 import { Money } from '../components/Money'
 import { ScreenHead, Section } from '../components/ScreenHead'
@@ -26,11 +27,8 @@ function PersonalPlan() {
   const weekly = sum(essential, (category) => category.weekly_budget_cents ?? 0)
   const add = (label: string, onClick: () => void) => <button className="link" type="button" onClick={onClick}>{label}</button>
 
-  return (
+  const main = (
     <>
-      <ScreenHead title="Tu plan">
-        {weekly > 0 ? <>Tu semana esencial cuesta <strong><Money cents={weekly} /></strong>. Eso se aparta antes de decirte cuánto tienes libre.</> : 'Dile a la app cuánto cuesta tu semana esencial y lo aparta antes de decirte cuánto tienes libre.'}
-      </ScreenHead>
       <Section title="Esencial de la semana" aside={add('Agregar', () => open({ kind: 'category' }))}>
         {essential.map((category) => <EssentialLine key={category.id} category={category} onClick={() => open({ kind: 'category', category })} />)}
       </Section>
@@ -39,6 +37,10 @@ function PersonalPlan() {
           ? <BudgetLine key={category.id} label={category.name} value={category.spent_cents > 0 ? `Llevas ${formatMoney(category.spent_cents)}, sin tope` : 'Sin tope'} onClick={() => open({ kind: 'category', category })} />
           : <CapLine key={category.id} category={category} onClick={() => open({ kind: 'category', category })} />)}
       </Section>
+    </>
+  )
+  const side = (
+    <>
       <Section title="Apartados" aside={add('Agregar', () => open({ kind: 'envelope' }))}>
         {overview.envelopes.map((envelope) => <EnvelopeLine key={envelope.id} envelope={envelope} onClick={() => open({ kind: 'envelope', envelope })} />)}
       </Section>
@@ -56,6 +58,15 @@ function PersonalPlan() {
             </ul>
           )}
       </Section>
+    </>
+  )
+
+  return (
+    <>
+      <ScreenHead title="Tu plan">
+        {weekly > 0 ? <>Tu semana esencial cuesta <strong><Money cents={weekly} /></strong>. Eso se aparta antes de decirte cuánto tienes libre.</> : 'Dile a la app cuánto cuesta tu semana esencial y lo aparta antes de decirte cuánto tienes libre.'}
+      </ScreenHead>
+      <Columns main={main} side={side} />
       <Levels />
     </>
   )
@@ -96,12 +107,18 @@ function BusinessPlan() {
   return (
     <>
       <ScreenHead title="Reglas del negocio">Primero se apartan los impuestos, luego los pagos del mes; lo que queda es lo que te puedes retirar.</ScreenHead>
-      <Section title="Impuestos" aside={<button className="link" type="button" onClick={() => open({ kind: 'incomeTax' })}>Cambiar</button>}>
-        <BudgetLine label="ISR que se aparta de cada cobro" value={<strong className="num">{(overview.business?.income_tax_bp ?? 0) / 100} %</strong>} onClick={() => open({ kind: 'incomeTax' })} />
-      </Section>
-      <Section title="Categorías de gasto" aside={<button className="link" type="button" onClick={() => open({ kind: 'category' })}>Agregar</button>}>
-        {categories.map((category) => <BudgetLine key={category.id} label={category.name} value={category.spent_cents > 0 ? formatMoney(category.spent_cents) : ''} onClick={() => open({ kind: 'category', category })} />)}
-      </Section>
+      <Columns
+        main={(
+          <Section title="Impuestos" aside={<button className="link" type="button" onClick={() => open({ kind: 'incomeTax' })}>Cambiar</button>}>
+            <BudgetLine label="ISR que se aparta de cada cobro" value={<strong className="num">{(overview.business?.income_tax_bp ?? 0) / 100} %</strong>} onClick={() => open({ kind: 'incomeTax' })} />
+          </Section>
+        )}
+        side={(
+          <Section title="Categorías de gasto" aside={<button className="link" type="button" onClick={() => open({ kind: 'category' })}>Agregar</button>}>
+            {categories.map((category) => <BudgetLine key={category.id} label={category.name} value={category.spent_cents > 0 ? formatMoney(category.spent_cents) : ''} onClick={() => open({ kind: 'category', category })} />)}
+          </Section>
+        )}
+      />
     </>
   )
 }

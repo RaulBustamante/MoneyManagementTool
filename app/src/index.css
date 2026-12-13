@@ -10,6 +10,8 @@
   --hairline: oklch(0.9 0.004 160);
   --on-ink: oklch(1 0 0);
   --sheet-bg: oklch(1 0 0);
+  --menu-bg: oklch(0.968 0.004 160);
+  --menu-well: oklch(0.935 0.005 160);
 
   /* One meaning per color: libre (jade, seed hue 160), comprometido (amber), faltante (coral). */
   --libre: oklch(0.45 0.105 160);
@@ -45,6 +47,7 @@
   --radius-pill: 999px;
 
   --tap: 44px;
+  --column: 430px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur: 220ms;
 
@@ -58,6 +61,8 @@
   --surface: oklch(0.215 0.004 160);
   --surface-2: oklch(0.26 0.005 160);
   --sheet-bg: oklch(0.165 0.003 160);
+  --menu-bg: oklch(0.165 0.003 160);
+  --menu-well: oklch(0.215 0.004 160);
   --ink: oklch(0.965 0.003 160);
   --muted: oklch(0.72 0.007 160);
   --hairline: oklch(0.28 0.005 160);
@@ -78,6 +83,8 @@
     --surface: oklch(0.215 0.004 160);
     --surface-2: oklch(0.26 0.005 160);
     --sheet-bg: oklch(0.165 0.003 160);
+    --menu-bg: oklch(0.165 0.003 160);
+    --menu-well: oklch(0.215 0.004 160);
     --ink: oklch(0.965 0.003 160);
     --muted: oklch(0.72 0.007 160);
     --hairline: oklch(0.28 0.005 160);
@@ -148,9 +155,9 @@ button {
   white-space: nowrap;
 }
 
-/* App frame: one column sized for one hand. */
+/* App frame: one column sized for one hand; the PC layout is at the end of the file. */
 .app {
-  max-width: 430px;
+  max-width: var(--column);
   min-height: 100dvh;
   margin: 0 auto;
   padding: 0 var(--s4) calc(96px + env(safe-area-inset-bottom));
@@ -795,7 +802,7 @@ button {
   left: 50%;
   bottom: calc(92px + env(safe-area-inset-bottom));
   z-index: var(--z-toast);
-  width: min(calc(100% - 32px), 398px);
+  width: min(calc(100% - 32px), calc(var(--column) - 32px));
   padding: var(--s3) var(--s4);
   border-radius: var(--radius-md);
   background: var(--ink);
@@ -822,7 +829,7 @@ button {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: center;
-  width: min(100%, 430px);
+  width: min(100%, var(--column));
   padding: var(--s1) var(--s2) calc(var(--s2) + env(safe-area-inset-bottom));
   background: var(--bg);
   border-top: 1px solid var(--hairline);
@@ -1148,6 +1155,10 @@ p {
   margin-top: var(--s2);
 }
 
+.debts {
+  margin-top: var(--s4);
+}
+
 .is-voided {
   text-decoration: line-through;
   color: var(--muted);
@@ -1367,7 +1378,7 @@ p {
 .sheet {
   position: fixed;
   inset: auto 0 var(--keyboard, 0px);
-  width: min(100%, 430px);
+  width: min(100%, var(--column));
   max-width: none;
   max-height: calc(var(--visible, 100dvh) * 0.94);
   margin: 0 auto;
@@ -1471,6 +1482,408 @@ a.btn {
   background: var(--surface);
   font-size: var(--fs-footnote);
   list-style: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Larger screens (DESIGN.md, Layout). Breakpoints shared with screen.ts */
+/* ------------------------------------------------------------------ */
+
+.steps-rail {
+  display: none;
+}
+
+/* Tablet in portrait or a narrow window: the phone layout with more air. */
+@media (min-width: 600px) {
+  :root {
+    --column: 560px;
+  }
+}
+
+@media (hover: hover) {
+  .btn-primary:hover {
+    background: color-mix(in oklch, var(--ink) 86%, var(--bg));
+  }
+
+  .btn-secondary:hover,
+  .chip:not([aria-pressed="true"]):hover {
+    background: var(--surface-2);
+  }
+
+  .segmented button:not([aria-pressed="true"]):hover,
+  .tab:hover {
+    color: var(--ink);
+  }
+
+  .link:hover,
+  .row:hover .row-action,
+  .inline-amount:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .statement button:hover .detail {
+    color: var(--ink);
+  }
+}
+
+/* PC: menu on the left, one comfortable column, centered dialogs. */
+@media (min-width: 900px) {
+  :root {
+    --column: 480px;
+    --menu: 240px;
+    --page: 680px;
+  }
+
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  /* The backdrop does not reach the space of the scroll bar, so the page gives it the same tone. */
+  html:has(dialog[open]) {
+    background: color-mix(in srgb, black 34%, var(--bg));
+  }
+
+  .frame {
+    padding-left: var(--menu);
+  }
+
+  .frame > .app {
+    max-width: calc(var(--page) + 2 * var(--s8));
+    padding: var(--s8) var(--s8) 64px;
+  }
+
+  .side-menu {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+    width: var(--menu);
+    padding: var(--s6) var(--s4) var(--s4);
+    overflow-y: auto;
+    background: var(--menu-bg);
+  }
+
+  .side-brand {
+    margin: 0;
+    padding: 0 var(--s3);
+    font-size: var(--fs-title3);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .side-menu .segmented {
+    background: var(--menu-well);
+  }
+
+  .side-record {
+    min-height: 46px;
+    padding: 0 var(--s4);
+  }
+
+  .side-record kbd {
+    margin-left: auto;
+    font: inherit;
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    opacity: 0.7;
+  }
+
+  .side-record .icon {
+    margin-left: -2px;
+  }
+
+  .side-links {
+    display: grid;
+    gap: 2px;
+  }
+
+  .side-link {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    min-height: var(--tap);
+    padding: 0 var(--s3);
+    border-radius: var(--radius-md);
+    color: var(--muted);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+  }
+
+  .side-link .icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .side-link[aria-current="page"] {
+    background: var(--surface-2);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .side-foot {
+    display: grid;
+    justify-items: stretch;
+    gap: var(--s2);
+    margin-top: auto;
+  }
+
+  .side-foot .offline-pill {
+    justify-self: start;
+    margin-left: var(--s3);
+    background: var(--bg);
+  }
+
+  .screen-head {
+    padding-top: 0;
+    padding-bottom: var(--s6);
+  }
+
+  .screen-lead {
+    max-width: 65ch;
+  }
+
+  /* Buttons take the width of their text, not of the page. */
+  .app .btn-block {
+    width: auto;
+    min-width: 220px;
+  }
+
+  .app .btn-plain.btn-block {
+    min-width: 0;
+    margin-left: calc(-1 * var(--s2));
+  }
+
+  .actions .btn {
+    flex: 0 1 auto;
+    min-width: 180px;
+  }
+
+  .app .choice-list {
+    justify-items: start;
+  }
+
+  .app .segmented {
+    max-width: 420px;
+  }
+
+  /* Rows answer to the pointer without moving what is inside. */
+  .app button.row,
+  .app .budget {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .app button.row::before,
+  .app .budget::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(-1 * var(--s3));
+    z-index: -1;
+    border-radius: var(--radius-md);
+    transition: background-color 120ms var(--ease-out);
+  }
+
+  .toast {
+    bottom: var(--s6);
+  }
+
+  #root:has(.app-focus) .toast {
+    bottom: var(--s6);
+  }
+
+  #root:has(.side-menu) .toast {
+    left: calc(50% + var(--menu) / 2);
+  }
+
+  /* A sheet from the bottom edge is a phone gesture; here it is a centered dialog. */
+  .sheet {
+    inset: 0;
+    height: fit-content;
+    max-height: calc(100dvh - 2 * clamp(24px, 9vh, 96px));
+    margin: clamp(24px, 9vh, 96px) auto auto;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    animation: dialog-in var(--dur) var(--ease-out);
+  }
+
+  .sheet.is-closing {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 160ms ease-in, transform 160ms ease-in;
+  }
+
+  .sheet-grabber {
+    display: none;
+  }
+
+  .sheet-body {
+    padding: var(--s4) var(--s6) var(--s5);
+  }
+
+  .access {
+    --column: 432px;
+    padding-top: clamp(48px, 16vh, 168px);
+  }
+
+  .app.access .btn-block {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  /* Foto de hoy: the five steps on the left, the current one on the right. */
+  .app-steps {
+    max-width: calc(600px + 2 * var(--s8));
+    padding: 64px var(--s8);
+  }
+
+  .app-steps:has(.steps-rail) {
+    max-width: calc(260px + 56px + 600px + 2 * var(--s8));
+    padding-left: calc(260px + 56px + var(--s8));
+  }
+
+  .steps-rail {
+    display: block;
+    position: absolute;
+    top: 64px;
+    left: var(--s8);
+    width: 260px;
+  }
+
+  .steps-rail ol {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .steps-rail button {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    width: 100%;
+    min-height: 52px;
+    padding: 0 var(--s3);
+    border-radius: var(--radius-md);
+    color: var(--muted);
+    font-weight: 500;
+    text-align: left;
+  }
+
+  .steps-rail button[aria-current="step"] {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .steps-rail button[aria-current="step"] .level-index {
+    background: var(--ink);
+    color: var(--on-ink);
+  }
+
+  .steps-rail button[disabled] {
+    cursor: default;
+  }
+
+  .app-steps .stepper,
+  .app-steps .focus-bar > :first-child {
+    display: none;
+  }
+
+  /* The list of steps already goes back, so only "Seguir después" stays, next to the title. */
+  .app-steps .focus-bar {
+    float: right;
+  }
+}
+
+@media (min-width: 900px) and (hover: hover) {
+  .side-link:not([aria-current="page"]):hover,
+  .steps-rail button:not([disabled]):hover {
+    color: var(--ink);
+  }
+
+  .app button.row:hover::before,
+  .app .budget:hover::before {
+    background: var(--surface);
+  }
+}
+
+/* Two columns, and the movements as a ledger: day, concept, where and how much. */
+@media (min-width: 1180px) {
+  :root {
+    --page: 1120px;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
+  }
+
+  .columns .column:last-child > :first-child,
+  .screen-head + .columns .column > :first-child {
+    margin-top: 0;
+  }
+
+  .hero {
+    padding-top: var(--s5);
+  }
+
+  .hero-amount {
+    font-size: 4.5rem;
+  }
+
+  .breakdown {
+    padding: var(--s5) var(--s6) var(--s6);
+  }
+
+  .breakdown .panel-title {
+    margin-bottom: var(--s1);
+  }
+
+  .movement-day {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: var(--s6);
+  }
+
+  .movement-day .eyebrow-line {
+    padding-top: 18px;
+    font-weight: 500;
+  }
+
+  .movement-day .row-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--s5);
+  }
+
+  .movement-day .row-sub {
+    margin-top: 0;
+  }
+
+  .movement-day .row-amount {
+    min-width: 120px;
+  }
+
+  .levels {
+    display: grid;
+    grid-template-rows: repeat(4, auto);
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-auto-flow: column;
+    column-gap: 56px;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

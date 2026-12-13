@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Columns } from '../components/Columns'
 import { Segmented } from '../components/form'
 import { Money } from '../components/Money'
 import { ScreenHead, Section } from '../components/ScreenHead'
@@ -8,6 +9,7 @@ import { ACCOUNT_TYPES } from '../lib/labels'
 import { formatMoney } from '../lib/money'
 import { navigate } from '../lib/router'
 import { moneyAccounts } from '../lib/rules'
+import { useScreenSize } from '../lib/screen'
 import { applyTheme, readTheme, type Theme } from '../lib/theme'
 import type { Account } from '../lib/types'
 import { useOverview } from '../state/ledger'
@@ -23,9 +25,10 @@ export function Settings() {
   const accounts = moneyAccounts(overview)
   const usd = overview.fx.find((quote) => quote.currency === 'USD')
 
-  return (
+  const isPhone = useScreenSize() === 'phone'
+
+  const main = (
     <>
-      <ScreenHead back={{ path: '/hoy', label: 'Hoy' }} title="Ajustes" />
       <Section title={isPersonal ? 'Tus cuentas' : 'Cuentas del negocio'} aside={<button className="link" type="button" onClick={() => open({ kind: 'account' })}>Agregar</button>}>
         {accounts.length === 0
           ? <p className="empty">Todavía no hay cuentas.</p>
@@ -49,6 +52,10 @@ export function Settings() {
         </Section>
       )}
 
+    </>
+  )
+  const side = (
+    <>
       <Section title="Dólar">
         <ul className="rows">
           <Row onClick={() => open({ kind: 'rate' })}>
@@ -75,6 +82,13 @@ export function Settings() {
           <button className="btn btn-secondary btn-block" type="button" onClick={() => void signOut()}>Cerrar sesión</button>
         </div>
       </Section>
+    </>
+  )
+
+  return (
+    <>
+      <ScreenHead back={isPhone ? { path: '/hoy', label: 'Hoy' } : undefined} title="Ajustes" />
+      <Columns main={main} side={side} />
     </>
   )
 }
