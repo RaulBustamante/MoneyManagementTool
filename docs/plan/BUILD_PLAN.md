@@ -79,8 +79,8 @@ Terminada el 11-dic, servidor incluido. Fuera de la app quedan dos pendientes de
 | 2.5 | Libro del negocio: cobros con IVA, gastos, impuestos, retiros y aportaciones | 4 | LIB-04, NEG-01, NEG-02, RN-08, RN-21 | ✓ 13-dic |
 | 2.6 | PWA instalable: manifiesto, íconos y caché del *shell* | 2 | D-01 | ✓ 13-dic |
 | 2.7 | Revisión de código a fondo (SOLID, seguridad y rendimiento) y correcciones | 3 | — | ✓ 13-dic |
-| 2.8 | Despliegue a producción (requiere G3 y 1.6) y prueba en el celular del dueño | 1 | TC-035, TC-039 | — espera G3 |
-| 2.9 | UAT de la Entrega 1 con la carga real de la Foto de hoy | 2 | UAT | — espera 2.8 y al dueño |
+| 2.8 | Despliegue a producción (requiere G3 y 1.6) y prueba en el celular del dueño | 1 | TC-035, TC-039 | ✓ 13-dic en producción; falta la prueba en el celular |
+| 2.9 | UAT de la Entrega 1 con la carga real de la Foto de hoy | 2 | UAT | — espera al dueño |
 
 ## Etapa 3: Entrega 2 · Ciclo (19 a 24-dic; compromiso 31-dic)
 
