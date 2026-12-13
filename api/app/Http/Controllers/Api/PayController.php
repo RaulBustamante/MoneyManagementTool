@@ -7,7 +7,7 @@ use App\Http\Requests\MovePaydayRequest;
 use App\Http\Requests\PayScheduleRequest;
 use App\Http\Requests\StorePayDepositRequest;
 use App\Models\Ledger;
-use App\Services\Cycles\PayCycleService;
+use App\Services\Cycles\PaydayService;
 use App\Services\Cycles\PayScheduleService;
 use Illuminate\Http\JsonResponse;
 
@@ -15,7 +15,7 @@ final class PayController extends Controller
 {
     public function __construct(
         private readonly PayScheduleService $_schedules,
-        private readonly PayCycleService $_cycles,
+        private readonly PaydayService $_paydays,
     ) {}
 
     public function configure(PayScheduleRequest $request, Ledger $ledger): JsonResponse
@@ -34,8 +34,8 @@ final class PayController extends Controller
 
     public function deposit(StorePayDepositRequest $request, Ledger $ledger): JsonResponse
     {
-        $cycle = $this->_cycles->recordPayDeposit(
-            $ledger, $request->integer('net_cents'), $request->day(), $request->deductions(), $request->string('client_uuid')->toString(),
+        $cycle = $this->_paydays->deposit(
+            $ledger, $request->integer('net_cents'), $request->day(), $request->deductions(), $request->string('client_uuid')->toString(), $request->today(),
         );
 
         return $this->created($cycle->pay_transaction_id);

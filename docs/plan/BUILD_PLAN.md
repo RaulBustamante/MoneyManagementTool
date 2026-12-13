@@ -86,8 +86,8 @@ Terminada el 11-dic, servidor incluido. Fuera de la app quedan dos pendientes de
 
 | # | Tarea | Horas | Requisitos y reglas | Estado |
 |---|---|---|---|---|
-| 3.1a | Cierre I: conciliación (paso 1) y snapshot inmutable | 3 | CIE-01, CIE-04, CIE-05, RN-20 | — |
-| 3.1b | Cierre II: tres cifras, preguntas, ajuste y su seguimiento | 3 | CIE-02, CIE-06 | — |
+| 3.1a | Cierre I: conciliación (paso 1) y snapshot inmutable | 3 | CIE-01, CIE-04, CIE-05, RN-20 | ✓ 13-dic (con las tres cifras de CIE-02) |
+| 3.1b | Cierre II: tres preguntas, ajuste y su seguimiento | 3 | CIE-02, CIE-06 | — |
 | 3.2 | Pareto, notas e indicadores básicos | 3 | CIE-03, MOV-07, NIV-03, RN-16 | — |
 | 3.3 | Reparto en dos capas, Para ti, Caridad, ingresos extraordinarios y Profit First del negocio | 4 | APA-04, APA-05, ONB-03, NEG-03, RN-14 | — |
 | 3.4 | Niveles 1 a 4 y pantalla Plan | 3 | NIV-01, NIV-02, RN-15, RN-17 | — |

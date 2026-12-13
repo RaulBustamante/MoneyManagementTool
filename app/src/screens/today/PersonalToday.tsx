@@ -35,6 +35,13 @@ export function PersonalToday() {
           )}
         </div>
       )}
+      {overview.closing !== null && (
+        <section className="section panel">
+          <h2 className="panel-title">Cierra tu semana {overview.closing.iso_week}</h2>
+          <p className="panel-text">Confirma tus saldos con el banco y mira cómo te fue. Son un par de minutos.</p>
+          <button className="btn btn-secondary btn-block" type="button" style={{ marginTop: 12 }} onClick={() => navigate('/cierre')}>Hacer el cierre</button>
+        </section>
+      )}
       {!overview.ledger.setup_completed && (
         <section className="section panel">
           <h2 className="panel-title">Tu Foto de hoy está a medias</h2>

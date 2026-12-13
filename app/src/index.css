@@ -1342,6 +1342,23 @@ p {
   border: 0;
 }
 
+/* Cierre: each account with what its bank says, and the reason under the one that is off. */
+.bank-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bank-difference p {
+  margin: var(--s3) 0 0;
+  color: var(--muted);
+  font-size: var(--fs-footnote);
+}
+
+.fine-print strong {
+  color: var(--ink);
+}
+
 .form-error {
   margin: 0 0 var(--s3);
   color: var(--faltante);

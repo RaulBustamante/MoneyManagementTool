@@ -85,6 +85,14 @@ flowchart LR
 | D-28 | **Un resumen por libro.** Una sola lectura (`/overview`) trae lo que pintan Hoy, Compromisos y Plan; "¿Me alcanza?" responde con esos datos, sin ir al servidor | NFR-02, ALC-01 |
 | D-29 | **El service worker de la Entrega 1 solo guarda el cascarón** (página, estilos, código e íconos). Los datos sin conexión llegan con OFF-01 | D-01, NFR-04 |
 
+### Decisiones de la Entrega 2 (13-dic)
+
+| ID | Decisión | Requisito |
+|---|---|---|
+| D-30 | **El sobrante se guarda al registrar el depósito.** Es el Libre de ese momento, el mismo que Hoy muestra como "del ciclo que termina". Después del depósito ya no se puede reconstruir: cambian el horizonte, el esencial y los apartados | CIE-02 |
+| D-31 | **Cerrar exige saldos confirmados.** El servidor rechaza el cierre si alguna cuenta para vivir o de reserva no se confirmó después de que terminó la semana | CIE-04 |
+| D-32 | **Una semana cerrada no se recalcula.** Como un movimiento nunca se edita en su lugar (RN-18), lo que cambió después es lo agregado con id mayor al último del cierre, menos lo anulado después de su hora; eso va aparte en el siguiente cierre | CIE-05 |
+
 ## 4. Componentes
 
 ### 4.1 API (Laravel)
@@ -101,7 +109,7 @@ Controladores delgados, lógica en servicios y validación en Form Requests.
 | Motor | `FreeMoneyCalculator`, `PayCycleService`, `FxService` | MOT, ALC, RN-02, RN-09, RN-10 |
 | Apartados y reglas | `EnvelopeService`, `AllocationService` (dos capas) | APA, RN-14 |
 | Prestaciones | `BenefitService` | PRE-01, ONB-03 |
-| Cierre | `CycleCloseService` (conciliación, reparto y snapshot inmutable), `ParetoService` | CIE |
+| Cierre | `CycleCloseService` (qué semana se cierra y su snapshot inmutable), `WeekFiguresService` (cifras desde los movimientos), `PaydayService` (el depósito y lo que sobró); después, reparto y `ParetoService` | CIE |
 | Niveles | `LevelEvaluator`, `KpiService` | NIV, RN-15 a RN-17 |
 | Negocio | `BusinessSummary` y `OwnerTransferService` (IVA, ISR, retiros y aportaciones) | NEG, D-25 |
 | Avisos | `PushNotifier`, `MailNotifier`, recordatorios programados | AVI |

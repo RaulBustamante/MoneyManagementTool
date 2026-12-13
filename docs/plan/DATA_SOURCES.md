@@ -97,7 +97,7 @@ erDiagram
 | `allocation_rules` | Reglas de reparto versionadas | ledger_id, vigencia, renglones con destino (`debt_extra`, `reserve_transfer`, `weekly_cap`, `charity`, `keep_free`) y puntos base que suman 10,000 |
 | `pay_schedules` | Cobro | ledger_id, frecuencia, día, neto esperado, cuenta, excepciones de fecha |
 | `essential_budgets` | Gasto esencial por ciclo | ledger_id, category_id, monto semanal, moneda |
-| `cycles` | Ciclo de cobro a cobro | ledger_id, inicio (depósito registrado), fin, cerrado, semana ISO, snapshot inmutable (JSON), ajuste y si se cumplió |
+| `cycles` | Ciclo de cobro a cobro | ledger_id, inicio y depósito que lo empezó (`pay_transaction_id`, nulo solo en la primera semana), `opening_free_cents` (el Libre justo antes de ese depósito: el sobrante del ciclo anterior), cerrado, semana ISO, snapshot inmutable (JSON, solo ids y montos), ajuste y si se cumplió. Termina un día antes del ciclo siguiente |
 | `wish_items` | Lo pienso 24 h | ledger_id, descripción (cifrada), monto, moneda, decidir después de, decisión |
 | `benefits` | Prestaciones por cobrar | ledger_id, tipo (`aguinaldo`, `ptu`, `vacation_premium`, `savings_fund`), monto esperado, fecha, transacción al recibirse |
 | `goals` | Metas | ledger_id, nombre, tipo, monto, fecha, apartado |

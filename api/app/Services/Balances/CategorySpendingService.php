@@ -6,6 +6,8 @@ use App\Enums\TransactionType;
 use App\Models\Category;
 use App\Models\Posting;
 use App\Models\Scopes\OwnedByAuthenticatedUser;
+use Closure;
+use Illuminate\Database\Eloquent\Builder;
 
 final class CategorySpendingService
 {
@@ -43,16 +45,26 @@ final class CategorySpendingService
      */
     public function totals(int $ledgerId, string $from, string $to): array
     {
+        return $this->sumOf($ledgerId, fn (Builder $query) => $query->whereNull('t.voided_at')->whereBetween('t.occurred_on', [$from, $to.' 23:59:59']));
+    }
+
+    /**
+     * The same totals over any set of transactions.
+     *
+     * @param  Closure(Builder<Posting>): mixed  $which  the transactions that count, aliased as "t"
+     * @return array{total_cents: int, unplanned_cents: int}
+     */
+    public function sumOf(int $ledgerId, Closure $which): array
+    {
         $share = 'ROUND(postings.amount_mxn_cents / COALESCE(t.installment_months, 1.0))';
-        $row = Posting::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
+        $query = Posting::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
             ->join('transactions as t', 't.id', '=', 'postings.transaction_id')
             ->where('postings.ledger_id', $ledgerId)
             ->where('t.type', TransactionType::Expense->value)
             ->whereNotNull('postings.category_id')
-            ->whereNull('t.voided_at')
-            ->whereBetween('t.occurred_on', [$from, $to.' 23:59:59'])
-            ->selectRaw("SUM({$share}) AS total, SUM(CASE WHEN t.planned = 0 THEN {$share} ELSE 0 END) AS unplanned")
-            ->first();
+            ->selectRaw("SUM({$share}) AS total, SUM(CASE WHEN t.planned = 0 THEN {$share} ELSE 0 END) AS unplanned");
+        $which($query);
+        $row = $query->first();
 
         return ['total_cents' => (int) ($row->total ?? 0), 'unplanned_cents' => (int) ($row->unplanned ?? 0)];
     }

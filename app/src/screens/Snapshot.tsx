@@ -3,6 +3,7 @@ import { MoneyRow } from '../components/form'
 import { Icon } from '../components/Icon'
 import { Money } from '../components/Money'
 import { Row, RowText } from '../components/rows'
+import { StepsRail } from '../components/StepsRail'
 import { api, ApiError } from '../lib/api'
 import { dayAndMonth, weekdayName } from '../lib/dates'
 import { BENEFIT_TYPES, DEBT_TYPES } from '../lib/labels'
@@ -69,7 +70,7 @@ export function Snapshot() {
   const reached = Math.max(step, overview.ledger.setup_completed ? STEPS.length : overview.ledger.setup_step)
   return (
     <>
-      <StepsRail current={step} reached={reached} onGo={setStep} />
+      <StepsRail label="Pasos de la Foto de hoy" steps={STEPS.map((item) => item.title)} current={step} reached={reached} onGo={setStep} />
       <div className="screen-head">
         <div className="focus-bar">
           {step > 1
@@ -96,23 +97,6 @@ export function Snapshot() {
           : <button className="btn btn-primary btn-block" type="button" disabled={busy || hasBadBudget} onClick={() => void finish()}>{busy ? 'Guardando…' : 'Ver cuánto tengo libre'}</button>}
       </div>
     </>
-  )
-}
-
-/** On the PC the five steps stay in view; on the phone the bar at the top is enough. */
-function StepsRail({ current, reached, onGo }: { current: number; reached: number; onGo: (step: number) => void }) {
-  return (
-    <nav className="steps-rail" aria-label="Pasos de la Foto de hoy">
-      <ol>
-        {STEPS.map(({ title }, index) => (
-          <li key={title}>
-            <button type="button" aria-current={index + 1 === current ? 'step' : undefined} disabled={index + 1 > reached} onClick={() => onGo(index + 1)}>
-              <span className="level-index" aria-hidden="true">{index + 1}</span>{title}
-            </button>
-          </li>
-        ))}
-      </ol>
-    </nav>
   )
 }
 

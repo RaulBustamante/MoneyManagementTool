@@ -3,7 +3,7 @@
 **Tu director financiero de bolsillo.** Cuánto tienes libre hasta el jueves, qué vence y cuál es tu siguiente paso.
 
 > Repositorio `MoneyManagementTool` · nombre de producto **Solvencia** (vive en configuración).
-> **Estado:** la Entrega 1 · Orden está terminada en código y revisada (13-dic-2026): Foto de hoy, registrar en 3 toques, deudas y tarjetas, agenda, ¿Me alcanza?, apartados, libro del negocio y app instalable, con 126 pruebas de la API y 45 de la PWA en verde. Para usarla con datos reales faltan la revisión de seguridad del servidor, el despliegue y la prueba del dueño. La Entrega 2 · Ciclo (cierre del jueves, niveles y avisos) tiene meta el 24-dic.
+> **Estado:** la Entrega 1 · Orden está en producción desde el 13-dic-2026, en celular y PC: Foto de hoy, registrar en 3 toques, deudas y tarjetas, agenda, ¿Me alcanza?, apartados y libro del negocio. La Entrega 2 · Ciclo está en curso: ya se puede conciliar y cerrar la semana; siguen el reparto del cobro, los niveles y los avisos (meta: 24-dic).
 
 <p>
   <img src="prototype/capturas/01-hoy-claro.png" alt="Pantalla Hoy en tema claro: Te quedan $1,600 libres hasta el jueves 17" width="230">

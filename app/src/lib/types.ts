@@ -122,6 +122,33 @@ export interface Cycle {
   iso_week: number | null
 }
 
+/** The week that the last deposit ended, waiting for its close (CIE-01). */
+export interface EndedWeek {
+  iso_week: number
+  iso_year: number
+  from: Day
+  to: Day
+  is_first: boolean
+}
+
+export interface WeekFigures {
+  spent_cents: number
+  unplanned_cents: number
+  debt_paid_cents: number
+}
+
+export interface WeekReview extends EndedWeek, WeekFigures {
+  /** What was free when the next pay arrived; null when a rate was missing. */
+  leftover_cents: number | null
+  bank_difference_cents: number
+  /** What changed in weeks that were already closed. */
+  late: WeekFigures
+}
+
+export interface ClosedWeek extends WeekReview {
+  id: number
+}
+
 export interface Deduction {
   debt_id: number
   scheduled_payment_id: number
@@ -171,6 +198,7 @@ export interface Overview {
   ledger: Ledger & { setup_step: number; setup_completed: boolean }
   free: Free | null
   cycle: Cycle
+  closing: EndedWeek | null
   pay: Pay | null
   accounts: Account[]
   categories: Category[]

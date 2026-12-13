@@ -72,12 +72,13 @@ Los casos de cálculo se automatizan además como pruebas (Pest y Vitest); aquí
 
 | ID | Caso | Entrada | Resultado esperado | Crítico | Entrega | Estado |
 |---|---|---|---|---|---|---|
-| TC-026 | Conciliación primero (CIE-04) | Saldo del banco distinto por $35 | Paso 1: ajuste de $35 con motivo, antes de repartir | Sí | E2 | ⬜ |
+| TC-026 | Conciliación primero (CIE-04) | Saldo del banco distinto por $35 | Paso 1: ajuste de $35 con motivo, antes de repartir | Sí | E2 | 🧪 |
 | TC-023 | Reparto en dos capas (RN-14, NFR-01) | Cobro $7,850.15; obligado $3,600.00; reglas 40/20/20/10/10 sobre el resto | Resto $4,250.15 → abono extra $1,700.06, colchón $850.03, Para ti $850.03, caridad $425.02, imprevistos $425.01 (suma exacta). El Libre resultante sube $1,275.04 (Para ti + imprevistos) | Sí | E2 | ⬜ |
-| TC-024 | Tres cifras (CIE-02) | Semana con movimientos conocidos | Sin planear, abono real y sobrante coinciden con los movimientos | Sí | E2 | ⬜ |
+| TC-024 | Tres cifras (CIE-02) | Semana con movimientos conocidos | Sin planear, abono real y sobrante coinciden con los movimientos | Sí | E2 | 🧪 |
 | TC-025 | Pareto (CIE-03) | Sin planear: $1,050 / $250 / $150; una compra a meses de $650 al mes | Orden y porcentajes 72 / 17 / 10 %; la compra a meses cuenta $650 | No | E2 | ⬜ |
-| TC-027 | Snapshot inmutable (CIE-05) | Editar un gasto de una semana ya cerrada | La semana cerrada conserva sus cifras y el cambio queda en la siguiente | No | E2 | ⬜ |
-| TC-052 | Nombre del ciclo (RN-20) | Ciclo del jueves 10 al miércoles 16-dic-2026 | "Semana 51" | No | E2 | ⬜ |
+| TC-027 | Snapshot inmutable (CIE-05) | Editar un gasto de una semana ya cerrada | La semana cerrada conserva sus cifras y el cambio queda en la siguiente | No | E2 | 🧪 |
+| TC-052 | Nombre del ciclo (RN-20) | Ciclo del jueves 10 al miércoles 16-dic-2026 | "Semana 51" | No | E2 | 🧪 |
+| TC-059 | Primera semana (CIE-05) | Empezar a usar la app el domingo 13 y registrar el cobro del jueves 17 | Se puede cerrar la semana 51, con la nota de que cuenta desde que se empezó | No | E2 | 🧪 |
 
 ## Niveles e indicadores
 

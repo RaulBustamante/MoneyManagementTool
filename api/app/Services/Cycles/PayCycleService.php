@@ -8,7 +8,6 @@ use App\Models\Cycle;
 use App\Models\Ledger;
 use App\Models\PaySchedule;
 use App\Models\Scopes\OwnedByAuthenticatedUser;
-use App\Models\Transaction;
 use App\Services\Transactions\PayrollDeduction;
 use App\Services\Transactions\TransactionComposer;
 use App\Services\Transactions\TransactionService;
@@ -40,7 +39,7 @@ final class PayCycleService
         $cycle = Cycle::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
             ->where('ledger_id', $ledger->id)
             ->whereDate('started_on', '<=', $today->toDateString())
-            ->whereIn('pay_transaction_id', Transaction::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->select('id')->whereNull('voided_at'))
+            ->paid()
             ->orderByDesc('started_on')->orderByDesc('id')
             ->first();
 

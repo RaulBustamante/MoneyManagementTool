@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\BenefitController;
 use App\Http\Controllers\Api\BusinessController;
 use App\Http\Controllers\Api\CardStatementController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\CycleCloseController;
 use App\Http\Controllers\Api\DebtController;
 use App\Http\Controllers\Api\DebtPaymentController;
 use App\Http\Controllers\Api\EnvelopeController;
@@ -73,6 +74,10 @@ Route::middleware(['auth:sanctum', 'two-factor.confirmed', 'throttle:api'])->gro
         Route::put('/pay-schedule', [PayController::class, 'configure']);
         Route::post('/pay-schedule/move', [PayController::class, 'move']);
         Route::post('/pay-deposits', [PayController::class, 'deposit']);
+
+        Route::get('/cycle-closes', [CycleCloseController::class, 'index']);
+        Route::get('/cycle-closes/pending', [CycleCloseController::class, 'pending']);
+        Route::post('/cycle-closes', [CycleCloseController::class, 'store']);
 
         Route::post('/benefits', [BenefitController::class, 'store']);
         Route::post('/benefits/{benefit}/receive', [BenefitController::class, 'receive']);

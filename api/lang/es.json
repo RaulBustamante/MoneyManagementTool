@@ -20,6 +20,8 @@
     "A card payment changes with its statement.": "El pago de una tarjeta cambia con su estado de cuenta.",
     "A paid commitment is not edited; void the movement that paid it.": "Ese compromiso ya está pagado. Anula el movimiento que lo pagó si quieres cambiarlo.",
     "A payday moves at most six days from its usual date.": "El cobro se puede mover hasta seis días de su fecha normal.",
+    "That week is not waiting to be closed.": "Esa semana ya no está por cerrar.",
+    "Every balance is confirmed before a week is closed.": "Antes de cerrar, confirma el saldo de todas tus cuentas.",
     "Only credit cards have statements.": "Solo las tarjetas de crédito tienen estado de cuenta.",
     "The cut date of a statement does not change.": "La fecha de corte no cambia. Captura otro estado de cuenta.",
     "Only what is at zero can be closed.": "Solo se puede cerrar cuando está en $0.",

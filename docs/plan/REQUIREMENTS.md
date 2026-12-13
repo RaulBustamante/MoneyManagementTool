@@ -105,10 +105,10 @@ Los IDs son únicos en todo el proyecto: el código, las pruebas y los commits l
 | ID | Requisito | P | Entrega |
 |---|---|---|---|
 | CIE-01 | Flujo de 4 pasos: **1 Concilia** tus saldos con los bancos, **2 Reparte** el cobro (RN-14), **3 Tu semana** (3 cifras, Pareto y 3 preguntas precargadas) y **4 Ajusta** (una acción concreta). Unos 5 minutos | M | E2 |
-| CIE-02 | 3 cifras: gasto sin planear, abono real a deuda y sobrante | M | E2 |
+| CIE-02 | 3 cifras: gasto sin planear, abono real a deuda (lo que bajó el saldo, sin intereses) y sobrante (el Libre justo antes de registrar el cobro) | M | E2 |
 | CIE-03 | Pareto de lo no planeado por categoría y nota, ordenado por monto, con % del total. Las compras a meses cuentan por su mensualidad | M | E2 |
 | CIE-04 | Conciliación antes del reparto: confirmar saldos contra los bancos y registrar ajustes | M | E2 |
-| CIE-05 | Snapshot inmutable del ciclo ("semana N", RN-20) con sus cifras y el ajuste elegido | M | E2 |
+| CIE-05 | Snapshot inmutable del ciclo ("semana N", RN-20) con sus cifras y el ajuste elegido. Lo que se corrige después aparece en el siguiente cierre, aparte de sus cifras. Se cierra la semana que acaba de terminar; la primera, aunque empiece a la mitad, también | M | E2 |
 | CIE-06 | El siguiente cierre muestra si se cumplió el ajuste anterior | S | E2 |
 
 ### Niveles y plan (NIV)

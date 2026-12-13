@@ -14,6 +14,7 @@ import { Settings } from './screens/Settings'
 import { Snapshot } from './screens/Snapshot'
 import { isSnapshotPostponed } from './screens/snapshotLater'
 import { Today } from './screens/Today'
+import { WeekClose } from './screens/WeekClose'
 import { SheetHost } from './sheets/SheetHost'
 import { LedgerProvider } from './state/LedgerProvider'
 import { SessionProvider } from './state/SessionProvider'
@@ -49,8 +50,9 @@ function Shell() {
     if (!SCREENS.test(path)) navigate('/hoy', { replace: true })
   }, [isFirstTime, path])
 
-  if (path === '/foto' && overview !== null) {
-    return <><main className="app app-focus app-steps"><Snapshot /></main><SheetHost /></>
+  // One thing at a time, without the menu: the Foto de hoy and the weekly close.
+  if (overview !== null && (path === '/foto' || path === '/cierre')) {
+    return <><main className="app app-focus app-steps">{path === '/foto' ? <Snapshot /> : <WeekClose />}</main><SheetHost /></>
   }
 
   return (
@@ -66,7 +68,7 @@ function Shell() {
   )
 }
 
-const SCREENS = /^\/(hoy|movimientos|compromisos|plan|ajustes|foto|deudas\/\d+)$/
+const SCREENS = /^\/(hoy|movimientos|compromisos|plan|ajustes|foto|cierre|deudas\/\d+)$/
 
 function Screen({ path }: { path: string }) {
   if (path === '/movimientos') return <Movements />

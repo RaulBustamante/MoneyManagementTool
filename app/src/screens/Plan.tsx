@@ -4,12 +4,14 @@ import { Meter } from '../components/Meter'
 import { Money } from '../components/Money'
 import { ScreenHead, Section } from '../components/ScreenHead'
 import { Row, RowText } from '../components/rows'
-import { dayAndMonth } from '../lib/dates'
+import { dayAndMonth, dayRange } from '../lib/dates'
 import { BENEFIT_TYPES } from '../lib/labels'
 import { formatMoney, sum } from '../lib/money'
-import type { Category } from '../lib/types'
+import { navigate } from '../lib/router'
+import type { Category, ClosedWeek } from '../lib/types'
 import { useOverview } from '../state/ledger'
 import { useUi } from '../state/ui'
+import { useRemote } from '../state/useRemote'
 import { LEVELS } from './levels'
 
 export function Plan() {
@@ -58,6 +60,7 @@ function PersonalPlan() {
             </ul>
           )}
       </Section>
+      <ClosedWeeks />
     </>
   )
 
@@ -69,6 +72,32 @@ function PersonalPlan() {
       <Columns main={main} side={side} />
       <Levels />
     </>
+  )
+}
+
+/** CIE-05: each closed week, as it was on the day of its close. */
+function ClosedWeeks() {
+  const { overview, url } = useOverview()
+  const { data } = useRemote<{ data: ClosedWeek[] }>(`${url}/cycle-closes`)
+  const weeks = data?.data ?? []
+  const { closing } = overview
+  if (weeks.length === 0 && closing === null) return null
+
+  return (
+    <Section title="Semanas cerradas" aside={closing === null ? undefined : <button className="link" type="button" onClick={() => navigate('/cierre')}>Cerrar la {closing.iso_week}</button>}>
+      {weeks.length === 0
+        ? <p className="empty">Tu primera semana está lista para cerrarse.</p>
+        : (
+          <ul className="rows">
+            {weeks.map((week) => (
+              <Row key={week.id}>
+                <RowText title={`Semana ${week.iso_week}`} sub={`${dayRange(week.from, week.to)}. Sin planear: ${formatMoney(week.unplanned_cents)}`} />
+                <span className="row-amount"><Money cents={week.spent_cents} /></span>
+              </Row>
+            ))}
+          </ul>
+        )}
+    </Section>
   )
 }
 
