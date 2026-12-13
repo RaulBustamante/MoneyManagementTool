@@ -26,6 +26,8 @@ use App\Services\FreeMoney\FreeMoneyCalculator;
 use App\Services\Ledgers\DebtService;
 use App\Services\Ledgers\LedgerDirectory;
 use App\Services\Ledgers\LedgerProvisioner;
+use App\Services\Transactions\BusinessComposer;
+use App\Services\Transactions\DebtComposer;
 use App\Services\Transactions\TransactionComposer;
 use App\Services\Transactions\TransactionDraft;
 use App\Services\Transactions\TransactionService;
@@ -145,6 +147,16 @@ final class Scenario
         $service = app(TransactionService::class);
 
         return is_array($draft) ? $service->recordGroup($draft) : $service->record($draft);
+    }
+
+    public function composeDebt(): DebtComposer
+    {
+        return app(DebtComposer::class);
+    }
+
+    public function composeBusiness(): BusinessComposer
+    {
+        return app(BusinessComposer::class);
     }
 
     public function compose(): TransactionComposer

@@ -3,6 +3,7 @@
 namespace App\Services\Cards;
 
 use App\Enums\ScheduledPaymentStatus;
+use App\Enums\TransactionType;
 use App\Models\Account;
 use App\Models\CardStatement;
 use App\Models\Debt;
@@ -12,8 +13,8 @@ use App\Models\InstallmentPlan;
 use App\Models\ScheduledPayment;
 use App\Models\Scopes\OwnedByAuthenticatedUser;
 use App\Models\Transaction;
+use App\Services\Transactions\DebtComposer;
 use App\Services\Transactions\ScheduledPaymentSettler;
-use App\Services\Transactions\TransactionComposer;
 use App\Services\Transactions\TransactionService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -26,7 +27,7 @@ use Illuminate\Support\Str;
 final class CardStatementService
 {
     public function __construct(
-        private readonly TransactionComposer $_composer,
+        private readonly DebtComposer $_composer,
         private readonly TransactionService $_transactions,
         private readonly ScheduledPaymentSettler $_settler,
     ) {}
@@ -66,7 +67,9 @@ final class CardStatementService
             $this->_settler->refresh([$payment->id]); // a statement with nothing to pay is settled from the start
             $this->supersedeOlderStatements($card, $statement, $payment);
 
-            $this->bookCharges($card, $statement, $data);
+            if (! $this->isInsideKnownBalance($card, $data->cutOn)) {
+                $this->bookCharges($card, $statement, $data);
+            }
             $this->syncInstallments($card);
 
             return $statement;
@@ -111,7 +114,9 @@ final class CardStatementService
                     $this->_transactions->void($previous, 'Corrección del estado de cuenta');
                     $statement->forceFill(['charges_transaction_id' => null])->save();
                 }
-                $this->bookCharges($card, $statement, $data);
+                if ($previous !== null || ! $this->isInsideKnownBalance($card, $data->cutOn)) {
+                    $this->bookCharges($card, $statement, $data);
+                }
             }
 
             return $statement;
@@ -154,6 +159,21 @@ final class CardStatementService
                 $plan->forceFill(['billed_count' => $plan->billed_count + 1])->save();
             }
         }
+    }
+
+    /**
+     * A balance copied from the bank on or after the cut (opening balance or reconciliation) already
+     * carries the charges of that cut: booking them again would make the debt look larger (RN-07).
+     */
+    private function isInsideKnownBalance(Debt $card, string $cutOn): bool
+    {
+        return Transaction::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
+            ->where('ledger_id', $card->ledger_id)
+            ->whereIn('type', [TransactionType::OpeningBalance->value, TransactionType::Adjustment->value])
+            ->whereNull('voided_at')
+            ->whereDate('occurred_on', '>=', $cutOn)
+            ->whereHas('postings', fn ($q) => $q->withoutGlobalScope(OwnedByAuthenticatedUser::class)->where('account_id', $card->account_id))
+            ->exists();
     }
 
     private function bookCharges(Debt $card, CardStatement $statement, StatementData $data): void

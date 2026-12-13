@@ -15,6 +15,7 @@
     "Only a plain expense is edited; anything else is voided and recorded again.": "Este movimiento no se edita: anúlalo y regístralo otra vez.",
     "An installment purchase is voided and recorded again, so its billed installments stay consistent.": "Una compra a meses no se edita: anúlala y regístrala otra vez.",
     "Linked transactions are voided and recorded again as a group, not edited one side at a time.": "Este movimiento está en los dos libros: anúlalo y regístralo otra vez.",
+    "A voided movement is not edited.": "Ese movimiento está anulado. Regístralo otra vez si hace falta.",
     "That movement is not voided by hand.": "Este movimiento no se anula a mano. Si el saldo no cuadra, usa Ajustar saldo.",
     "A card payment changes with its statement.": "El pago de una tarjeta cambia con su estado de cuenta.",
     "A paid commitment is not edited; void the movement that paid it.": "Ese compromiso ya está pagado. Anula el movimiento que lo pagó si quieres cambiarlo.",
@@ -27,5 +28,8 @@
     "Card and tax envelopes are emptied by their own payments.": "Ese apartado se vacía solo con sus pagos.",
     "The envelope for extra debt payments stays.": "El apartado para abonos extra se queda: lo usa la app.",
     "The categories the app uses on its own do not change.": "Esa categoría la usa la app y no se cambia.",
-    "That benefit was already received.": "Esa prestación ya está registrada como recibida."
+    "That benefit was already received.": "Esa prestación ya está registrada como recibida.",
+    "The provided two factor authentication code was invalid.": "Ese código no coincide. Escribe el que aparece ahora en tu app.",
+    "The provided two factor recovery code was invalid.": "Ese código de respaldo no coincide o ya se usó.",
+    "The provided password was incorrect.": "La contraseña no coincide."
 }

@@ -14,10 +14,10 @@ use App\Services\Balances\AccountBalanceService;
 use App\Services\Cards\CardReserveCalculator;
 use App\Services\Cycles\PayCycleService;
 use App\Services\Rules\EnvelopeService;
+use App\Services\Transactions\DebtComposer;
 use App\Services\Transactions\EnvelopeLine;
 use App\Services\Transactions\InvalidTransaction;
 use App\Services\Transactions\PaymentLine;
-use App\Services\Transactions\TransactionComposer;
 use App\Services\Transactions\TransactionService;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
@@ -30,7 +30,7 @@ use Carbon\CarbonImmutable;
 final class DebtPaymentService
 {
     public function __construct(
-        private readonly TransactionComposer $_composer,
+        private readonly DebtComposer $_composer,
         private readonly TransactionService $_transactions,
         private readonly AccountBalanceService $_balances,
         private readonly CardReserveCalculator $_cards,

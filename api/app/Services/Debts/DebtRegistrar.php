@@ -11,6 +11,7 @@ use App\Models\Scopes\OwnedByAuthenticatedUser;
 use App\Services\Agenda\AgendaService;
 use App\Services\Agenda\ScheduleData;
 use App\Services\Ledgers\DebtService;
+use App\Services\Transactions\DebtComposer;
 use App\Services\Transactions\TransactionComposer;
 use App\Services\Transactions\TransactionService;
 use App\Support\Money;
@@ -27,6 +28,7 @@ final class DebtRegistrar
         private readonly DebtService $_debts,
         private readonly AgendaService $_agenda,
         private readonly TransactionComposer $_composer,
+        private readonly DebtComposer $_loans,
         private readonly TransactionService $_transactions,
     ) {}
 
@@ -72,7 +74,7 @@ final class DebtRegistrar
         $account = Account::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->findOrFail($debt->account_id);
         if ($data->receivedIntoAccountId !== null) {
             $to = Account::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->findOrFail($data->receivedIntoAccountId);
-            $this->_transactions->record($this->_composer->loanDisbursement($to, $account, $data->balanceCents, $data->on));
+            $this->_transactions->record($this->_loans->loanDisbursement($to, $account, $data->balanceCents, $data->on));
 
             return;
         }

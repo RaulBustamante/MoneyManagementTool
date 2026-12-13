@@ -132,6 +132,15 @@ it('keeps a bill paid and its envelope used when the expense that paid it is cor
         ->and($overview['free']['free_cents'])->toBe(535000);
 });
 
+it('does not bring a voided movement back by editing it (RN-18)', function () {
+    $expense = ['account_id' => $this->s->checking->id, 'category_id' => $this->s->category('Súper')->id, 'amount_cents' => 10000];
+    $id = $this->api->postJson("{$this->url}/expenses", [...$expense, 'client_uuid' => (string) Str::uuid()])->assertCreated()->json('data.id');
+    $this->api->postJson("{$this->url}/transactions/{$id}/void", [])->assertOk();
+
+    $this->api->putJson("{$this->url}/expenses/{$id}", [...$expense, 'client_uuid' => (string) Str::uuid()])
+        ->assertUnprocessable()->assertJsonPath('message', 'Ese movimiento está anulado. Regístralo otra vez si hace falta.');
+});
+
 it('moves the cushion to the reserve account and the free amount drops once (TC-045)', function () {
     $reserve = $this->s->account('Reserva', AccountType::Savings, forLiving: false);
 

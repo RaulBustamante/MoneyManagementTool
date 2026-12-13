@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\FreeMoneyResource;
 use App\Models\Ledger;
 use App\Services\FreeMoney\FreeMoneyCalculator;
-use Carbon\CarbonImmutable;
+use App\Support\UserClock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -21,8 +21,6 @@ final class FreeMoneyController extends Controller
         Gate::authorize('view', $ledger);
         abort_unless($ledger->isPersonal(), 404);
 
-        $today = CarbonImmutable::now($request->user()->timezone)->startOfDay();
-
-        return new FreeMoneyResource($this->_calculator->calculate($ledger, $today));
+        return new FreeMoneyResource($this->_calculator->calculate($ledger, UserClock::today($request->user())));
     }
 }

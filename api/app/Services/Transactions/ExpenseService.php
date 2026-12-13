@@ -25,6 +25,7 @@ final class ExpenseService
 {
     public function __construct(
         private readonly TransactionComposer $_composer,
+        private readonly PostingFactory $_lines,
         private readonly TransactionService $_transactions,
         private readonly CardStatementService $_cards,
         private readonly CategorySpendingService $_spending,
@@ -91,6 +92,6 @@ final class ExpenseService
         $window = $this->_cycles->window($ledger, $today);
         $left = $this->_spending->capRemaining($data->category, $window->startedOn, $today->toDateString());
 
-        return $this->_classifier->isPlanned($data->category, $this->_composer->valueInMxn($data->from, $data->cents, $data->on), $left);
+        return $this->_classifier->isPlanned($data->category, $this->_lines->valueInMxn($data->from, $data->cents, $data->on), $left);
     }
 }

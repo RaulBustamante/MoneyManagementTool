@@ -174,7 +174,7 @@ it('pays the card without counting it twice (TC-004, TC-041)', function () {
 
 it('plans less than the full statement and shows both figures (COM-02)', function () {
     $card = $this->s->card('Tarjeta Oro');
-    $this->s->opening($this->s->debtAccount($card), 625000);
+    $this->s->opening($this->s->debtAccount($card), 625000, '2026-12-01');
     $statement = $this->api->postJson("{$this->url}/debts/{$card->id}/statements", ['cut_on' => '2026-12-03', 'due_on' => '2026-12-15', 'statement_balance_cents' => 625000, 'no_interest_payment_cents' => 625000, 'planned_payment_cents' => 125000])->assertCreated()->json('data.id');
     expect(($this->overview)()['agenda'][0])->toMatchArray(['name' => 'Tarjeta Oro', 'amount_cents' => 125000, 'no_interest_cents' => 625000, 'is_statement' => true]);
 
@@ -184,6 +184,14 @@ it('plans less than the full statement and shows both figures (COM-02)', functio
 
     $this->api->postJson("{$this->url}/debts/{$card->id}/statements", ['cut_on' => '2026-12-03', 'due_on' => '2026-12-15', 'statement_balance_cents' => 1, 'no_interest_payment_cents' => 1])
         ->assertUnprocessable()->assertJsonPath('errors.cut_on.0', 'Ese corte ya está capturado. Corrígelo en lugar de repetirlo.');
+});
+
+it('does not book again the charges a balance copied from the bank already includes (COM-07, TC-043)', function () {
+    $card = $this->s->card('Tarjeta Oro');
+    $this->s->opening($this->s->debtAccount($card), 894000); // seen in the bank today, after the cut
+    $this->api->postJson("{$this->url}/debts/{$card->id}/statements", ['cut_on' => '2026-12-03', 'due_on' => '2026-12-15', 'statement_balance_cents' => 625000, 'no_interest_payment_cents' => 625000, 'interest_cents' => 17241, 'interest_vat_cents' => 2759])->assertCreated();
+
+    expect(naturalCents($this->s->debtAccount($card)))->toBe(894000);
 });
 
 it('closes a debt only when nothing is owed', function () {

@@ -9,7 +9,7 @@ use App\Http\Requests\StoreSaleRequest;
 use App\Http\Requests\StoreTaxPaymentRequest;
 use App\Models\Ledger;
 use App\Services\Ledgers\LedgerDirectory;
-use App\Services\Transactions\TransactionComposer;
+use App\Services\Transactions\BusinessComposer;
 use App\Services\Transactions\TransactionService;
 use Illuminate\Http\JsonResponse;
 
@@ -19,7 +19,7 @@ use Illuminate\Http\JsonResponse;
 final class BusinessController extends Controller
 {
     public function __construct(
-        private readonly TransactionComposer $_composer,
+        private readonly BusinessComposer $_composer,
         private readonly TransactionService $_transactions,
     ) {}
 

@@ -85,7 +85,7 @@ it('treats a loan as cash plus liability, never income (TC-007, RN-04)', functio
     $s = Scenario::create();
     $loanAccount = $s->debtAccount($s->loan());
 
-    $s->record($s->compose()->loanDisbursement($s->checking, $loanAccount, 300000, '2026-12-14'));
+    $s->record($s->composeDebt()->loanDisbursement($s->checking, $loanAccount, 300000, '2026-12-14'));
 
     expect(naturalCents($s->checking))->toBe(300000)
         ->and(naturalCents($loanAccount))->toBe(300000)
@@ -98,7 +98,7 @@ it('splits a loan payment into capital, interest and VAT (TC-008, RN-07)', funct
     $loanAccount = $s->debtAccount($s->loan());
     $s->opening($loanAccount, 500000);
 
-    $s->record($s->compose()->loanPayment($s->checking, $loanAccount, 80000, 17241, 2759, 0, '2026-12-14'));
+    $s->record($s->composeDebt()->loanPayment($s->checking, $loanAccount, 80000, 17241, 2759, 0, '2026-12-14'));
 
     expect(naturalCents($loanAccount))->toBe(420000)
         ->and(categorySpent($s->systemCategory(SystemCategory::Interest)) + categorySpent($s->systemCategory(SystemCategory::InterestVat)))->toBe(20000)
@@ -110,7 +110,7 @@ it('links an owner draw across ledgers without touching business profit (TC-009,
     $cash = $s->account('Caja del negocio', ledger: $s->business);
     $s->opening($cash, 576000);
 
-    [$business, $personal] = $s->record($s->compose()->ownerDraw($cash, $s->checking, 180000, '2026-12-14'));
+    [$business, $personal] = $s->record($s->composeBusiness()->ownerDraw($cash, $s->checking, 180000, '2026-12-14'));
 
     expect($business->transfer_group_id)->toBe($personal->transfer_group_id)
         ->and(naturalCents($cash))->toBe(396000)
@@ -211,7 +211,7 @@ it('voids a card purchase and a debt payment without double reversal (TC-046, RN
     $loanAccount = $s->debtAccount($s->loan());
     $s->opening($loanAccount, 100000);
     $due = $s->scheduled(20000, '2026-12-16', ['debt_id' => $loanAccount->debt->id, 'name' => null]);
-    $payment = $s->record($s->compose()->loanPayment($s->checking, $loanAccount, 20000, 0, 0, 0, '2026-12-14', $due));
+    $payment = $s->record($s->composeDebt()->loanPayment($s->checking, $loanAccount, 20000, 0, 0, 0, '2026-12-14', $due));
 
     expect($due->refresh()->status)->toBe(ScheduledPaymentStatus::Paid);
 
@@ -227,7 +227,7 @@ it('records collected VAT as a liability, not income (TC-051, NEG-01)', function
     $cash = $s->account('Caja del negocio', ledger: $s->business);
     $sales = $s->systemCategory(SystemCategory::Sales, $s->business);
 
-    $s->record($s->compose()->businessSale($cash, $sales, 600000, 96000, '2026-12-14'));
+    $s->record($s->composeBusiness()->businessSale($cash, $sales, 600000, 96000, '2026-12-14'));
 
     expect(naturalCents($cash))->toBe(696000)
         ->and(categorySpent($sales))->toBe(-600000)
@@ -237,7 +237,7 @@ it('records collected VAT as a liability, not income (TC-051, NEG-01)', function
 it('refuses a sale with VAT in the personal ledger', function () {
     $s = Scenario::create();
 
-    expect(fn () => $s->compose()->businessSale($s->checking, $s->salary, 1000, 160, '2026-12-14'))
+    expect(fn () => $s->composeBusiness()->businessSale($s->checking, $s->salary, 1000, 160, '2026-12-14'))
         ->toThrow(InvalidTransaction::class);
 });
 

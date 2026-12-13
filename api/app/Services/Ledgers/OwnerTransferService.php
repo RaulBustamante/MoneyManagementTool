@@ -4,7 +4,7 @@ namespace App\Services\Ledgers;
 
 use App\Models\Account;
 use App\Models\Transaction;
-use App\Services\Transactions\TransactionComposer;
+use App\Services\Transactions\BusinessComposer;
 use App\Services\Transactions\TransactionService;
 
 /**
@@ -14,7 +14,7 @@ use App\Services\Transactions\TransactionService;
 final class OwnerTransferService
 {
     public function __construct(
-        private readonly TransactionComposer $_composer,
+        private readonly BusinessComposer $_composer,
         private readonly TransactionService $_transactions,
     ) {}
 

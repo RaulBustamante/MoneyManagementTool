@@ -2,6 +2,7 @@
 
 use App\Exceptions\DomainErrorRenderer;
 use App\Http\Middleware\EnsureTwoFactorConfirmed;
+use App\Http\Middleware\ReplaySafe;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
@@ -21,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // First-party PWA: Sanctum session cookies with CSRF protection (D-06).
         $middleware->statefulApi();
         $middleware->append(SecurityHeaders::class);
-        $middleware->alias(['two-factor.confirmed' => EnsureTwoFactorConfirmed::class]);
+        $middleware->alias(['two-factor.confirmed' => EnsureTwoFactorConfirmed::class, 'replay-safe' => ReplaySafe::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

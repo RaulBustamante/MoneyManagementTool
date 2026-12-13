@@ -72,10 +72,10 @@ it('reserves a card purchase after the cut on top of the statement, and payments
         ->and($afterPurchase->cardReserveCents)->toBe(175000)
         ->and(categorySpent($food))->toBe(50000);
 
-    $s->record($s->compose()->cardPayment($s->checking, $cardAccount, 125000, '2026-12-15', statementPayment($card->id)));
+    $s->record($s->composeDebt()->cardPayment($s->checking, $cardAccount, 125000, '2026-12-15', statementPayment($card->id)));
     expect($s->free('2026-12-15')->freeCents)->toBe($before - 50000);
 
-    $s->record($s->compose()->cardPayment($s->checking, $cardAccount, 50000, '2026-12-15'));
+    $s->record($s->composeDebt()->cardPayment($s->checking, $cardAccount, 50000, '2026-12-15'));
     $final = $s->free('2026-12-15');
 
     expect($final->freeCents)->toBe($before - 50000)
@@ -144,7 +144,7 @@ it('does not add a statement payment to the purchases it already includes (TC-04
     $atStatement = $s->free('2027-01-04');
     expect($atStatement->cardReserveCents)->toBe(125000);
 
-    $s->record($s->compose()->cardPayment($s->checking, $cardAccount, 125000, '2027-01-05', statementPayment($card->id)));
+    $s->record($s->composeDebt()->cardPayment($s->checking, $cardAccount, 125000, '2027-01-05', statementPayment($card->id)));
     $after = $s->free('2027-01-05');
 
     expect($after->freeCents)->toBe($atStatement->freeCents)

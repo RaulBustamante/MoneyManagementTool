@@ -155,6 +155,9 @@ final class TransactionService
             if ($original->isVoided() && $previous !== null) {
                 return $previous;
             }
+            if ($original->isVoided()) {
+                throw new InvalidTransaction('A voided movement is not edited.');
+            }
 
             $this->void($original, $reason, $userId);
             $draft = $replacement instanceof Closure ? $replacement() : $replacement;

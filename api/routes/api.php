@@ -36,7 +36,7 @@ Route::middleware(['auth:sanctum', 'two-factor.confirmed', 'throttle:api'])->gro
 
     // Everything below belongs to one ledger: its owner is checked once here and scoped bindings make
     // sure every child id is part of that same ledger (NFR-05, TC-033).
-    Route::prefix('/ledgers/{ledger}')->middleware('can:update,ledger')->scopeBindings()->group(function (): void {
+    Route::prefix('/ledgers/{ledger}')->middleware(['can:update,ledger', 'replay-safe'])->scopeBindings()->group(function (): void {
         Route::get('/overview', OverviewController::class);
         Route::patch('/', [LedgerController::class, 'update']);
 

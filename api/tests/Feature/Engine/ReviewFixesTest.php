@@ -49,7 +49,7 @@ it('splits a payment larger than the statement: the rest consumes purchases afte
     $before = $s->free('2026-12-15')->freeCents;
 
     $statement = ScheduledPayment::query()->whereNotNull('card_statement_id')->sole();
-    $s->record($s->compose()->cardPayment($s->checking, $cardAccount, 175000, '2026-12-15', $statement));
+    $s->record($s->composeDebt()->cardPayment($s->checking, $cardAccount, 175000, '2026-12-15', $statement));
     $after = $s->free('2026-12-15');
 
     expect($after->freeCents)->toBe($before)
@@ -67,7 +67,7 @@ it('applies a loose card payment to the open statement first (RN-01, RN-05)', fu
     $s->statement($card, new StatementData('2026-12-02', '2026-12-16', 125000, 125000));
     $before = $s->free('2026-12-15')->freeCents;
 
-    $s->record($s->compose()->cardPayment($s->checking, $cardAccount, 125000, '2026-12-15'));
+    $s->record($s->composeDebt()->cardPayment($s->checking, $cardAccount, 125000, '2026-12-15'));
 
     expect($s->free('2026-12-15')->freeCents)->toBe($before)
         ->and(ScheduledPayment::query()->whereNotNull('card_statement_id')->sole()->status)->toBe(ScheduledPaymentStatus::Paid);
@@ -125,7 +125,7 @@ it('does not edit one side of a linked pair or an installment purchase', functio
     $s = Scenario::create();
     $cash = $s->account('Caja del negocio', ledger: $s->business);
     $s->opening($cash, 100000);
-    [, $personal] = $s->record($s->compose()->ownerDraw($cash, $s->checking, 50000, '2026-12-14'));
+    [, $personal] = $s->record($s->composeBusiness()->ownerDraw($cash, $s->checking, 50000, '2026-12-14'));
     $cardAccount = $s->debtAccount($s->card());
     $purchase = $s->record($s->compose()->installmentPurchase($cardAccount, $s->category('Tecnología'), 120000, 6, '2026-12-14'));
     $transactions = app(TransactionService::class);
@@ -195,7 +195,7 @@ it('refuses to pay a card from another card (RN-05)', function () {
     $cardA = $s->debtAccount($s->card('Tarjeta A'));
     $cardB = $s->debtAccount($s->card('Tarjeta B'));
 
-    expect(fn () => $s->compose()->cardPayment($cardB, $cardA, 1000, '2026-12-14'))->toThrow(InvalidTransaction::class);
+    expect(fn () => $s->composeDebt()->cardPayment($cardB, $cardA, 1000, '2026-12-14'))->toThrow(InvalidTransaction::class);
 });
 
 it('keeps interest of the loan as an expense in MXN when the loan pays from MXN (RN-07)', function () {
@@ -204,7 +204,7 @@ it('keeps interest of the loan as an expense in MXN when the loan pays from MXN 
     $loanAccount = $s->debtAccount($s->loan());
     $s->opening($loanAccount, 30000);
 
-    $s->record($s->compose()->loanPayment($s->checking, $loanAccount, 10000, 1724, 276, 0, '2026-12-14'));
+    $s->record($s->composeDebt()->loanPayment($s->checking, $loanAccount, 10000, 1724, 276, 0, '2026-12-14'));
 
     expect(categorySpent($s->systemCategory(SystemCategory::Interest)))->toBe(1724)
         ->and(naturalCents($loanAccount))->toBe(20000);

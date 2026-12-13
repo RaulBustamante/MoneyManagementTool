@@ -33,6 +33,12 @@ class UserFactory extends Factory
         ];
     }
 
+    /** A fresh model carries the defaults of the database, as any user read in a request does. */
+    public function configure(): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->refresh());
+    }
+
     /**
      * Indicate that the model's email address should be unverified.
      */

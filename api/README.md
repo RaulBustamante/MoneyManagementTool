@@ -9,7 +9,11 @@ Laravel 13 sobre PHP 8.4. Es la fuente de verdad del dinero: partida doble en ce
 | Modelo | `app/Models`, `database/migrations` | Libros, cuentas con capital, categorías, transacciones y asientos, deudas, agenda, apartados, ciclos y prestaciones. Campos sensibles cifrados |
 | Aislamiento | `app/Models/Scopes`, `app/Policies` | Cada usuario solo ve sus libros (D-05) |
 | Registro de transacciones | `app/Services/Transactions/TransactionService.php` | Asientos que suman cero, idempotencia y anulación (RN-01, RN-18) |
-| Hechos a asientos | `app/Services/Transactions/TransactionComposer.php` | Gasto, tarjeta, meses sin intereses, nómina, préstamos, retiro de dueño, IVA y USD |
+| Hechos a asientos | `app/Services/Transactions/*Composer.php` | Movimientos diarios y nómina (`TransactionComposer`), tarjetas y préstamos (`DebtComposer`), ventas, impuestos y retiros (`BusinessComposer`) |
+| Resumen | `app/Services/Overview` | Todo lo que pintan las pantallas principales, en una lectura (D-28) |
+| Compromisos | `app/Services/Agenda`, `app/Services/Debts` | Agenda, series que se repiten, altas y abonos de deudas |
+| Reintentos | `app/Http/Middleware/ReplaySafe.php` | Repetir un alta devuelve la primera respuesta (D-26) |
+| Errores en español | `lang/es.json`, `app/Exceptions` | Lo que la persona lee cuando una regla no se cumple |
 | Libre | `app/Services/FreeMoney/FreeMoneyCalculator.php` | RN-02, con su desglose |
 | Tarjetas | `app/Services/Cards` | Reserva por tarjeta, estado de cuenta, cargos y mensualidades |
 | Ciclo | `app/Services/Cycles/PayCycleService.php` | De cobro a cobro (RN-09, RN-20) |
