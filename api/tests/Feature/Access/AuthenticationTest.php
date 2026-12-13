@@ -60,6 +60,23 @@ it('blocks every data endpoint until the second factor is confirmed (D-06)', fun
     $this->getJson('/api/me')->assertForbidden()->assertJson(['code' => 'two_factor_required']);
 });
 
+it('reads data with email and password alone when the second factor is off (D-06)', function () {
+    config(['solvencia.require_two_factor' => false]);
+    $user = User::factory()->create(['password' => TEST_PASSWORD]);
+
+    $this->postJson('/login', ['email' => $user->email, 'password' => TEST_PASSWORD])
+        ->assertOk()
+        ->assertJson(['two_factor' => false]);
+
+    $this->withHeader('Referer', 'http://localhost:5173')->getJson('/api/me')->assertOk()->assertJsonPath('data.id', $user->id);
+});
+
+it('still asks for a session when the second factor is off', function () {
+    config(['solvencia.require_two_factor' => false]);
+
+    $this->getJson('/api/me')->assertUnauthorized();
+});
+
 it('blocks a session that did not pass the TOTP challenge, even with 2FA confirmed (D-06)', function () {
     [$user] = userWithTwoFactor();
 

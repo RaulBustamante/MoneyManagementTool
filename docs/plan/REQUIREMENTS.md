@@ -170,7 +170,7 @@ Los IDs son únicos en todo el proyecto: el código, las pruebas y los commits l
 |---|---|
 | NFR-01 | **Exactitud:** montos en centavos enteros, nunca flotantes. Repartos con redondeo al par (bancario) y el residuo al último renglón |
 | NFR-02 | **Rendimiento:** Hoy carga en < 1.5 s en 4G; "¿Me alcanza?" responde en < 200 ms con los datos ya cargados |
-| NFR-03 | **Seguridad:** contraseña y segundo factor TOTP obligatorio; sesiones que expiran; CSRF; límite de intentos; cabeceras de seguridad |
+| NFR-03 | **Seguridad:** contraseña (el segundo factor TOTP es opcional y está apagado desde el 13-dic); sesiones que expiran a los 30 días sin uso; CSRF; límite de intentos; cabeceras de seguridad |
 | NFR-04 | **Privacidad:** acreedores, instituciones, notas y nombres de compromisos cifrados en la base; ningún dato personal en logs; los datos solo salen del servidor en respaldos cifrados |
 | NFR-05 | **Multiusuario:** aislamiento estricto por usuario en todas las consultas (todas las tablas llevan `user_id` o `ledger_id`), verificado con pruebas; registro cerrado por invitación |
 | NFR-06 | **Respaldo:** diario, cifrado con llave pública, con copia fuera del servidor y prueba de restauración mensual |

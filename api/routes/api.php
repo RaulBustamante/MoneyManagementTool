@@ -23,7 +23,7 @@ use App\Http\Controllers\Api\TransactionController;
 use App\Http\Controllers\Api\TransferController;
 use Illuminate\Support\Facades\Route;
 
-// Session auth for the first-party PWA (Sanctum) and a confirmed second factor for any data (D-06).
+// Session auth for the first-party PWA (Sanctum), plus the second factor when it is required (D-06).
 Route::middleware(['auth:sanctum', 'two-factor.confirmed', 'throttle:api'])->group(function (): void {
     Route::get('/me', MeController::class);
     Route::get('/ledgers', [LedgerController::class, 'index']);

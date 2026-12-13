@@ -102,7 +102,7 @@ Los casos de cálculo se automatizan además como pruebas (Pest y Vitest); aquí
 
 | ID | Caso | Entrada | Resultado esperado | Crítico | Entrega | Estado |
 |---|---|---|---|---|---|---|
-| TC-032 | Segundo factor (NFR-03) | Entrar con contraseña correcta y sin código | No entra; con el código TOTP correcto, sí | Sí | E1 | 🧪 |
+| TC-032 | Segundo factor (NFR-03), solo si se enciende | Entrar con contraseña correcta y sin código | Encendido: no entra sin el código TOTP. Apagado (hoy): entra con correo y contraseña | Sí | E1 | 🧪 |
 | TC-033 | Aislamiento (NFR-05) | El usuario B pide por API una cuenta, un compromiso y un apartado del usuario A | 403 o 404; nunca devuelve datos de A | Sí | E1 | 🧪 |
 | TC-034 | Cifrado por campo (NFR-04) | Leer las tablas en MySQL directo | Acreedores, instituciones, notas y nombres de compromisos ilegibles | No | E1 | 🧪 |
 | TC-035 | Respaldo y restauración (NFR-06) | Restaurar el respaldo del día en una base temporal con la llave privada | Todas las tablas y el mismo Libre | Sí | E1 | ⬜ |

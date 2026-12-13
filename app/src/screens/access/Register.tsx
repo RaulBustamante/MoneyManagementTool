@@ -18,7 +18,7 @@ export function Register({ onSignIn }: { onSignIn: () => void }) {
   return (
     <>
       <h1 className="screen-title">Crea tu cuenta</h1>
-      <p className="screen-lead">Solvencia funciona con invitación. Al terminar activas tu segundo factor y empiezas tu Foto de hoy.</p>
+      <p className="screen-lead">Solvencia funciona con invitación. Al terminar empiezas tu Foto de hoy.</p>
       <Form onSubmit={() => void run(() => register({ name: name.trim(), email, password, invitation: invitation.trim() }))}>
         <AccessField label="Código de invitación" autoComplete="off" value={invitation} onChange={setInvitation} autoFocus />
         <AccessField label="Tu nombre" autoComplete="name" value={name} onChange={setName} />

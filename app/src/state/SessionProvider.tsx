@@ -34,13 +34,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  /** Signed in with the password: the server says whether a second factor is still missing. */
+  const enter = useCallback(async (password: string) => {
+    const next = await whoAmI()
+    setSession(next.status === 'enroll' ? { status: 'enroll', password } : next)
+  }, [])
+
   const actions = useMemo<SessionActions>(() => ({
     session,
     check,
     signIn: async (email, password) => {
       await refreshCsrf()
       const answer = await api<{ two_factor: boolean }>('POST', '/login', { email, password })
-      setSession(answer?.two_factor ? { status: 'challenge' } : { status: 'enroll', password })
+      if (answer?.two_factor) setSession({ status: 'challenge' })
+      else await enter(password)
     },
     answerChallenge: async (answer) => {
       await api('POST', '/two-factor-challenge', answer)
@@ -50,13 +57,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       await refreshCsrf()
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
       await api('POST', '/register', { ...form, password_confirmation: form.password, timezone })
-      setSession({ status: 'enroll', password: form.password })
+      await enter(form.password)
     },
     signOut: async () => {
       await api('POST', '/logout').catch(() => null)
       setSession({ status: 'guest' })
     },
-  }), [session, check])
+  }), [session, check, enter])
 
   return <SessionContext value={actions}>{children}</SessionContext>
 }

@@ -7,9 +7,9 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Financial data needs a second factor (D-06, NFR-03), checked per session: the user must have TOTP
+ * When solvencia.require_two_factor is on (D-06, NFR-03), the second factor is checked per session: the user must have TOTP
  * confirmed and this very session must have passed a TOTP challenge or the confirmation itself
- * (MarkSecondFactorPassed sets the flag). A password-only session never reads data.
+ * (MarkSecondFactorPassed sets the flag). Someone who already confirmed TOTP is still challenged at sign-in by Fortify.
  */
 final class EnsureTwoFactorConfirmed
 {
@@ -18,7 +18,7 @@ final class EnsureTwoFactorConfirmed
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
-        if ($user === null) {
+        if ($user === null || ! config('solvencia.require_two_factor')) {
             return $next($request);
         }
 

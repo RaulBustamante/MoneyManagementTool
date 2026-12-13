@@ -1,6 +1,6 @@
 # API de Solvencia
 
-Laravel 13 sobre PHP 8.4. Es la fuente de verdad del dinero: partida doble en centavos enteros, el cálculo del Libre y el acceso con segundo factor obligatorio. Las decisiones están en [ARCHITECTURE.md](../docs/plan/ARCHITECTURE.md) y las reglas en [REQUIREMENTS.md](../docs/plan/REQUIREMENTS.md).
+Laravel 13 sobre PHP 8.4. Es la fuente de verdad del dinero: partida doble en centavos enteros, el cálculo del Libre y el acceso por invitación. Las decisiones están en [ARCHITECTURE.md](../docs/plan/ARCHITECTURE.md) y las reglas en [REQUIREMENTS.md](../docs/plan/REQUIREMENTS.md).
 
 ## Dónde está cada cosa
 
@@ -17,7 +17,7 @@ Laravel 13 sobre PHP 8.4. Es la fuente de verdad del dinero: partida doble en ce
 | Libre | `app/Services/FreeMoney/FreeMoneyCalculator.php` | RN-02, con su desglose |
 | Tarjetas | `app/Services/Cards` | Reserva por tarjeta, estado de cuenta, cargos y mensualidades |
 | Ciclo | `app/Services/Cycles/PayCycleService.php` | De cobro a cobro (RN-09, RN-20) |
-| Acceso | `app/Actions/Fortify`, `app/Http/Middleware` | Invitación, 2FA obligatorio, límite de intentos y cabeceras |
+| Acceso | `app/Actions/Fortify`, `app/Http/Middleware` | Invitación, 2FA opcional (`SOLVENCIA_REQUIRE_TWO_FACTOR`, apagado), límite de intentos y cabeceras |
 
 ## Correr y probar
 
