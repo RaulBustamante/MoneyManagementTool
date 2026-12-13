@@ -1,0 +1,62 @@
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { api, ApiError, handleSignedOut, refreshCsrf } from '../lib/api'
+import type { Me } from '../lib/types'
+import { SessionContext, type Session, type SessionActions } from './session'
+
+async function whoAmI(): Promise<Session> {
+  try {
+    const { data } = await api<{ data: Me }>('GET', '/api/me')
+    return { status: 'ready', me: data }
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error
+    if (error.code === 'two_factor_required') return { status: 'enroll', password: null }
+    if (error.isOffline || error.status >= 500) return { status: 'offline' }
+    if (error.code === 'two_factor_challenge_required') {
+      // Signed in with the password alone: start over so the code is asked for.
+      await api('POST', '/logout').catch(() => null)
+    }
+    return { status: 'guest' }
+  }
+}
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<Session>({ status: 'loading' })
+
+  const check = useCallback(async () => setSession(await whoAmI()), [])
+
+  useEffect(() => {
+    let active = true
+    void whoAmI().then((next) => active && setSession(next))
+    handleSignedOut(() => setSession({ status: 'guest', notice: 'Tu sesión terminó por inactividad. Entra otra vez; lo que ya guardaste está a salvo.' }))
+    return () => {
+      active = false
+      handleSignedOut(() => {})
+    }
+  }, [])
+
+  const actions = useMemo<SessionActions>(() => ({
+    session,
+    check,
+    signIn: async (email, password) => {
+      await refreshCsrf()
+      const answer = await api<{ two_factor: boolean }>('POST', '/login', { email, password })
+      setSession(answer?.two_factor ? { status: 'challenge' } : { status: 'enroll', password })
+    },
+    answerChallenge: async (answer) => {
+      await api('POST', '/two-factor-challenge', answer)
+      await check()
+    },
+    register: async (form) => {
+      await refreshCsrf()
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
+      await api('POST', '/register', { ...form, password_confirmation: form.password, timezone })
+      setSession({ status: 'enroll', password: form.password })
+    },
+    signOut: async () => {
+      await api('POST', '/logout').catch(() => null)
+      setSession({ status: 'guest' })
+    },
+  }), [session, check])
+
+  return <SessionContext value={actions}>{children}</SessionContext>
+}

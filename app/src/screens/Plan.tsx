@@ -1,0 +1,107 @@
+import { BudgetLine, CapLine, EnvelopeLine } from '../components/Budget'
+import { Meter } from '../components/Meter'
+import { Money } from '../components/Money'
+import { ScreenHead, Section } from '../components/ScreenHead'
+import { Row, RowText } from '../components/rows'
+import { dayAndMonth } from '../lib/dates'
+import { BENEFIT_TYPES } from '../lib/labels'
+import { formatMoney, sum } from '../lib/money'
+import type { Category } from '../lib/types'
+import { useOverview } from '../state/ledger'
+import { useUi } from '../state/ui'
+import { LEVELS } from './levels'
+
+export function Plan() {
+  const { overview } = useOverview()
+  return overview.business === null ? <PersonalPlan /> : <BusinessPlan />
+}
+
+/** APA-01 to APA-03: what every week has assigned before it starts. */
+function PersonalPlan() {
+  const { overview } = useOverview()
+  const { open } = useUi()
+  const expenses = overview.categories.filter((category) => category.kind === 'expense' && category.system_key === null)
+  const essential = expenses.filter((category) => category.essential)
+  const rest = expenses.filter((category) => !category.essential)
+  const weekly = sum(essential, (category) => category.weekly_budget_cents ?? 0)
+  const add = (label: string, onClick: () => void) => <button className="link" type="button" onClick={onClick}>{label}</button>
+
+  return (
+    <>
+      <ScreenHead title="Tu plan">
+        {weekly > 0 ? <>Tu semana esencial cuesta <strong><Money cents={weekly} /></strong>. Eso se aparta antes de decirte cuánto tienes libre.</> : 'Dile a la app cuánto cuesta tu semana esencial y lo aparta antes de decirte cuánto tienes libre.'}
+      </ScreenHead>
+      <Section title="Esencial de la semana" aside={add('Agregar', () => open({ kind: 'category' }))}>
+        {essential.map((category) => <EssentialLine key={category.id} category={category} onClick={() => open({ kind: 'category', category })} />)}
+      </Section>
+      <Section title="Topes de la semana">
+        {rest.map((category) => category.weekly_cap_cents === null
+          ? <BudgetLine key={category.id} label={category.name} value={category.spent_cents > 0 ? `Llevas ${formatMoney(category.spent_cents)}, sin tope` : 'Sin tope'} onClick={() => open({ kind: 'category', category })} />
+          : <CapLine key={category.id} category={category} onClick={() => open({ kind: 'category', category })} />)}
+      </Section>
+      <Section title="Apartados" aside={add('Agregar', () => open({ kind: 'envelope' }))}>
+        {overview.envelopes.map((envelope) => <EnvelopeLine key={envelope.id} envelope={envelope} onClick={() => open({ kind: 'envelope', envelope })} />)}
+      </Section>
+      <Section title="Prestaciones por recibir" aside={add('Agregar', () => open({ kind: 'benefit' }))}>
+        {overview.benefits.length === 0
+          ? <p className="empty">Aguinaldo, utilidades, prima vacacional o fondo de ahorro. Se ven venir, pero no cuentan hasta que llegan.</p>
+          : (
+            <ul className="rows">
+              {overview.benefits.map((benefit) => (
+                <Row key={benefit.id} onClick={() => open({ kind: 'benefit', benefit })}>
+                  <RowText title={BENEFIT_TYPES[benefit.type]} sub={`Esperado el ${dayAndMonth(benefit.expected_on)}`} />
+                  <span className="row-amount"><Money cents={benefit.expected_cents} tone="muted" /></span>
+                </Row>
+              ))}
+            </ul>
+          )}
+      </Section>
+      <Levels />
+    </>
+  )
+}
+
+function EssentialLine({ category, onClick }: { category: Category; onClick: () => void }) {
+  const budget = category.weekly_budget_cents
+  return (
+    <BudgetLine
+      label={category.name} onClick={onClick}
+      value={budget === null ? 'Sin monto' : <>Llevas <strong className="num">{formatMoney(category.spent_cents)}</strong> de {formatMoney(budget)}</>}
+      meter={budget === null ? undefined : <Meter value={category.spent_cents} total={budget} over={category.spent_cents > budget} label={`Gastado de ${category.name}`} />}
+    />
+  )
+}
+
+/** The staircase of docs/METODO.md. Which level one is on arrives with the weekly closing (NIV-01). */
+function Levels() {
+  return (
+    <Section title="Los 8 niveles">
+      <p className="fine-print" style={{ margin: '0 0 8px' }}>El camino completo. Tu nivel se empieza a medir con tu primer cierre del jueves.</p>
+      <ol className="levels">
+        {LEVELS.map((level, index) => (
+          <li className="level" key={level.name}>
+            <span className="level-index" aria-hidden="true">{index + 1}</span>
+            <div><p className="level-name">{level.name}</p><p className="level-exit">{level.exit}</p></div>
+          </li>
+        ))}
+      </ol>
+    </Section>
+  )
+}
+
+function BusinessPlan() {
+  const { overview } = useOverview()
+  const { open } = useUi()
+  const categories = overview.categories.filter((category) => category.kind === 'expense' && category.system_key === null)
+  return (
+    <>
+      <ScreenHead title="Reglas del negocio">Primero se apartan los impuestos, luego los pagos del mes; lo que queda es lo que te puedes retirar.</ScreenHead>
+      <Section title="Impuestos" aside={<button className="link" type="button" onClick={() => open({ kind: 'incomeTax' })}>Cambiar</button>}>
+        <BudgetLine label="ISR que se aparta de cada cobro" value={<strong className="num">{(overview.business?.income_tax_bp ?? 0) / 100} %</strong>} onClick={() => open({ kind: 'incomeTax' })} />
+      </Section>
+      <Section title="Categorías de gasto" aside={<button className="link" type="button" onClick={() => open({ kind: 'category' })}>Agregar</button>}>
+        {categories.map((category) => <BudgetLine key={category.id} label={category.name} value={category.spent_cents > 0 ? formatMoney(category.spent_cents) : ''} onClick={() => open({ kind: 'category', category })} />)}
+      </Section>
+    </>
+  )
+}

@@ -1,0 +1,236 @@
+import type { Day } from './dates'
+
+/** Shapes of the API answers (api/app/Services/Overview). Amounts are integer cents. */
+
+export type LedgerType = 'personal' | 'business'
+
+export interface Ledger {
+  id: number
+  type: LedgerType
+  name: string
+}
+
+export interface Me {
+  id: number
+  name: string
+  email: string
+}
+
+export type AccountType = 'debit' | 'cash' | 'savings' | 'investment' | 'voucher' | 'receivable' | 'credit_card' | 'loan' | 'payable'
+
+export interface Account {
+  id: number
+  type: AccountType
+  name: string
+  institution: string | null
+  currency: string
+  for_living: boolean
+  liquid: boolean
+  balance_cents: number
+  balance_mxn_cents: number
+  updated_on: Day | null
+  stale: boolean
+}
+
+export interface Category {
+  id: number
+  kind: 'income' | 'expense'
+  name: string
+  system_key: string | null
+  essential: boolean
+  weekly_cap_cents: number | null
+  weekly_budget_cents: number | null
+  spent_cents: number
+  uses: number
+  last_account_id: number | null
+}
+
+export interface Envelope {
+  id: number
+  type: 'debt_extra' | 'goal' | 'charity' | 'custom'
+  name: string
+  currency: string
+  balance_cents: number
+  target_cents: number | null
+  target_on: Day | null
+}
+
+export type DebtType = 'credit_card' | 'loan' | 'payroll' | 'savings_bank' | 'fintech' | 'vendor_plan' | 'family' | 'other'
+
+export interface Debt {
+  id: number
+  account_id: number
+  type: DebtType
+  name: string
+  creditor: string | null
+  currency: string
+  balance_cents: number
+  balance_mxn_cents: number
+  original_cents: number | null
+  ordinary_rate: number | null
+  cat: number | null
+  payroll_deducted: boolean
+  balance_is_estimate: boolean
+  last_cut_on: Day | null
+  missing_statement: boolean
+}
+
+export type Recurrence = 'weekly' | 'biweekly' | 'monthly' | 'bimonthly' | 'quarterly' | 'yearly'
+
+export interface Commitment {
+  id: number
+  name: string | null
+  debt_id: number | null
+  category_id: number | null
+  is_statement: boolean
+  no_interest_cents: number | null
+  due_on: Day
+  amount_cents: number
+  remaining_cents: number
+  currency: string
+  essential: boolean
+  payroll_deducted: boolean
+  overdue: boolean
+  recurrence: Recurrence | null
+  sequence: number | null
+  sequence_total: number | null
+}
+
+export type FreeLine =
+  | { group: 'living'; account_id: number; currency: string; native_cents: number; cents: number; rate: string | null; rate_on: Day | null }
+  | { group: 'due'; scheduled_payment_id: number; due_on: Day; cents: number }
+  | { group: 'card'; debt_id: number; pending_statement_cents: number; envelope_pre_cut_cents: number; envelope_post_cut_cents: number; cents: number }
+  | { group: 'essential'; category_id: number; budget_cents: number; cents: number }
+  | { group: 'envelope'; envelope_id: number; cents: number }
+
+export interface Free {
+  free_cents: number
+  missing_rates: string[]
+  living_cents: number
+  due_payments_cents: number
+  card_reserve_cents: number
+  essential_pending_cents: number
+  envelopes_cents: number
+  lines: FreeLine[]
+}
+
+export interface Cycle {
+  started_on: Day
+  next_payday: Day | null
+  is_payday_today: boolean
+  is_pay_overdue: boolean
+  iso_week: number | null
+}
+
+export interface Deduction {
+  debt_id: number
+  scheduled_payment_id: number
+  capital_cents: number
+  interest_cents: number
+}
+
+export interface Pay {
+  weekday: number
+  expected_net_cents: number
+  account_id: number
+  following_payday: Day
+  deductions: Deduction[]
+}
+
+export type BenefitType = 'aguinaldo' | 'ptu' | 'vacation_premium' | 'savings_fund'
+
+export interface Benefit {
+  id: number
+  type: BenefitType
+  expected_cents: number
+  expected_on: Day
+}
+
+export interface FxQuote {
+  currency: string
+  rate: string | null
+  rate_on: Day | null
+  stale: boolean
+}
+
+export interface Business {
+  cash_cents: number
+  vat_due_cents: number
+  income_tax_cents: number
+  tax_reserve_cents: number
+  pending_payments_cents: number
+  available_cents: number
+  income_tax_bp: number
+  month_collected_cents: number
+  month_expenses_cents: number
+  month_profit_cents: number
+}
+
+export interface Overview {
+  today: Day
+  ledger: Ledger & { setup_step: number; setup_completed: boolean }
+  free: Free | null
+  cycle: Cycle
+  pay: Pay | null
+  accounts: Account[]
+  categories: Category[]
+  envelopes: Envelope[]
+  debts: Debt[]
+  agenda: Commitment[]
+  benefits: Benefit[]
+  fx: FxQuote[]
+  spending: { total_cents: number; unplanned_cents: number }
+  business: Business | null
+}
+
+export interface Movement {
+  id: number
+  occurred_on: Day
+  type: string
+  title: string
+  amount_cents: number
+  direction: 'in' | 'out' | 'neutral'
+  account: { id: number; name: string } | null
+  category: { id: number; name: string } | null
+  parts: { name: string; cents: number }[]
+  original: { cents: number; currency: string; rate: string; rate_on: Day | null; source: string | null } | null
+  planned: boolean | null
+  note: string | null
+  installment_months: number | null
+  voided: boolean
+  void_reason: string | null
+  editable: boolean
+  voidable: boolean
+}
+
+export interface Statement {
+  id: number
+  cut_on: Day
+  due_on: Day
+  statement_balance_cents: number
+  minimum_payment_cents: number | null
+  no_interest_payment_cents: number
+  planned_payment_cents: number | null
+  interest_cents: number
+  interest_vat_cents: number
+  fees_cents: number
+  credit_limit_cents: number | null
+}
+
+export interface InstallmentPlan {
+  id: number
+  description: string | null
+  monthly_cents: number
+  billed_count: number
+  months: number
+  remaining_cents: number
+  ends_on: Day
+}
+
+export interface DebtDetail {
+  statements: Statement[]
+  available_cents: number | null
+  installment_plans: InstallmentPlan[]
+  interest: { days: number; average_cents: number; interest_cents: number; vat_cents: number } | null
+  movements: Movement[]
+}

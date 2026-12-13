@@ -1,0 +1,44 @@
+import { createContext, useContext } from 'react'
+import type { Account, Benefit, Category, Commitment, Debt, Envelope, Movement, Statement } from '../lib/types'
+
+/** Every sheet the app can open, with what it needs to start. */
+export type SheetRequest =
+  | { kind: 'breakdown' }
+  | { kind: 'record'; payment?: Commitment; movement?: Movement }
+  | { kind: 'afford' }
+  | { kind: 'debtPayment'; debtId?: number; payment?: Commitment }
+  | { kind: 'payday' }
+  | { kind: 'paySchedule' }
+  | { kind: 'movePayday' }
+  | { kind: 'commitment'; commitment?: Commitment }
+  | { kind: 'account'; account?: Account }
+  | { kind: 'reconcile'; account: Pick<Account, 'id' | 'name' | 'currency' | 'balance_cents'>; owed?: boolean }
+  | { kind: 'debt'; debt?: Debt }
+  | { kind: 'statement'; debt: Debt; statement?: Statement }
+  | { kind: 'envelope'; envelope?: Envelope }
+  | { kind: 'category'; category?: Category }
+  | { kind: 'benefit'; benefit?: Benefit }
+  | { kind: 'rate' }
+  | { kind: 'incomeTax' }
+  | { kind: 'movement'; movement: Movement }
+  | { kind: 'businessRecord'; mode: 'sale' | 'expense'; payment?: Commitment }
+  | { kind: 'taxes' }
+  | { kind: 'ownerTransfer'; mode: 'draw' | 'contribute' }
+
+export interface UiState {
+  sheet: { id: number; request: SheetRequest; closing: boolean } | null
+  open: (sheet: SheetRequest) => void
+  close: () => void
+  toast: (message: string) => void
+  /** Grows after every write, so lists that load on their own know they changed. */
+  version: number
+  bump: () => void
+}
+
+export const UiContext = createContext<UiState | null>(null)
+
+export function useUi(): UiState {
+  const value = useContext(UiContext)
+  if (value === null) throw new Error('useUi needs a UiProvider.')
+  return value
+}

@@ -1,0 +1,50 @@
+import type { ReactNode } from 'react'
+import { useUi, type SheetRequest } from '../state/ui'
+import { AccountSheet } from './AccountSheet'
+import { AffordSheet } from './AffordSheet'
+import { BenefitSheet } from './BenefitSheet'
+import { BreakdownSheet } from './BreakdownSheet'
+import { BusinessRecordSheet } from './BusinessRecordSheet'
+import { CategorySheet } from './CategorySheet'
+import { CommitmentSheet } from './CommitmentSheet'
+import { DebtPaymentSheet } from './DebtPaymentSheet'
+import { DebtSheet } from './DebtSheet'
+import { EnvelopeSheet } from './EnvelopeSheet'
+import { IncomeTaxSheet, RateSheet, TaxesSheet } from './SmallSheets'
+import { MovementSheet } from './MovementSheet'
+import { MovePaydaySheet, PayScheduleSheet, PaydaySheet } from './PaySheets'
+import { OwnerTransferSheet } from './OwnerTransferSheet'
+import { ReconcileSheet } from './ReconcileSheet'
+import { RecordSheet } from './RecordSheet'
+import { StatementSheet } from './StatementSheet'
+
+export function SheetHost() {
+  const { sheet } = useUi()
+  return sheet === null ? null : <div key={sheet.id}>{content(sheet.request)}</div>
+}
+
+function content(request: SheetRequest): ReactNode {
+  switch (request.kind) {
+    case 'breakdown': return <BreakdownSheet />
+    case 'record': return <RecordSheet payment={request.payment} movement={request.movement} />
+    case 'afford': return <AffordSheet />
+    case 'debtPayment': return <DebtPaymentSheet debtId={request.debtId} payment={request.payment} />
+    case 'payday': return <PaydaySheet />
+    case 'paySchedule': return <PayScheduleSheet />
+    case 'movePayday': return <MovePaydaySheet />
+    case 'commitment': return <CommitmentSheet commitment={request.commitment} />
+    case 'account': return <AccountSheet account={request.account} />
+    case 'reconcile': return <ReconcileSheet account={request.account} owed={request.owed} />
+    case 'debt': return <DebtSheet debt={request.debt} />
+    case 'statement': return <StatementSheet debt={request.debt} statement={request.statement} />
+    case 'envelope': return <EnvelopeSheet envelope={request.envelope} />
+    case 'category': return <CategorySheet category={request.category} />
+    case 'benefit': return <BenefitSheet benefit={request.benefit} />
+    case 'rate': return <RateSheet />
+    case 'incomeTax': return <IncomeTaxSheet />
+    case 'movement': return <MovementSheet movement={request.movement} />
+    case 'businessRecord': return <BusinessRecordSheet mode={request.mode} payment={request.payment} />
+    case 'taxes': return <TaxesSheet />
+    case 'ownerTransfer': return <OwnerTransferSheet mode={request.mode} />
+  }
+}

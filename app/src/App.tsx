@@ -1,9 +1,74 @@
-// Placeholder shell: the screens arrive in stage 2 with the design system (DESIGN.md).
+import { useEffect } from 'react'
+import { Failure, Loading } from './components/Loading'
+import { TabBar } from './components/TabBar'
+import { TopBar } from './components/TopBar'
+import { navigate, usePath } from './lib/router'
+import { Access } from './screens/access/Access'
+import { Commitments } from './screens/Commitments'
+import { DebtScreen } from './screens/DebtScreen'
+import { Movements } from './screens/Movements'
+import { Plan } from './screens/Plan'
+import { Settings } from './screens/Settings'
+import { Snapshot } from './screens/Snapshot'
+import { isSnapshotPostponed } from './screens/snapshotLater'
+import { Today } from './screens/Today'
+import { SheetHost } from './sheets/SheetHost'
+import { LedgerProvider } from './state/LedgerProvider'
+import { SessionProvider } from './state/SessionProvider'
+import { UiProvider } from './state/UiProvider'
+import { useLedgerState } from './state/ledger'
+import { useSession } from './state/session'
+
 export default function App() {
+  return <SessionProvider><Gate /></SessionProvider>
+}
+
+/** Nothing about money is even mounted until the session passed the second factor (D-06). */
+function Gate() {
+  const { session, check } = useSession()
+  if (session.status === 'loading') return <main className="app"><Loading /></main>
+  if (session.status === 'offline') {
+    return <main className="app"><Failure message="No hay conexión con Solvencia. Tus datos están a salvo en el servidor." onRetry={() => void check()} /></main>
+  }
+  if (session.status !== 'ready') return <Access />
+
+  return <LedgerProvider key={session.me.id}><UiProvider><Shell /></UiProvider></LedgerProvider>
+}
+
+function Shell() {
+  const { overview, failure, refresh } = useLedgerState()
+  const path = usePath()
+  const isFirstTime = overview !== null && overview.ledger.type === 'personal' && !overview.ledger.setup_completed
+
+  // First use: nothing to look at yet, so the Foto de hoy opens by itself (ONB-01).
+  useEffect(() => {
+    if (isFirstTime && !isSnapshotPostponed() && path === '/hoy') navigate('/foto', { replace: true })
+    if (!SCREENS.test(path)) navigate('/hoy', { replace: true })
+  }, [isFirstTime, path])
+
+  if (path === '/foto' && overview !== null) {
+    return <><main className="app app-focus"><Snapshot /></main><SheetHost /></>
+  }
+
   return (
-    <main className="shell">
-      <h1>Solvencia</h1>
-      <p>Base técnica lista. Las pantallas llegan en la Etapa 2.</p>
-    </main>
+    <>
+      <div className="app">
+        <TopBar />
+        <main>{overview === null ? (failure === null ? <Loading /> : <Failure message={failure} onRetry={() => void refresh().catch(() => null)} />) : <Screen path={path} />}</main>
+      </div>
+      <TabBar path={path} />
+      {overview !== null && <SheetHost />}
+    </>
   )
+}
+
+const SCREENS = /^\/(hoy|movimientos|compromisos|plan|ajustes|foto|deudas\/\d+)$/
+
+function Screen({ path }: { path: string }) {
+  if (path === '/movimientos') return <Movements />
+  if (path === '/compromisos') return <Commitments />
+  if (path === '/plan') return <Plan />
+  if (path === '/ajustes') return <Settings />
+  if (path.startsWith('/deudas/')) return <DebtScreen key={path} id={Number(path.split('/')[2])} />
+  return <Today />
 }

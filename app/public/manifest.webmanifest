@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Solvencia",
+  "short_name": "Solvencia",
+  "description": "Cuánto tienes libre hasta tu siguiente cobro, qué vence y cuál es tu siguiente paso.",
+  "lang": "es-MX",
+  "start_url": "/hoy",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
