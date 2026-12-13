@@ -50,6 +50,12 @@ class Debt extends Model
         return $this->hasMany(CardStatement::class);
     }
 
+    /** @return HasMany<InstallmentPlan, $this> */
+    public function installmentPlans(): HasMany
+    {
+        return $this->hasMany(InstallmentPlan::class);
+    }
+
     public function isCreditCard(): bool
     {
         return $this->type === DebtType::CreditCard;

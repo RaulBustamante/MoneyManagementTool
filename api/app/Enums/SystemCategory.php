@@ -15,11 +15,14 @@ enum SystemCategory: string
     case Fees = 'fees';
     case Insurance = 'insurance';
     case FxDifference = 'fx_difference';
+    case Benefits = 'benefits';
+    case Adjustments = 'adjustments';
+    case IncomeTax = 'income_tax';
 
     public function kind(): CategoryKind
     {
         return match ($this) {
-            self::Salary, self::OwnerDrawIncome, self::Sales, self::FxDifference => CategoryKind::Income,
+            self::Salary, self::OwnerDrawIncome, self::Sales, self::FxDifference, self::Benefits => CategoryKind::Income,
             default => CategoryKind::Expense,
         };
     }
@@ -35,6 +38,9 @@ enum SystemCategory: string
             self::Fees => 'Comisiones',
             self::Insurance => 'Seguros',
             self::FxDifference => 'Diferencia cambiaria',
+            self::Benefits => 'Prestaciones',
+            self::Adjustments => 'Ajustes',
+            self::IncomeTax => 'ISR',
         };
     }
 }

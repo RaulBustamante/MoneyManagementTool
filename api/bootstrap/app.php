@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\DomainErrorRenderer;
 use App\Http\Middleware\EnsureTwoFactorConfirmed;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Database\QueryException;
@@ -26,6 +27,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->render(new DomainErrorRenderer);
+        $exceptions->dontReportWhen(DomainErrorRenderer::isExpected(...));
 
         // NFR-04: the driver message can quote personal values, so failed queries are logged by SQL and code only.
         $exceptions->report(function (QueryException $e): void {

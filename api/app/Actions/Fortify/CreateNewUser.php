@@ -47,6 +47,7 @@ class CreateNewUser implements CreatesNewUsers
             'email' => ['required', 'string', 'email', 'max:255'],
             'password' => $this->passwordRules(),
             'invitation' => ['required', 'string', 'max:255'],
+            'timezone' => ['nullable', 'timezone:all'], // the browser's: cycles and due dates use it (D-16)
         ])->validate();
 
         $email = Str::lower($input['email']);
@@ -65,6 +66,7 @@ class CreateNewUser implements CreatesNewUsers
                 'name' => $input['name'],
                 'email' => $email,
                 'password' => Hash::make($input['password']),
+                'timezone' => $input['timezone'] ?? config('solvencia.default_timezone'),
             ]);
             $invitation->forceFill(['accepted_at' => now(), 'accepted_user_id' => $user->id])->save();
             $this->_provisioner->provision($user);

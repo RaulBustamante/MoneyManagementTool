@@ -11,13 +11,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['user_id', 'type', 'name', 'base_currency'])]
+#[Fillable(['user_id', 'type', 'name', 'base_currency', 'setup_step', 'setup_completed_at', 'income_tax_bp'])]
 class Ledger extends Model
 {
     use SoftDeletes;
 
     /** Same defaults as the columns, so a new model knows them before it is reloaded. */
-    protected $attributes = ['base_currency' => 'MXN'];
+    protected $attributes = ['base_currency' => 'MXN', 'setup_step' => 0, 'income_tax_bp' => 100];
 
     protected static function booted(): void
     {
@@ -26,7 +26,12 @@ class Ledger extends Model
 
     protected function casts(): array
     {
-        return ['type' => LedgerType::class];
+        return [
+            'type' => LedgerType::class,
+            'setup_step' => 'integer',
+            'setup_completed_at' => 'datetime',
+            'income_tax_bp' => 'integer',
+        ];
     }
 
     /** @return BelongsTo<User, $this> */
@@ -45,6 +50,42 @@ class Ledger extends Model
     public function categories(): HasMany
     {
         return $this->hasMany(Category::class);
+    }
+
+    /** @return HasMany<Debt, $this> */
+    public function debts(): HasMany
+    {
+        return $this->hasMany(Debt::class);
+    }
+
+    /** @return HasMany<CardStatement, $this> */
+    public function statements(): HasMany
+    {
+        return $this->hasMany(CardStatement::class);
+    }
+
+    /** @return HasMany<ScheduledPayment, $this> */
+    public function scheduledPayments(): HasMany
+    {
+        return $this->hasMany(ScheduledPayment::class);
+    }
+
+    /** @return HasMany<Envelope, $this> */
+    public function envelopes(): HasMany
+    {
+        return $this->hasMany(Envelope::class);
+    }
+
+    /** @return HasMany<Benefit, $this> */
+    public function benefits(): HasMany
+    {
+        return $this->hasMany(Benefit::class);
+    }
+
+    /** @return HasMany<Transaction, $this> */
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
     }
 
     /** @return HasOne<PaySchedule, $this> */

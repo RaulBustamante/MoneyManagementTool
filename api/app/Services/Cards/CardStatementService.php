@@ -12,6 +12,7 @@ use App\Models\InstallmentPlan;
 use App\Models\ScheduledPayment;
 use App\Models\Scopes\OwnedByAuthenticatedUser;
 use App\Models\Transaction;
+use App\Services\Transactions\ScheduledPaymentSettler;
 use App\Services\Transactions\TransactionComposer;
 use App\Services\Transactions\TransactionService;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +28,7 @@ final class CardStatementService
     public function __construct(
         private readonly TransactionComposer $_composer,
         private readonly TransactionService $_transactions,
+        private readonly ScheduledPaymentSettler $_settler,
     ) {}
 
     public function register(Debt $card, StatementData $data): CardStatement
@@ -44,6 +46,7 @@ final class CardStatementService
                 'statement_balance_cents' => $data->statementBalanceCents,
                 'minimum_payment_cents' => $data->minimumPaymentCents,
                 'no_interest_payment_cents' => $data->noInterestPaymentCents,
+                'planned_payment_cents' => $data->plannedPaymentCents,
                 'interest_cents' => $data->interestCents,
                 'interest_vat_cents' => $data->interestVatCents,
                 'fees_cents' => $data->feesCents,
@@ -57,20 +60,59 @@ final class CardStatementService
                 'card_statement_id' => $statement->id,
                 'name' => null,
                 'due_on' => $data->dueOn,
-                'amount_cents' => $data->noInterestPaymentCents,
+                'amount_cents' => $data->agendaCents(),
                 'currency' => $card->currency,
             ]);
+            $this->_settler->refresh([$payment->id]); // a statement with nothing to pay is settled from the start
             $this->supersedeOlderStatements($card, $statement, $payment);
 
-            $cardAccount = Account::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->findOrFail($card->account_id);
-            if ($data->chargesCents() > 0) {
-                $charges = $this->_transactions->record($this->_composer->cardCharges(
-                    $cardAccount, $data->interestCents, $data->interestVatCents, $data->feesCents, $data->cutOn, (string) Str::uuid(),
-                ));
-                $statement->forceFill(['charges_transaction_id' => $charges->id])->save();
-            }
-
+            $this->bookCharges($card, $statement, $data);
             $this->syncInstallments($card);
+
+            return $statement;
+        });
+    }
+
+    /**
+     * Fixes a statement that was typed wrong. The cut stays; charges are voided and booked again only
+     * when they changed, so the history keeps both versions (RN-18).
+     */
+    public function correct(CardStatement $statement, StatementData $data): CardStatement
+    {
+        if ($statement->cut_on->toDateString() !== $data->cutOn) {
+            throw new \DomainException('The cut date of a statement does not change.');
+        }
+
+        return DB::transaction(function () use ($statement, $data): CardStatement {
+            $card = Debt::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->findOrFail($statement->debt_id);
+            $chargesChanged = [$statement->interest_cents, $statement->interest_vat_cents, $statement->fees_cents]
+                !== [$data->interestCents, $data->interestVatCents, $data->feesCents];
+
+            $statement->forceFill([
+                'due_on' => $data->dueOn,
+                'statement_balance_cents' => $data->statementBalanceCents,
+                'minimum_payment_cents' => $data->minimumPaymentCents,
+                'no_interest_payment_cents' => $data->noInterestPaymentCents,
+                'planned_payment_cents' => $data->plannedPaymentCents,
+                'interest_cents' => $data->interestCents,
+                'interest_vat_cents' => $data->interestVatCents,
+                'fees_cents' => $data->feesCents,
+                'credit_limit_cents' => $data->creditLimitCents,
+            ])->save();
+
+            $payment = ScheduledPayment::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
+                ->where('card_statement_id', $statement->id)->firstOrFail();
+            $payment->forceFill(['due_on' => $data->dueOn, 'amount_cents' => $data->agendaCents()])->save();
+            $this->_settler->refresh([$payment->id]);
+
+            if ($chargesChanged) {
+                $previous = Transaction::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->find($statement->charges_transaction_id);
+                if ($previous !== null) {
+                    $this->_transactions->void($previous, 'Corrección del estado de cuenta');
+                    $statement->forceFill(['charges_transaction_id' => null])->save();
+                }
+                $this->bookCharges($card, $statement, $data);
+            }
 
             return $statement;
         });
@@ -79,7 +121,8 @@ final class CardStatementService
     /**
      * Bills every installment the registered cuts include, whatever the order in which purchases and
      * statements were captured: the k-th cut on or after the purchase date carries installment k.
-     * Call it after recording an installment purchase as well.
+     * Call it after recording an installment purchase as well. Installments billed before the app knew the
+     * card (prior_count) are already inside its opening balance and are not set aside again.
      */
     public function syncInstallments(Debt $card): void
     {
@@ -98,19 +141,32 @@ final class CardStatementService
         foreach ($plans as $plan) {
             $purchasedOn = $plan->purchase->occurred_on->toDateString();
             $due = array_slice(array_values(array_filter($cuts, fn (string $cut) => $cut >= $purchasedOn)), 0, $plan->months);
-            while ($plan->billed_count < count($due)) {
+            while ($plan->billed_count - $plan->prior_count < count($due) && ! $plan->isFinished()) {
                 // Tied to the purchase: if the purchase is voided, its installments stop counting (RN-18).
                 EnvelopeEntry::create([
                     'ledger_id' => $card->ledger_id,
                     'envelope_id' => $envelope->id,
                     'transaction_id' => $plan->purchase_transaction_id,
                     'amount_cents' => $plan->nextInstallmentCents(),
-                    'entry_on' => $due[$plan->billed_count],
+                    'entry_on' => $due[$plan->billed_count - $plan->prior_count],
                     'reason' => 'installment',
                 ]);
                 $plan->forceFill(['billed_count' => $plan->billed_count + 1])->save();
             }
         }
+    }
+
+    private function bookCharges(Debt $card, CardStatement $statement, StatementData $data): void
+    {
+        if ($data->chargesCents() === 0) {
+            return;
+        }
+
+        $cardAccount = Account::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->findOrFail($card->account_id);
+        $charges = $this->_transactions->record($this->_composer->cardCharges(
+            $cardAccount, $data->interestCents, $data->interestVatCents, $data->feesCents, $data->cutOn, (string) Str::uuid(),
+        ));
+        $statement->forceFill(['charges_transaction_id' => $charges->id])->save();
     }
 
     private function supersedeOlderStatements(Debt $card, CardStatement $statement, ScheduledPayment $payment): void

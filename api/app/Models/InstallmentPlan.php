@@ -11,13 +11,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * "Meses sin intereses" (RN-05): the full expense and liability are booked on the purchase date;
  * only each monthly installment enters the card envelope, when its statement includes it.
  */
-#[Fillable(['ledger_id', 'debt_id', 'purchase_transaction_id', 'description', 'total_cents', 'monthly_cents', 'months', 'billed_count', 'currency'])]
+#[Fillable(['ledger_id', 'debt_id', 'purchase_transaction_id', 'description', 'total_cents', 'monthly_cents', 'months', 'billed_count', 'prior_count', 'currency'])]
 class InstallmentPlan extends Model
 {
     use BelongsToLedger;
 
     /** Same defaults as the columns, so a new model knows them before it is reloaded. */
-    protected $attributes = ['currency' => 'MXN', 'billed_count' => 0];
+    protected $attributes = ['currency' => 'MXN', 'billed_count' => 0, 'prior_count' => 0];
 
     protected function casts(): array
     {
@@ -27,6 +27,7 @@ class InstallmentPlan extends Model
             'monthly_cents' => 'integer',
             'months' => 'integer',
             'billed_count' => 'integer',
+            'prior_count' => 'integer',
         ];
     }
 

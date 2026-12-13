@@ -14,7 +14,14 @@ final readonly class StatementData
         public int $interestVatCents = 0,
         public int $feesCents = 0,
         public ?int $creditLimitCents = null,
+        public ?int $plannedPaymentCents = null,
     ) {}
+
+    /** What goes to the agenda: the owner's plan for this date or, by default, the payment that avoids interest. */
+    public function agendaCents(): int
+    {
+        return $this->plannedPaymentCents ?? $this->noInterestPaymentCents;
+    }
 
     public function chargesCents(): int
     {

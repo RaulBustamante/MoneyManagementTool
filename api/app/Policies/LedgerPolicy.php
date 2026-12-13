@@ -11,4 +11,9 @@ final class LedgerPolicy
     {
         return $ledger->user_id === $user->id;
     }
+
+    public function update(User $user, Ledger $ledger): bool
+    {
+        return $ledger->user_id === $user->id;
+    }
 }

@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['ledger_id', 'type', 'name', 'currency', 'for_living', 'liquid', 'institution', 'system_key', 'archived_at'])]
+#[Fillable(['ledger_id', 'type', 'name', 'currency', 'for_living', 'liquid', 'institution', 'system_key', 'archived_at', 'balance_confirmed_on'])]
 class Account extends Model
 {
     use BelongsToLedger, SoftDeletes;
@@ -29,6 +29,7 @@ class Account extends Model
             'name' => 'encrypted',
             'institution' => 'encrypted',
             'archived_at' => 'datetime',
+            'balance_confirmed_on' => 'date',
         ];
     }
 

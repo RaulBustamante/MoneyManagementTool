@@ -2,6 +2,7 @@
 
 namespace App\Services\Balances;
 
+use App\Enums\TransactionType;
 use App\Models\Category;
 use App\Models\Posting;
 use App\Models\Scopes\OwnedByAuthenticatedUser;
@@ -32,6 +33,28 @@ final class CategorySpendingService
             ->pluck('mxn', 'category_id')
             ->map(fn ($value) => (int) $value)
             ->all();
+    }
+
+    /**
+     * Expenses between two dates and how much of them was not planned (MOV-05). A purchase without
+     * interest counts by its monthly installment, which is what weighs on the budget.
+     *
+     * @return array{total_cents: int, unplanned_cents: int}
+     */
+    public function totals(int $ledgerId, string $from, string $to): array
+    {
+        $share = 'ROUND(postings.amount_mxn_cents / COALESCE(t.installment_months, 1.0))';
+        $row = Posting::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
+            ->join('transactions as t', 't.id', '=', 'postings.transaction_id')
+            ->where('postings.ledger_id', $ledgerId)
+            ->where('t.type', TransactionType::Expense->value)
+            ->whereNotNull('postings.category_id')
+            ->whereNull('t.voided_at')
+            ->whereBetween('t.occurred_on', [$from, $to.' 23:59:59'])
+            ->selectRaw("SUM({$share}) AS total, SUM(CASE WHEN t.planned = 0 THEN {$share} ELSE 0 END) AS unplanned")
+            ->first();
+
+        return ['total_cents' => (int) ($row->total ?? 0), 'unplanned_cents' => (int) ($row->unplanned ?? 0)];
     }
 
     /**

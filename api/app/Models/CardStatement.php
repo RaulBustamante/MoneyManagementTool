@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['ledger_id', 'debt_id', 'cut_on', 'due_on', 'statement_balance_cents', 'minimum_payment_cents', 'no_interest_payment_cents', 'interest_cents', 'interest_vat_cents', 'fees_cents', 'credit_limit_cents', 'currency', 'charges_transaction_id'])]
+#[Fillable(['ledger_id', 'debt_id', 'cut_on', 'due_on', 'statement_balance_cents', 'minimum_payment_cents', 'no_interest_payment_cents', 'planned_payment_cents', 'interest_cents', 'interest_vat_cents', 'fees_cents', 'credit_limit_cents', 'currency', 'charges_transaction_id'])]
 class CardStatement extends Model
 {
     use BelongsToLedger;
@@ -23,6 +23,7 @@ class CardStatement extends Model
             'statement_balance_cents' => 'integer',
             'minimum_payment_cents' => 'integer',
             'no_interest_payment_cents' => 'integer',
+            'planned_payment_cents' => 'integer',
             'interest_cents' => 'integer',
             'interest_vat_cents' => 'integer',
             'fees_cents' => 'integer',

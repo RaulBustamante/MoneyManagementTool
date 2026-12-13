@@ -2,11 +2,14 @@
 
 namespace App\Services\Ledgers;
 
+use App\Enums\CategoryKind;
+use App\Enums\EnvelopeType;
 use App\Enums\LedgerType;
 use App\Enums\SystemAccount;
 use App\Enums\SystemCategory;
 use App\Models\Account;
 use App\Models\Category;
+use App\Models\Envelope;
 use App\Models\Ledger;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -45,8 +48,29 @@ final class LedgerProvisioner
             $this->account($business, SystemAccount::VatPayable);
             $this->category($business, SystemCategory::Sales);
 
+            $this->startingCategories($personal, config('solvencia.personal_categories'));
+            $this->startingCategories($business, config('solvencia.business_categories'));
+            Envelope::create(['ledger_id' => $personal->id, 'type' => EnvelopeType::DebtExtra, 'name' => 'Abono extra a deuda']);
+
             return ['personal' => $personal, 'business' => $business];
         });
+    }
+
+    /**
+     * A starting point so the first expense can be recorded right away (MOV-01).
+     *
+     * @param  list<array{name: string, kind?: string, essential?: bool}>  $categories
+     */
+    private function startingCategories(Ledger $ledger, array $categories): void
+    {
+        foreach ($categories as $category) {
+            Category::create([
+                'ledger_id' => $ledger->id,
+                'kind' => $category['kind'] ?? CategoryKind::Expense->value,
+                'name' => $category['name'],
+                'essential' => $category['essential'] ?? false,
+            ]);
+        }
     }
 
     private function ledger(User $user, LedgerType $type, string $name): Ledger

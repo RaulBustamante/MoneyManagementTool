@@ -4,7 +4,6 @@ namespace App\Services\Transactions;
 
 use App\Enums\AccountNature;
 use App\Enums\AccountType;
-use App\Enums\EnvelopeType;
 use App\Enums\LedgerType;
 use App\Enums\ScheduledPaymentStatus;
 use App\Enums\SystemAccount;
@@ -15,6 +14,7 @@ use App\Models\CardStatement;
 use App\Models\Category;
 use App\Models\Envelope;
 use App\Models\EnvelopeEntry;
+use App\Models\Ledger;
 use App\Models\ScheduledPayment;
 use App\Models\Scopes\OwnedByAuthenticatedUser;
 use App\Services\Balances\AccountBalanceService;
@@ -83,7 +83,7 @@ final class TransactionComposer
             $card->ledger_id, TransactionType::Expense, $on,
             [$account, new PostingLine(null, $category->id, -$account->mxnCents())],
             $clientUuid ?? (string) Str::uuid(),
-            planned: $planned,
+            planned: $planned, note: $description,
             installment: new InstallmentSpec(
                 $this->_directory->debtFor($card)->id, $months, $totalCents,
                 Money::divide($totalCents, $months), $card->currency, $description,
@@ -358,22 +358,99 @@ final class TransactionComposer
     }
 
     /**
-     * A business sale with VAT (NEG-01): collected VAT is a liability, not income.
+     * A business sale (NEG-01): collected VAT is a liability, not income. VAT withheld by the customer
+     * lowers what is owed; income tax withheld is an asset to credit later. The income tax estimated on
+     * the sale, minus what was already withheld, is set aside with it (NEG-02).
      */
-    public function businessSale(Account $cash, Category $income, int $subtotalCents, int $vatCents, string $on, ?string $clientUuid = null): TransactionDraft
+    public function businessSale(Account $cash, Category $income, int $subtotalCents, int $vatCents, string $on, ?string $clientUuid = null, int $vatWithheldCents = 0, int $incomeTaxWithheldCents = 0, ?string $note = null): TransactionDraft
     {
         $this->assertPositive($subtotalCents);
-        $this->assertAsset($cash);
-        if ($this->_directory->ledger($cash->ledger_id)->type !== LedgerType::Business || $cash->currency !== Money::BASE_CURRENCY) {
-            throw new InvalidTransaction('Sales with VAT go to an MXN account of the business ledger.');
-        }
-        $lines = [new PostingLine($cash->id, null, $subtotalCents + $vatCents), new PostingLine(null, $income->id, -$subtotalCents)];
-        if ($vatCents > 0) {
-            $vat = $this->_directory->systemAccount($cash->ledger_id, SystemAccount::VatPayable);
-            $lines[] = new PostingLine($vat->id, null, -$vatCents);
+        $ledger = $this->assertBusinessCash($cash);
+        if ($vatWithheldCents > $vatCents || $vatWithheldCents + $incomeTaxWithheldCents >= $subtotalCents + $vatCents) {
+            throw new InvalidTransaction('Withholdings cannot exceed the tax they come from or the whole sale.');
         }
 
-        return new TransactionDraft($cash->ledger_id, TransactionType::Income, $on, $lines, $clientUuid ?? (string) Str::uuid());
+        $lines = [
+            new PostingLine($cash->id, null, $subtotalCents + $vatCents - $vatWithheldCents - $incomeTaxWithheldCents),
+            new PostingLine(null, $income->id, -$subtotalCents),
+        ];
+        if ($vatCents - $vatWithheldCents > 0) {
+            $vat = $this->_directory->systemAccount($cash->ledger_id, SystemAccount::VatPayable);
+            $lines[] = new PostingLine($vat->id, null, $vatWithheldCents - $vatCents);
+        }
+        if ($incomeTaxWithheldCents > 0) {
+            $withheld = $this->_directory->systemAccount($cash->ledger_id, SystemAccount::IncomeTaxWithheld);
+            $lines[] = new PostingLine($withheld->id, null, $incomeTaxWithheldCents);
+        }
+        $estimate = Money::basisPoints($subtotalCents, $ledger->income_tax_bp) - $incomeTaxWithheldCents;
+
+        return new TransactionDraft(
+            $cash->ledger_id, TransactionType::Income, $on, $lines, $clientUuid ?? (string) Str::uuid(),
+            envelopeLines: $estimate === 0 ? [] : [new EnvelopeLine($this->_directory->taxEnvelope($cash->ledger_id)->id, $estimate, $on, 'income_tax')],
+            note: $note,
+        );
+    }
+
+    /**
+     * A business expense with its creditable VAT (NEG-01): the VAT paid lowers the VAT owed, so profit
+     * and net VAT come out of the same postings.
+     */
+    public function businessExpense(Account $cash, Category $category, int $subtotalCents, int $vatCents, string $on, ?string $note = null, ?string $clientUuid = null, ?ScheduledPayment $payment = null): TransactionDraft
+    {
+        $this->assertPositive($subtotalCents);
+        $this->assertBusinessCash($cash);
+        $total = $subtotalCents + $vatCents;
+        $lines = [new PostingLine($cash->id, null, -$total), new PostingLine(null, $category->id, $subtotalCents)];
+        if ($vatCents > 0) {
+            $lines[] = new PostingLine($this->_directory->systemAccount($cash->ledger_id, SystemAccount::VatPayable)->id, null, $vatCents);
+        }
+
+        return new TransactionDraft(
+            $cash->ledger_id, TransactionType::Expense, $on, $lines, $clientUuid ?? (string) Str::uuid(),
+            paymentLines: $payment === null ? [] : [new PaymentLine($this->agendaPayment($payment, null)->id, $total)],
+            planned: true, note: $note,
+        );
+    }
+
+    /**
+     * Paying taxes: VAT settles the liability and income tax is an expense that uses its envelope.
+     */
+    public function taxPayment(Account $cash, int $vatCents, int $incomeTaxCents, string $on, ?string $clientUuid = null): TransactionDraft
+    {
+        $this->assertPositive($vatCents + $incomeTaxCents);
+        $this->assertBusinessCash($cash);
+        $lines = [new PostingLine($cash->id, null, -$vatCents - $incomeTaxCents)];
+        if ($vatCents > 0) {
+            $lines[] = new PostingLine($this->_directory->systemAccount($cash->ledger_id, SystemAccount::VatPayable)->id, null, $vatCents);
+        }
+        if ($incomeTaxCents > 0) {
+            $lines[] = new PostingLine(null, $this->_directory->systemCategory($cash->ledger_id, SystemCategory::IncomeTax)->id, $incomeTaxCents);
+        }
+
+        return new TransactionDraft(
+            $cash->ledger_id, TransactionType::Expense, $on, $lines, $clientUuid ?? (string) Str::uuid(),
+            envelopeLines: $incomeTaxCents === 0 ? [] : [new EnvelopeLine($this->_directory->taxEnvelope($cash->ledger_id)->id, -$incomeTaxCents, $on, 'tax_payment')],
+            planned: true,
+        );
+    }
+
+    /**
+     * Matches an account to what the bank says (CTA-04): the difference is booked with its reason,
+     * never typed over the balance. The amount is what the natural balance changes by.
+     */
+    public function adjustment(Account $account, int $naturalDifferenceCents, string $on, ?string $reason = null, ?string $clientUuid = null): TransactionDraft
+    {
+        if ($naturalDifferenceCents === 0) {
+            throw new InvalidTransaction('There is nothing to adjust.');
+        }
+        $line = $this->accountLine($account, $account->type->isLiability() ? -$naturalDifferenceCents : $naturalDifferenceCents, $on);
+        $category = $this->_directory->systemCategory($account->ledger_id, SystemCategory::Adjustments);
+
+        return new TransactionDraft(
+            $account->ledger_id, TransactionType::Adjustment, $on,
+            [$line, new PostingLine(null, $category->id, -$line->mxnCents())],
+            $clientUuid ?? (string) Str::uuid(), note: $reason,
+        );
     }
 
     /**
@@ -402,6 +479,12 @@ final class TransactionComposer
         );
     }
 
+    /** What an amount of this account is worth in MXN on a date. */
+    public function valueInMxn(Account $account, int $cents, string $on): int
+    {
+        return $this->accountLine($account, $cents, $on)->mxnCents();
+    }
+
     private function accountLine(Account $account, int $cents, string $on): PostingLine
     {
         if ($account->currency === Money::BASE_CURRENCY) {
@@ -409,7 +492,7 @@ final class TransactionComposer
         }
 
         $quote = $this->_fx->quote($account->currency, $on, $this->_directory->ownerOf($account->ledger_id))
-            ?? throw new InvalidTransaction("There is no {$account->currency} rate on or before {$on}.");
+            ?? throw new InvalidTransaction('There is no exchange rate for that currency on that date.');
 
         return new PostingLine($account->id, null, $cents, $account->currency, $quote->rate, $quote->on, $quote->source, Money::convert($cents, $quote->rate));
     }
@@ -439,12 +522,12 @@ final class TransactionComposer
     }
 
     /**
-     * Takes money set aside in an MXN envelope (never a card envelope), at most what it holds.
+     * Takes money set aside in an MXN envelope fed by hand, at most what it holds.
      */
     private function envelopeDraw(Envelope $envelope, int $mxnCents, string $on): EnvelopeLine
     {
-        if ($envelope->type === EnvelopeType::CardPayment || $envelope->currency !== Money::BASE_CURRENCY) {
-            throw new InvalidTransaction('Only MXN envelopes that are not card envelopes can be spent from.');
+        if (! $envelope->type->isManual() || $envelope->currency !== Money::BASE_CURRENCY) {
+            throw new InvalidTransaction('Only MXN envelopes fed by hand can be spent from.');
         }
         $balance = (int) EnvelopeEntry::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->counting()
             ->where('envelope_id', $envelope->id)->sum('amount_cents');
@@ -513,6 +596,17 @@ final class TransactionComposer
         if ($account->type->nature() !== AccountNature::Asset) {
             throw new InvalidTransaction('This operation needs an asset account (cash, debit, savings).');
         }
+    }
+
+    private function assertBusinessCash(Account $cash): Ledger
+    {
+        $this->assertAsset($cash);
+        $ledger = $this->_directory->ledger($cash->ledger_id);
+        if ($ledger->type !== LedgerType::Business || $cash->currency !== Money::BASE_CURRENCY) {
+            throw new InvalidTransaction('Sales, expenses with VAT and taxes use an MXN account of the business ledger.');
+        }
+
+        return $ledger;
     }
 
     private function assertCrossLedger(Account $businessCash, Account $personalAccount): void

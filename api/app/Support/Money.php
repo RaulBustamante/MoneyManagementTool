@@ -28,6 +28,14 @@ final class Money
     }
 
     /**
+     * A share of an amount in basis points, with banker's rounding.
+     */
+    public static function basisPoints(int $cents, int $basisPoints): int
+    {
+        return (int) bcround(bcdiv(bcmul((string) $cents, (string) $basisPoints, 0), '10000', 10), 0, RoundingMode::HalfEven);
+    }
+
+    /**
      * Splits an amount by basis points (summing 10,000) with banker's rounding;
      * the residue goes to the last line so the parts always add up exactly.
      *
@@ -46,7 +54,7 @@ final class Money
         foreach ($basisPoints as $i => $bp) {
             $part = $i === $last
                 ? $cents - $assigned
-                : (int) bcround(bcdiv(bcmul((string) $cents, (string) $bp, 0), '10000', 10), 0, RoundingMode::HalfEven);
+                : self::basisPoints($cents, $bp);
             $parts[] = $part;
             $assigned += $part;
         }

@@ -12,12 +12,14 @@ enum SystemAccount: string
     case OwnerDraws = 'owner_draws';
     case BusinessInvestment = 'business_investment';
     case VatPayable = 'vat_payable';
+    case IncomeTaxWithheld = 'income_tax_withheld';
 
     public function type(): AccountType
     {
         return match ($this) {
             self::BusinessInvestment => AccountType::Investment,
             self::VatPayable => AccountType::Payable,
+            self::IncomeTaxWithheld => AccountType::Receivable,
             default => AccountType::Equity,
         };
     }
@@ -30,6 +32,7 @@ enum SystemAccount: string
             self::OwnerDraws => 'Retiros del dueño',
             self::BusinessInvestment => 'Inversión en mi negocio',
             self::VatPayable => 'IVA por pagar',
+            self::IncomeTaxWithheld => 'ISR retenido por acreditar',
         };
     }
 }

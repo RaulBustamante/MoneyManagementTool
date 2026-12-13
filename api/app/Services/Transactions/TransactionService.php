@@ -36,6 +36,25 @@ final class TransactionService
     }
 
     /**
+     * A request retried after a lost response finds what it already recorded, before rebuilding a
+     * draft that depends on balances the first attempt changed. The same uuid with another date,
+     * account or amount is a conflict, never a silent success.
+     */
+    public function replayOf(int $ledgerId, string $clientUuid, string $on, int $accountId, int $accountCents): ?Transaction
+    {
+        $existing = Transaction::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
+            ->where('ledger_id', $ledgerId)->where('client_uuid', $clientUuid)->first();
+        if ($existing === null) {
+            return null;
+        }
+        $same = $existing->occurred_on->toDateString() === $on
+            && $existing->postings()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
+                ->where('account_id', $accountId)->where('amount_cents', $accountCents)->exists();
+
+        return $same ? $existing : throw new ConflictingReplay($clientUuid);
+    }
+
+    /**
      * Records several drafts atomically (for example both sides of an owner draw).
      *
      * @param  list<TransactionDraft>  $drafts
@@ -59,7 +78,7 @@ final class TransactionService
                     ->first();
                 if ($existing !== null) {
                     if ($existing->fingerprint !== null && $existing->fingerprint !== $fingerprint) {
-                        throw InvalidTransaction::conflictingReplay($draft->clientUuid);
+                        throw new ConflictingReplay($draft->clientUuid);
                     }
                     $recorded[] = $existing;
 
