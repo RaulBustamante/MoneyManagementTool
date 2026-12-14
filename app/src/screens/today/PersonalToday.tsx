@@ -5,6 +5,7 @@ import { LevelPanel } from '../../components/LevelPanel'
 import { Money } from '../../components/Money'
 import { Section } from '../../components/ScreenHead'
 import { CommitmentRow, Row, RowText } from '../../components/rows'
+import { isWaiting } from '../../lib/allocation'
 import { capitalize, dayAndMonth, daysBetween, longDate, weekdayName } from '../../lib/dates'
 import { BENEFIT_TYPES } from '../../lib/labels'
 import { formatMoney } from '../../lib/money'
@@ -43,8 +44,15 @@ export function PersonalToday() {
       {overview.closing !== null && (
         <section className="section panel">
           <h2 className="panel-title">Cierra tu semana {overview.closing.iso_week}</h2>
-          <p className="panel-text">Confirma tus saldos con el banco, mira cómo te fue y elige una cosa que ajustar. Son unos 5 minutos.</p>
+          <p className="panel-text">Confirma tus saldos con el banco, reparte tu cobro, mira cómo te fue y elige una cosa que ajustar. Son unos 5 minutos.</p>
           <button className="btn btn-secondary btn-block" type="button" style={{ marginTop: 12 }} onClick={() => navigate('/cierre')}>Hacer el cierre</button>
+        </section>
+      )}
+      {overview.closing === null && !collects && hasFigure && isWaiting(overview.allocation) && (
+        <section className="section panel">
+          <h2 className="panel-title">Dale destino a tu cobro</h2>
+          <p className="panel-text">Cubierto lo que vence y lo esencial, quedan <strong className="num">{formatMoney(overview.allocation.rest_cents ?? 0)}</strong> para repartir con tus reglas.</p>
+          <button className="btn btn-secondary btn-block" type="button" style={{ marginTop: 12 }} onClick={() => open({ kind: 'allocate' })}>Repartir mi cobro</button>
         </section>
       )}
       {!overview.ledger.setup_completed && (

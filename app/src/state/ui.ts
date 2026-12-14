@@ -11,7 +11,7 @@ export type SheetRequest =
   | { kind: 'paySchedule' }
   | { kind: 'movePayday' }
   | { kind: 'commitment'; commitment?: Commitment }
-  | { kind: 'account'; account?: Account }
+  | { kind: 'account'; account?: Account; reserve?: boolean }
   | { kind: 'reconcile'; account: Pick<Account, 'id' | 'name' | 'currency' | 'balance_cents'>; owed?: boolean }
   | { kind: 'debt'; debt?: Debt }
   | { kind: 'statement'; debt: Debt; statement?: Statement }
@@ -20,6 +20,9 @@ export type SheetRequest =
   | { kind: 'benefit'; benefit?: Benefit }
   | { kind: 'rate' }
   | { kind: 'incomeTax' }
+  | { kind: 'allocate' }
+  | { kind: 'allocationRules' }
+  | { kind: 'businessSplit' }
   | { kind: 'movement'; movement: Movement }
   | { kind: 'week'; week: ClosedWeek }
   | { kind: 'businessRecord'; mode: 'sale' | 'expense'; payment?: Commitment }

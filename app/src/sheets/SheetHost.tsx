@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useUi, type SheetRequest } from '../state/ui'
 import { AccountSheet } from './AccountSheet'
 import { AffordSheet } from './AffordSheet'
+import { AllocateSheet, AllocationRulesSheet, BusinessSplitSheet } from './AllocationSheets'
 import { BenefitSheet } from './BenefitSheet'
 import { BreakdownSheet } from './BreakdownSheet'
 import { BusinessRecordSheet } from './BusinessRecordSheet'
@@ -34,7 +35,7 @@ function content(request: SheetRequest): ReactNode {
     case 'paySchedule': return <PayScheduleSheet />
     case 'movePayday': return <MovePaydaySheet />
     case 'commitment': return <CommitmentSheet commitment={request.commitment} />
-    case 'account': return <AccountSheet account={request.account} />
+    case 'account': return <AccountSheet account={request.account} reserve={request.reserve} />
     case 'reconcile': return <ReconcileSheet account={request.account} owed={request.owed} />
     case 'debt': return <DebtSheet debt={request.debt} />
     case 'statement': return <StatementSheet debt={request.debt} statement={request.statement} />
@@ -43,6 +44,9 @@ function content(request: SheetRequest): ReactNode {
     case 'benefit': return <BenefitSheet benefit={request.benefit} />
     case 'rate': return <RateSheet />
     case 'incomeTax': return <IncomeTaxSheet />
+    case 'allocate': return <AllocateSheet />
+    case 'allocationRules': return <AllocationRulesSheet />
+    case 'businessSplit': return <BusinessSplitSheet />
     case 'movement': return <MovementSheet movement={request.movement} />
     case 'week': return <WeekSheet week={request.week} />
     case 'businessRecord': return <BusinessRecordSheet mode={request.mode} payment={request.payment} />

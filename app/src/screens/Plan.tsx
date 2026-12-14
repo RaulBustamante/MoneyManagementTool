@@ -4,11 +4,12 @@ import { Meter } from '../components/Meter'
 import { Money } from '../components/Money'
 import { ScreenHead, Section } from '../components/ScreenHead'
 import { Row, RowText } from '../components/rows'
+import { DESTINATIONS } from '../lib/allocation'
 import { dayAndMonth, dayRange } from '../lib/dates'
 import { BENEFIT_TYPES } from '../lib/labels'
 import { formatMoney, sum } from '../lib/money'
 import { navigate } from '../lib/router'
-import type { Category, ClosedWeek } from '../lib/types'
+import type { BusinessSplit, Category, ClosedWeek } from '../lib/types'
 import { useOverview } from '../state/ledger'
 import { useUi } from '../state/ui'
 import { useRemote } from '../state/useRemote'
@@ -40,6 +41,14 @@ function PersonalPlan() {
           ? <BudgetLine key={category.id} label={category.name} value={category.spent_cents > 0 ? `Llevas ${formatMoney(category.spent_cents)}, sin tope` : 'Sin tope'} onClick={() => open({ kind: 'category', category })} />
           : <CapLine key={category.id} category={category} onClick={() => open({ kind: 'category', category })} />)}
       </Section>
+      {overview.allocation_rules !== null && (
+        <Section title="Cada cobro se reparte" aside={add('Cambiar', () => open({ kind: 'allocationRules' }))}>
+          <p className="fine-print" style={{ marginTop: 0 }}>Primero lo que vence y lo esencial. Lo que queda, así{overview.allocation_rules.is_suggested && ', sugerido para tu nivel'}:</p>
+          {overview.allocation_rules.shares.filter((share) => share.bp > 0).map((share) => (
+            <BudgetLine key={share.to} label={DESTINATIONS[share.to].name} value={<><strong className="num">{share.bp / 100} %</strong> {DESTINATIONS[share.to].detail}</>} onClick={() => open({ kind: 'allocationRules' })} />
+          ))}
+        </Section>
+      )}
     </>
   )
   const side = (
@@ -115,6 +124,10 @@ function EssentialLine({ category, onClick }: { category: Category; onClick: () 
   )
 }
 
+function splitShares(split: BusinessSplit): [string, number][] {
+  return [['Tu retiro', split.owner_draw_bp], ['Utilidad del negocio', split.profit_bp], ['Operación', 10000 - split.owner_draw_bp - split.profit_bp]]
+}
+
 function BusinessPlan() {
   const { overview } = useOverview()
   const { open } = useUi()
@@ -124,9 +137,17 @@ function BusinessPlan() {
       <ScreenHead title="Reglas del negocio">Primero se apartan los impuestos, luego los pagos del mes; lo que queda es lo que te puedes retirar.</ScreenHead>
       <Columns
         main={(
-          <Section title="Impuestos" aside={<button className="link" type="button" onClick={() => open({ kind: 'incomeTax' })}>Cambiar</button>}>
-            <BudgetLine label="ISR que se aparta de cada cobro" value={<strong className="num">{(overview.business?.income_tax_bp ?? 0) / 100} %</strong>} onClick={() => open({ kind: 'incomeTax' })} />
-          </Section>
+          <>
+            <Section title="Impuestos" aside={<button className="link" type="button" onClick={() => open({ kind: 'incomeTax' })}>Cambiar</button>}>
+              <BudgetLine label="ISR que se aparta de cada cobro" value={<strong className="num">{(overview.business?.income_tax_bp ?? 0) / 100} %</strong>} onClick={() => open({ kind: 'incomeTax' })} />
+            </Section>
+            {overview.business !== null && (
+              <Section title="Cada cobro se reparte" aside={<button className="link" type="button" onClick={() => open({ kind: 'businessSplit' })}>Cambiar</button>}>
+                <p className="fine-print" style={{ marginTop: 0 }}>Lo cobrado sin IVA, ya apartado el ISR:</p>
+                {splitShares(overview.business.split).map(([label, bp]) => <BudgetLine key={label} label={label} value={<strong className="num">{bp / 100} %</strong>} onClick={() => open({ kind: 'businessSplit' })} />)}
+              </Section>
+            )}
+          </>
         )}
         side={(
           <Section title="Categorías de gasto" aside={<button className="link" type="button" onClick={() => open({ kind: 'category' })}>Agregar</button>}>

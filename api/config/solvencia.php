@@ -11,6 +11,14 @@ return [
     'agenda_horizon_days' => 62,
     'expensive_cat' => 30, // a debt that costs more than this a year is expensive (RN-17)
 
+    // Suggested split of what is left of each pay, in basis points, by level (RN-14); levels 5 to 8 use the last one.
+    'allocation_by_level' => [
+        1 => ['debt_extra' => 2000, 'reserve_transfer' => 4000, 'weekly_cap' => 1500, 'charity' => 500, 'keep_free' => 2000],
+        2 => ['debt_extra' => 2000, 'reserve_transfer' => 4500, 'weekly_cap' => 1500, 'charity' => 500, 'keep_free' => 1500],
+        3 => ['debt_extra' => 6000, 'reserve_transfer' => 500, 'weekly_cap' => 1500, 'charity' => 500, 'keep_free' => 1500],
+        4 => ['debt_extra' => 0, 'reserve_transfer' => 6000, 'weekly_cap' => 1500, 'charity' => 1000, 'keep_free' => 1500],
+    ],
+
     'personal_categories' => [
         ['name' => 'Súper', 'essential' => true],
         ['name' => 'Gasolina', 'essential' => true],

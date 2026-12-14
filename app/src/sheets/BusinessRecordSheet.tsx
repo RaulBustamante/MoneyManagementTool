@@ -45,6 +45,9 @@ function SaleForm() {
   const vat = typedVat === null ? vatOn(subtotal) : parseMoney(typedVat) ?? 0
   const withheld = (parseMoney(vatWithheld) ?? 0) + (parseMoney(taxWithheld) ?? 0)
   const received = subtotal + vat - withheld
+  const split = overview.business?.split
+  // NEG-03: the estimate of the income tax leaves first, as in the summary of the month.
+  const shared = subtotal - Math.round((subtotal * (overview.business?.income_tax_bp ?? 0)) / 10000)
 
   return (
     <Form onSubmit={() => void run((uuid) => api('POST', `${url}/sales`, {
@@ -67,6 +70,7 @@ function SaleForm() {
         <ul className="statement">
           <StatementLine label="Entra a tu cuenta" value={<Money cents={received} />} />
           <StatementLine label="De eso, IVA del SAT" value={<Money cents={Math.max(vat - (parseMoney(vatWithheld) ?? 0), 0)} tone="comprometido" />} />
+          {split !== undefined && split.owner_draw_bp > 0 && <StatementLine label="Tu retiro" detail={`${split.owner_draw_bp / 100} % de lo cobrado sin impuestos`} value={<Money cents={Math.round((shared * split.owner_draw_bp) / 10000)} />} />}
         </ul>
       )}
       <Submit busy={busy} error={error} disabled={subtotal <= 0 || received < 0}>Registrar cobro{received > 0 && ` de ${formatMoney(received)}`}</Submit>

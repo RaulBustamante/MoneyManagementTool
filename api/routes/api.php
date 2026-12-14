@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AccountController;
+use App\Http\Controllers\Api\AllocationController;
 use App\Http\Controllers\Api\BenefitController;
 use App\Http\Controllers\Api\BusinessController;
 use App\Http\Controllers\Api\CardStatementController;
@@ -74,6 +75,9 @@ Route::middleware(['auth:sanctum', 'two-factor.confirmed', 'throttle:api'])->gro
         Route::put('/pay-schedule', [PayController::class, 'configure']);
         Route::post('/pay-schedule/move', [PayController::class, 'move']);
         Route::post('/pay-deposits', [PayController::class, 'deposit']);
+
+        Route::post('/allocations', [AllocationController::class, 'store']);
+        Route::put('/allocation-rules', [AllocationController::class, 'rules']);
 
         Route::get('/cycle-closes', [CycleCloseController::class, 'index']);
         Route::get('/cycle-closes/pending', [CycleCloseController::class, 'pending']);

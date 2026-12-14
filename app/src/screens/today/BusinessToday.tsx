@@ -6,10 +6,19 @@ import { CommitmentRow } from '../../components/rows'
 import { capitalize, longDate, monthAndYear } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
 import { dueTotal } from '../../lib/rules'
-import type { Business } from '../../lib/types'
+import type { Business, BusinessSplit } from '../../lib/types'
 import { useOverview } from '../../state/ledger'
 import { useUi } from '../../state/ui'
 import { useOpenCommitment } from '../../state/useOpenCommitment'
+
+/** NEG-03: how the owner goes against the share that was decided beforehand. */
+function drawText(split: BusinessSplit): string {
+  const left = split.draw_cents - split.drawn_cents
+  if (split.drawn_cents === 0) return 'Es lo cobrado este mes sin IVA, ya apartado el ISR. Todavía no te retiras nada.'
+  return left >= 0
+    ? `Este mes ya te retiraste ${formatMoney(split.drawn_cents)}. De tu parte te quedan ${formatMoney(left)}.`
+    : `Este mes te retiraste ${formatMoney(split.drawn_cents)}: ${formatMoney(-left)} más de tu parte.`
+}
 
 /** LIB-04: what the business has, what is of the tax office and what its owner can take. */
 export function BusinessToday({ business }: { business: Business }) {
@@ -33,6 +42,7 @@ export function BusinessToday({ business }: { business: Business }) {
     )
   }
 
+  const { split } = business
   const vatInFavor = business.vat_due_cents < 0
   const main = (
     <>
@@ -59,6 +69,17 @@ export function BusinessToday({ business }: { business: Business }) {
           { label: 'Utilidad', value: <Money cents={business.month_profit_cents} tone={business.month_profit_cents < 0 ? 'faltante' : undefined} /> },
         ]} />
       </Section>
+
+      {split.base_cents > 0 && (
+        <Section title="Lo cobrado se reparte" aside={<button className="link" type="button" onClick={() => open({ kind: 'businessSplit' })}>Cambiar</button>}>
+          <Figures items={[
+            { label: `Tu retiro (${split.owner_draw_bp / 100} %)`, value: <Money cents={split.draw_cents} /> },
+            { label: `Utilidad del negocio (${split.profit_bp / 100} %)`, value: <Money cents={split.profit_cents} /> },
+            { label: 'Operación', value: <Money cents={split.operation_cents} /> },
+          ]} />
+          <p className="fine-print">{drawText(split)}</p>
+        </Section>
+      )}
     </>
   )
   const side = (

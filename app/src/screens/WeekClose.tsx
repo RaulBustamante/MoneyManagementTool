@@ -1,19 +1,22 @@
 import { useState } from 'react'
 import { Icon } from '../components/Icon'
 import { StepsRail } from '../components/StepsRail'
+import { isWaiting } from '../lib/allocation'
 import { dayName, dayRange } from '../lib/dates'
+import { formatMoney } from '../lib/money'
 import { navigate } from '../lib/router'
 import type { WeekReview } from '../lib/types'
 import { useOverview } from '../state/ledger'
 import { Adjust } from './close/Adjust'
+import { Allocate } from './close/Allocate'
 import { Reconcile } from './close/Reconcile'
 import { YourWeek } from './close/YourWeek'
 
-const STEPS = ['Concilia tus saldos', 'Tu semana', 'Ajusta una cosa'] as const
+const STEPS = ['Concilia tus saldos', 'Reparte tu cobro', 'Tu semana', 'Ajusta una cosa'] as const
 
 const leave = () => navigate('/hoy', { replace: true })
 
-/** CIE-01: first the app and the banks agree, then the week is seen, and one thing changes. */
+/** CIE-01: the app and the banks agree, the pay gets its destination, the week is seen and one thing changes. */
 export function WeekClose() {
   const { overview } = useOverview()
   // The week on screen stays while the figures refresh right after closing it.
@@ -28,7 +31,13 @@ export function WeekClose() {
   }
   if (week === null) return <NothingToClose />
 
-  const title = step === 2 ? `Tu semana ${dayRange(week.from, week.to).toLowerCase()}` : step === 3 ? '¿Qué ajustas esta semana?' : STEPS[0]
+  const { allocation } = overview
+  const titles = [
+    STEPS[0],
+    isWaiting(allocation) ? `Cobraste ${formatMoney(allocation.pay_cents)}. Dale destino.` : STEPS[1],
+    `Tu semana ${dayRange(week.from, week.to).toLowerCase()}`,
+    '¿Qué ajustas esta semana?',
+  ]
   return (
     <>
       <StepsRail label={`Pasos del cierre de la semana ${week.iso_week}`} steps={STEPS} current={step} reached={reached} onGo={go} />
@@ -40,12 +49,13 @@ export function WeekClose() {
           <button className="back" type="button" onClick={leave}>Seguir después</button>
         </div>
         <p className="eyebrow-line">Cierre de la semana {week.iso_week} · paso {step} de {STEPS.length}</p>
-        <h1 className="screen-title">{title}</h1>
+        <h1 className="screen-title">{titles[step - 1]}</h1>
       </div>
       <div className="stepper" aria-hidden="true">{STEPS.map((name, index) => <span key={name} className={index < step ? 'is-done' : undefined} />)}</div>
       {step === 1 && <Reconcile onDone={() => go(2)} />}
-      {step === 2 && <YourWeek onDone={(seen) => { setReview(seen); go(3) }} />}
-      {step === 3 && review !== null && <Adjust week={week} review={review} onDone={leave} />}
+      {step === 2 && <Allocate onDone={() => go(3)} />}
+      {step === 3 && <YourWeek onDone={(seen) => { setReview(seen); go(4) }} />}
+      {step === 4 && review !== null && <Adjust week={week} review={review} onDone={leave} />}
     </>
   )
 }

@@ -916,6 +916,10 @@ button {
   font-weight: 700;
 }
 
+.allocation .section-small:first-child {
+  margin-top: 0;
+}
+
 .text-input {
   width: 100%;
   min-height: 52px;

@@ -13,17 +13,17 @@ import { useAction } from '../state/useAction'
 const FOR_LIVING: AccountType[] = ['debit', 'cash', 'voucher']
 
 /** CTA-01, CTA-02: only what is for living counts in the free amount. */
-export function AccountSheet({ account }: { account?: Account }) {
-  return <Sheet title={account?.name ?? 'Agregar una cuenta'}>{account === undefined ? <NewAccount /> : <EditAccount account={account} />}</Sheet>
+export function AccountSheet({ account, reserve = false }: { account?: Account; reserve?: boolean }) {
+  return <Sheet title={account?.name ?? (reserve ? 'La cuenta de tu colchón' : 'Agregar una cuenta')}>{account === undefined ? <NewAccount reserve={reserve} /> : <EditAccount account={account} />}</Sheet>
 }
 
-function NewAccount() {
+function NewAccount({ reserve }: { reserve: boolean }) {
   const { overview, url } = useOverview()
   const { run, busy, error } = useAction()
   const isPersonal = overview.ledger.type === 'personal'
   const [amount, setAmount] = useState('')
-  const [type, setType] = useState<AccountType>('debit')
-  const [name, setName] = useState('')
+  const [type, setType] = useState<AccountType>(reserve ? 'savings' : 'debit')
+  const [name, setName] = useState(reserve ? 'Colchón' : '')
   const [currency, setCurrency] = useState('MXN')
   const [chosenLiving, setChosenLiving] = useState<boolean | null>(null)
   const [chosenLiquid, setChosenLiquid] = useState<boolean | null>(null)

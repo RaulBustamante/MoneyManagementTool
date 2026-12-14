@@ -2,7 +2,6 @@
 
 namespace App\Services\Plan;
 
-use App\Enums\AccountNature;
 use App\Enums\AccountType;
 use App\Enums\EnvelopeType;
 use App\Enums\TransactionType;
@@ -92,9 +91,7 @@ final class SavingsRate
      */
     private function onAssets(int $ledgerId, array $days): Builder
     {
-        $assets = array_filter(AccountType::cases(), fn (AccountType $type): bool => $type->nature() === AccountNature::Asset);
-
-        return $this->postings($ledgerId, $days)->whereIn('a.type', array_column($assets, 'value'));
+        return $this->postings($ledgerId, $days)->whereIn('a.type', AccountType::assets());
     }
 
     /**

@@ -69,7 +69,7 @@ final class OverviewBuilder
             'benefits' => $personal ? $this->_board->benefits($ledger) : [],
             'fx' => $this->_catalog->rates($ledger, $accounts, $today),
             'spending' => $this->_spending->totals($ledger->id, $cycle->startedOn, $today->toDateString()),
-            ...$this->_plan->build($ledger, $accounts, $balances, $today),
+            ...$this->_plan->build($ledger, $free, $accounts, $balances, $today),
             'business' => $personal ? null : $this->_business->build($ledger, $balances, $today),
         ];
     }

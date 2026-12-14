@@ -15,6 +15,7 @@ use App\Models\Ledger;
 use App\Models\Posting;
 use App\Models\ScheduledPayment;
 use App\Models\Scopes\OwnedByAuthenticatedUser;
+use App\Support\Money;
 use Carbon\CarbonImmutable;
 
 /**
@@ -25,7 +26,7 @@ final class BusinessSummary
 {
     /**
      * @param  array<int, array{cents: int, mxn: int}>  $balances
-     * @return array<string, int>
+     * @return array<string, int|array<string, int>>
      */
     public function build(Ledger $ledger, array $balances, CarbonImmutable $today): array
     {
@@ -47,7 +48,46 @@ final class BusinessSummary
             'month_collected_cents' => $month['collected'],
             'month_expenses_cents' => $month['expenses'],
             'month_profit_cents' => $month['collected'] - $month['expenses'],
+            'split' => $this->split($ledger, $month['collected'], $today),
         ];
+    }
+
+    /**
+     * What was collected in the month, once taxes are out of it, as the owner decided to split it: own
+     * pay, profit and operation (NEG-03). It is a guide; what can really be drawn is still the cash
+     * that is not committed.
+     *
+     * @return array<string, int>
+     */
+    private function split(Ledger $ledger, int $collected, CarbonImmutable $today): array
+    {
+        $base = max($collected - Money::basisPoints($collected, $ledger->income_tax_bp), 0);
+        [$draw, $profit, $operation] = Money::splitByBasisPoints($base, [
+            $ledger->owner_draw_bp, $ledger->profit_bp, 10000 - $ledger->owner_draw_bp - $ledger->profit_bp,
+        ]);
+
+        return [
+            'owner_draw_bp' => $ledger->owner_draw_bp,
+            'profit_bp' => $ledger->profit_bp,
+            'base_cents' => $base,
+            'draw_cents' => $draw,
+            'profit_cents' => $profit,
+            'operation_cents' => $operation,
+            'drawn_cents' => $this->drawnThisMonth($ledger->id, $today),
+        ];
+    }
+
+    private function drawnThisMonth(int $ledgerId, CarbonImmutable $today): int
+    {
+        return (int) Posting::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
+            ->join('transactions as t', 't.id', '=', 'postings.transaction_id')
+            ->join('accounts as a', 'a.id', '=', 'postings.account_id')
+            ->where('postings.ledger_id', $ledgerId)
+            ->whereNull('t.voided_at')
+            ->where('t.type', TransactionType::OwnerDraw->value)
+            ->where('a.system_key', SystemAccount::OwnerDraws->value)
+            ->whereBetween('t.occurred_on', [$today->startOfMonth()->toDateString(), $today->toDateString().' 23:59:59'])
+            ->sum('postings.amount_mxn_cents');
     }
 
     /**

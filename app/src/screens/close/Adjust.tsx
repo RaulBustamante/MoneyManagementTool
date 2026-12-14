@@ -2,14 +2,17 @@ import { useId, useState } from 'react'
 import { Chips, Form, Segmented, Submit } from '../../components/form'
 import { LevelPanel } from '../../components/LevelPanel'
 import { api } from '../../lib/api'
+import { movedToReserve } from '../../lib/allocation'
 import { adjustmentIdeas } from '../../lib/close'
+import { formatMoney } from '../../lib/money'
 import type { EndedWeek, WeekReview } from '../../lib/types'
 import { useOverview } from '../../state/ledger'
 import { useAction } from '../../state/useAction'
 
 /** CIE-01 step 4, CIE-05, CIE-06: what happened with the last adjustment, the next one, and the week is closed. */
 export function Adjust({ week, review, onDone }: { week: EndedWeek; review: WeekReview; onDone: () => void }) {
-  const { url } = useOverview()
+  const { overview, url } = useOverview()
+  const toReserve = movedToReserve(overview.allocation)
   const { run, busy, error } = useAction()
   const [met, setMet] = useState<boolean | null>(null)
   const [text, setText] = useState('')
@@ -39,7 +42,7 @@ export function Adjust({ week, review, onDone }: { week: EndedWeek; review: Week
         <input id={inputId} className="text-input" type="text" autoComplete="off" maxLength={140} placeholder={ideas[0]} value={text} onChange={(event) => setText(event.target.value)} />
       </div>
       <Chips label="Ideas para ajustar" value={text} onChange={setText} options={ideas.map((idea) => ({ value: idea, label: idea }))} />
-      <LevelPanel />
+      <LevelPanel>{toReserve > 0 && <p className="panel-text">Tu colchón recibió <strong className="num">{formatMoney(toReserve)}</strong> de este reparto.</p>}</LevelPanel>
       <p className="fine-print">Al cerrar, las cifras de esta semana ya no cambian. Si después corriges algo, el cambio aparece en el siguiente cierre.</p>
       <Submit busy={busy} busyText="Cerrando…" error={error}>Cerrar la semana {week.iso_week}</Submit>
     </Form>

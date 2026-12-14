@@ -231,6 +231,18 @@ export interface Business {
   month_collected_cents: number
   month_expenses_cents: number
   month_profit_cents: number
+  split: BusinessSplit
+}
+
+/** NEG-03: what was collected this month without taxes, as the owner decided to split it. */
+export interface BusinessSplit {
+  owner_draw_bp: number
+  profit_bp: number
+  base_cents: number
+  draw_cents: number
+  profit_cents: number
+  operation_cents: number
+  drawn_cents: number
 }
 
 /** NIV-03: null while there is nothing to work a figure out with. */
@@ -255,6 +267,37 @@ export interface Level {
   recover: number | null
 }
 
+export type Destination = 'debt_extra' | 'reserve_transfer' | 'weekly_cap' | 'charity' | 'keep_free'
+
+export interface AllocationLine {
+  to: Destination
+  bp: number
+  cents: number
+  /** The reserve account it went to, once it was allocated. */
+  account_id?: number
+}
+
+/** RN-14: the current pay in two layers, as a proposal or as it was allocated. */
+export interface Allocation {
+  allocated: boolean
+  pay_cents: number
+  due_payments_cents: number
+  card_reserve_cents: number
+  essential_pending_cents: number
+  leftover_cents: number
+  /** Null while an exchange rate is missing. */
+  rest_cents: number | null
+  lines: AllocationLine[]
+}
+
+export interface AllocationRules {
+  shares: { to: Destination; bp: number; suggested_bp: number }[]
+  reserve_account_id: number | null
+  cap_category_id: number | null
+  /** Nobody wrote their own yet: they are the ones suggested for the level. */
+  is_suggested: boolean
+}
+
 export interface Overview {
   today: Day
   ledger: Ledger & { setup_step: number; setup_completed: boolean }
@@ -273,6 +316,8 @@ export interface Overview {
   spending: { total_cents: number; unplanned_cents: number }
   indicators: Indicators | null
   level: Level | null
+  allocation: Allocation | null
+  allocation_rules: AllocationRules | null
   business: Business | null
 }
 

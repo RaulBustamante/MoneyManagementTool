@@ -54,6 +54,12 @@ final class WeekFlow
         return $this->_api->postJson("{$this->url}/{$path}", ['client_uuid' => (string) Str::uuid(), ...$data]);
     }
 
+    /** @param array<string, mixed> $data */
+    public function put(string $path, array $data): TestResponse
+    {
+        return $this->_api->putJson("{$this->url}/{$path}", $data);
+    }
+
     public function depositOn(string $day, int $netCents = 785000): int
     {
         test()->travelTo("{$day} 18:00:00");

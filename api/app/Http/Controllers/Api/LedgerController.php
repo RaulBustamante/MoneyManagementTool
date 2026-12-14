@@ -25,10 +25,10 @@ final class LedgerController extends Controller
         return AccountResource::collection($ledger->accounts()->orderBy('id')->paginate(100));
     }
 
-    /** Progress of the Foto de hoy (ONB-02) and the income tax estimate (NEG-02). */
+    /** Progress of the Foto de hoy (ONB-02), the income tax estimate (NEG-02) and how the business splits a sale (NEG-03). */
     public function update(UpdateLedgerRequest $request, Ledger $ledger): JsonResponse
     {
-        $ledger->fill($request->safe()->only(['setup_step', 'income_tax_bp']));
+        $ledger->fill($request->safe()->only(['setup_step', 'income_tax_bp', 'owner_draw_bp', 'profit_bp']));
         if ($request->has('setup_completed')) {
             $ledger->setup_completed_at ??= now();
         }

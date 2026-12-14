@@ -24,6 +24,12 @@ enum AccountType: string
         };
     }
 
+    /** @return list<string> the types that hold money or things of one's own */
+    public static function assets(): array
+    {
+        return array_values(array_column(array_filter(self::cases(), fn (self $type): bool => $type->nature() === AccountNature::Asset), 'value'));
+    }
+
     public function isLiability(): bool
     {
         return $this->nature() === AccountNature::Liability;
