@@ -7,6 +7,8 @@
 const CACHE = 'solvencia-shell-v1'
 const PAGE = '/index.html'
 const MAX_ASSETS = 24
+/** With a network this slow, the stored page opens first. */
+const SLOW_MS = 4000
 
 self.addEventListener('install', (event) => {
   event.waitUntil(storeShell().then(() => self.skipWaiting()))
@@ -75,15 +77,19 @@ async function storeShell() {
 }
 
 async function page(request) {
+  const stored = await caches.match(PAGE)
+  const network = new AbortController()
+  const slow = stored === undefined ? undefined : setTimeout(() => network.abort(), SLOW_MS)
   try {
-    const response = await fetch(request, { cache: 'no-cache' })
+    const response = await fetch(request, { cache: 'no-cache', signal: network.signal })
+    clearTimeout(slow) // it answered: the rest of the page can take its time
     if (response.ok && response.headers.get('content-type')?.includes('text/html')) {
       const cache = await caches.open(CACHE)
       await cache.put(PAGE, response.clone())
     }
     return response
   } catch (error) {
-    const stored = await caches.match(PAGE)
+    clearTimeout(slow)
     if (stored === undefined) throw error
     return stored
   }

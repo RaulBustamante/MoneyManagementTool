@@ -61,7 +61,7 @@ export async function api<T>(method: Method, path: string, body?: unknown, key?:
 }
 
 export async function refreshCsrf(): Promise<void> {
-  await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' }).catch(() => {
+  await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin', signal: AbortSignal.timeout(TIMEOUT_MS.read) }).catch(() => {
     throw offline()
   })
 }

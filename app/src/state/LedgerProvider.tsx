@@ -28,6 +28,11 @@ export function LedgerProvider({ userId, children }: { userId: number; children:
   const [deviceDay, setDeviceDay] = useState(thisDay)
   const ids = useRef<PerLedger<number> | null>(null)
   const loadedAt = useRef(0)
+  /** Reads are numbered: an older answer that arrives late never replaces a newer one. */
+  const asked = useRef(0)
+  const answered = useRef<PerLedger<number>>({})
+  /** Ledgers that already have figures on screen. */
+  const shown = useRef(new Set<LedgerType>())
   /** Already in the server, but the figures on screen are from before: uuid and ledger. */
   const unsettled = useRef(new Map<string, number>())
   const sending = useRef<Promise<void> | null>(null)
@@ -42,8 +47,10 @@ export function LedgerProvider({ userId, children }: { userId: number; children:
 
   const showKept = useCallback(async (which: LedgerType): Promise<boolean> => {
     const kept = await recall<Overview>(keyOf(which))
-    if (kept !== null) setSnapshots((previous) => (previous[which] === undefined ? { ...previous, [which]: { overview: kept.value, at: kept.at } } : previous))
-    return kept !== null
+    if (kept === null) return false
+    setSnapshots((previous) => (previous[which] === undefined ? { ...previous, [which]: { overview: kept.value, at: kept.at } } : previous))
+    shown.current.add(which)
+    return true
   }, [])
 
   const load = useCallback(async (which: LedgerType): Promise<Overview> => {
@@ -55,7 +62,12 @@ export function LedgerProvider({ userId, children }: { userId: number; children:
       const id = ids.current[which]
       // What was sent before asking is already inside the answer.
       const settled = [...unsettled.current].filter(([, ledgerId]) => ledgerId === id).map(([uuid]) => uuid)
+      asked.current += 1
+      const turn = asked.current
       const { data } = await api<{ data: Overview }>('GET', `/api/ledgers/${id}/overview`)
+      if (turn < (answered.current[which] ?? 0)) return data
+      answered.current[which] = turn
+      shown.current.add(which)
       const at = Date.now()
       loadedAt.current = at
       setSnapshots((previous) => ({ ...previous, [which]: { overview: data, at } }))
@@ -95,7 +107,10 @@ export function LedgerProvider({ userId, children }: { userId: number; children:
 
   /** First what is waiting, then the figures: never the same expense twice, not even for a moment. */
   const sync = useCallback(async (which: LedgerType): Promise<Overview> => {
-    const slow = window.setTimeout(() => void showKept(which).then((isShown) => isShown && setOffline(true)), SLOW_MS)
+    let isDone = false
+    const slow = window.setTimeout(() => {
+      if (!shown.current.has(which)) void showKept(which).then((isKept) => isKept && !isDone && setOffline(true))
+    }, SLOW_MS)
     try {
       sending.current ??= sendWaiting().finally(() => {
         sending.current = null
@@ -103,6 +118,7 @@ export function LedgerProvider({ userId, children }: { userId: number; children:
       await sending.current
       return await load(which)
     } finally {
+      isDone = true
       window.clearTimeout(slow)
     }
   }, [showKept, sendWaiting, load])

@@ -45,7 +45,8 @@ const BENEFIT_DESTINATIONS: Record<BenefitDestination, string> = {
 }
 
 /** ONB-03: money that comes once goes whole to what the level asks for, not through the weekly rules. */
-function destinationText(destination: BenefitDestination, suggested: BenefitDestination, level: Level | null, lacksReserve: boolean): string {
+function destinationText(destination: BenefitDestination, suggested: BenefitDestination, level: Level | null, lacksReserve: boolean, staysIn: string | null): string {
+  if (staysIn !== null) return `Se queda en ${staysIn}, fuera de tu libre.`
   if (lacksReserve) return 'Se quedará libre: todavía no tienes una cuenta aparte para tu colchón. Agrégala en Ajustes.'
   if (destination === 'keep_free') return 'Entra completo a tu libre y cuenta para esta semana.'
   if (destination === suggested && level !== null) return `Es lo que más te acerca en tu nivel, ${levelName(level.recover ?? level.current)}.`
@@ -64,6 +65,9 @@ function Receive({ benefit }: { benefit: Benefit }) {
   const [destination, setDestination] = useState<BenefitDestination>(suggested)
   const reserve = overview.accounts.find((account) => account.id === overview.allocation_rules?.reserve_account_id)
   const lacksReserve = destination === 'reserve_transfer' && reserveAccounts(overview.accounts).length === 0
+  // An account apart from the ones for living never feeds the free amount, and the reserve is already there.
+  const account = accounts.find((candidate) => candidate.id === accountId)
+  const staysIn = account !== undefined && !account.for_living && (destination === 'keep_free' || (destination === 'reserve_transfer' && account.id === reserve?.id)) ? account.name : null
   const order: BenefitDestination[] = suggested === 'debt_extra' ? ['debt_extra', 'reserve_transfer', 'keep_free'] : ['reserve_transfer', 'debt_extra', 'keep_free']
 
   const receive = () => {
@@ -89,7 +93,7 @@ function Receive({ benefit }: { benefit: Benefit }) {
       <div>
         <p className="text-label">¿A dónde va?</p>
         <Chips<BenefitDestination> label="A dónde va" value={destination} onChange={setDestination} options={order.map((value) => ({ value, label: BENEFIT_DESTINATIONS[value] }))} />
-        <p className="effect">{destinationText(destination, suggested, overview.level, lacksReserve)}</p>
+        <p className="effect">{destinationText(destination, suggested, overview.level, lacksReserve, staysIn)}</p>
       </div>
       <Submit busy={busy} error={error} disabled={cents <= 0 || accountId === null}>Ya lo recibí</Submit>
       <Remove label="Quitar de lo que espero" confirm="Sí, quitarla" busy={busy} onConfirm={() => void run(() => api('DELETE', `${url}/benefits/${benefit.id}`), () => 'Listo. Ya no la espero.')} />
