@@ -2,7 +2,7 @@
 type: requirements
 project: solvencia
 status: linea-base-propuesta
-updated: 2026-12-10
+updated: 2026-12-13
 ---
 
 # Requerimientos: Solvencia
@@ -126,7 +126,7 @@ Los IDs son únicos en todo el proyecto: el código, las pruebas y los commits l
 |---|---|---|---|
 | NEG-01 | Registrar cobro con subtotal, IVA trasladado, ISR e IVA retenidos y total recibido; y gasto del negocio con su IVA acreditable | M | E1 |
 | NEG-02 | Apartado de impuestos = IVA neto por pagar (pasivo) + ISR estimado según régimen (configurable; por ejemplo, RESICO sobre lo cobrado sin IVA) | M | E1 |
-| NEG-03 | Reparto de cada cobro **sin IVA**, estilo Profit First: retiro del dueño, utilidad y operación (los impuestos se apartan antes) | S | E2 |
+| NEG-03 | Reparto de cada cobro **sin IVA**, estilo Profit First: retiro del dueño, utilidad y operación (los impuestos se apartan antes). La base es lo cobrado en el mes sin IVA menos el ISR estimado; es una guía, y lo que de verdad se puede retirar sigue siendo el efectivo sin comprometer | S | E2 |
 | NEG-04 | Clientes y suscripciones con MRR | S | F2 |
 | NEG-05 | Estado de resultados mensual del negocio, sin IVA; inversiones únicas aparte con su recuperación | S | F2 |
 
@@ -140,12 +140,16 @@ Los IDs son únicos en todo el proyecto: el código, las pruebas y los commits l
 | AVI-04 | Recordatorio de "Lo pienso 24 h" | S | E2 |
 | AVI-05 | Aviso por correo de respaldo cuando el push no está disponible en el dispositivo | S | E2 |
 
+Cómo se aplican los avisos: cada uno llega una sola vez, entre las 9:00 y las 22:00 de la hora del usuario, a todos sus dispositivos. Los vencimientos y "Hoy cobras" salen desde las 9:00; el cierre, desde las 19:00; el recordatorio diario, a la hora elegida y solo si ese día no se registró nada. **Un aviso nunca dice montos, nombres ni a quién se le debe**: puede verse en la pantalla bloqueada.
+
 ### Sin conexión (OFF)
 
 | ID | Requisito | P | Entrega |
 |---|---|---|---|
 | OFF-01 | La app instalada abre sin red con los últimos datos | M | E2 |
 | OFF-02 | Registrar gastos sin red; se sincronizan solos al volver la conexión, sin duplicados. El Libre sin red se calcula con el mismo módulo de reglas (D-08); si faltan datos dice "Libre por actualizar" | M | E2 |
+
+Sin red se registran los gastos del libro Personal. Lo demás (cobros, abonos, cierres y el libro del negocio) espera la conexión, porque el servidor tiene que validarlo. Si el servidor rechaza un gasto al sincronizar, queda en "Por enviar" con su motivo; nunca desaparece solo.
 
 ### Fases 2 y 3 (EST, IMP, FX, INV)
 
@@ -199,10 +203,10 @@ Los IDs son únicos en todo el proyecto: el código, las pruebas y los commits l
 | RN-11 | Un **tope** es un límite dentro del Libre; un **apartado** sale del Libre. "Para ti" es tope; "Caridad" es apartado |
 | RN-12 | Solo se puede apartar lo que está libre. Si se descarta una compra de $4,000 con $800 libres, se apartan $800 |
 | RN-13 | Planeado por defecto si la categoría es esencial o el gasto cabe en su tope; improvisado en otro caso. El usuario lo cambia con un toque |
-| RN-14 | **Reparto en dos capas.** Capa 1, lo obligado hasta el próximo cobro: pagos pendientes, esencial del ciclo y faltante del apartado de tarjeta. Capa 2, el resto con reglas en puntos base que suman 10,000: abono extra → apartado `debt_extra`; colchón → **transferencia** a la cuenta de reserva (no es apartado); Para ti → monto del tope de la semana; caridad → apartado; imprevistos → se queda en el Libre. "Sin destino" = Libre después del reparto. Los ingresos extraordinarios usan ONB-03 |
+| RN-14 | **Reparto en dos capas.** Capa 1, lo obligado hasta el próximo cobro: pagos pendientes, esencial del ciclo y faltante del apartado de tarjeta. Capa 2, el resto con reglas en puntos base que suman 10,000: abono extra → apartado `debt_extra`; colchón → **transferencia** a la cuenta de reserva (no es apartado); Para ti → monto del tope de la semana; caridad → apartado; imprevistos → se queda en el Libre. "Sin destino" = Libre después del reparto. Los ingresos extraordinarios usan ONB-03. El resto es lo menor entre el cobro menos lo obligado y el Libre menos lo que sobró de la semana anterior: ese sobrante ya es libre y no se reparte otra vez. Se reparte una vez por cobro. Mientras no haya reglas propias se usan las sugeridas para el nivel (METODO.md) |
 | RN-15 | El nivel se calcula con datos; nadie lo marca a mano. Un nivel alcanzado no baja: si un criterio anterior deja de cumplirse (por ejemplo, se usó el colchón), la app lo muestra como la acción prioritaria hasta recuperarlo |
 | RN-16 | **Días de respaldo** = reserva líquida ÷ gasto esencial diario, truncado a días. Reserva líquida = cuentas que no son para vivir y están marcadas como líquidas. Gasto esencial diario = (categorías esenciales de las últimas 4 semanas ÷ 28) + (pagos agendados esenciales, mínimos de deudas y descuentos por nómina, prorrateados × 12 ÷ 365). Antes de 4 semanas se usa la Foto de hoy |
-| RN-17 | **Deuda cara = saldo que genera o generará intereses** con tasa sobre el umbral (por defecto CAT > 30 %, configurable). En tarjetas: el saldo al corte no liquidado a su fecha límite más los cargos no cubiertos por su apartado. No cuentan los meses sin intereses al corriente ni las compras del periodo cubiertas por su apartado |
+| RN-17 | **Deuda cara = saldo que genera o generará intereses** con tasa sobre el umbral (por defecto CAT > 30 %, configurable). En tarjetas: el saldo al corte no liquidado a su fecha límite más los cargos no cubiertos por su apartado. No cuentan los meses sin intereses al corriente ni las compras del periodo cubiertas por su apartado. Sin CAT ni tasa capturados: una tarjeta se toma como cara, un préstamo familiar como sin costo, y cualquier otro préstamo queda "por confirmar" y no deja pasar del nivel 3 |
 | RN-18 | Nada se borra. Un movimiento se anula marcándolo (fecha y motivo, con bitácora) y deja de contar en todo: saldos, apartados y el compromiso que pagó. No hay contramovimientos ni borrado suave |
 | RN-19 | Todo total se calcula; ninguno se captura |
 | RN-20 | Cada ciclo se nombra con la semana ISO de su último día ("semana 51"), por continuidad con el hábito anterior |

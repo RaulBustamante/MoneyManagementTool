@@ -1,7 +1,7 @@
 ---
 type: change-log
 project: solvencia
-updated: 2026-12-10
+updated: 2026-12-13
 ---
 
 # Change Log: Solvencia
@@ -81,3 +81,10 @@ Formato: `[YYYY-MM-DD] TIPO: qué cambió | MOTIVO: por qué | IMPACTO: qué doc
 [2026-12-13] CAMBIO: Versión completa para PC, además de la del celular: menú lateral, dos columnas, "Cómo salió" junto al Libre, movimientos como libro, diálogos centrados y Alt + N para registrar | MOTIVO: El dueño la quiere en los dos equipos; antes, la PC mostraba la columna del celular. | IMPACTO: NFR-13, TC-058, PRODUCT y DESIGN. El celular no cambia. De paso: el límite de peticiones ya no se confunde con una sesión cerrada.
 
 [2026-12-13] AVANCE: Cierre del jueves, primera parte (3.1a): conciliar cada cuenta con su banco, ver gastado, sin planear, abonado a deuda y sobrante, y cerrar la semana con cifras que ya no cambian. Las tres cifras de CIE-02 se adelantan de 3.1b porque el snapshot las necesita | MOTIVO: Sigue en el plan y sirve desde el primer cobro con la app. | IMPACTO: BUILD_PLAN, CIE-02, CIE-05, DATA_SOURCES, D-30 a D-32 y TC-059. Los pasos de reparto y ajuste entran al mismo flujo con 3.1b y 3.3. Sin cambio de horas ni de fechas.
+
+[2026-12-13] AVANCE: Entrega 2 · Ciclo terminada y en producción (3.1b a 3.9; falta la UAT del dueño): tres preguntas y un ajuste en el cierre, Pareto, reparto del cobro en dos capas, niveles 1 a 4 con la pantalla Plan, reparto del negocio, "Lo pienso 24 horas", avisos y uso sin conexión | MOTIVO: El dueño pidió la etapa completa. | IMPACTO: BUILD_PLAN, REQUIREMENTS, ARCHITECTURE (D-33 a D-40), DATA_SOURCES, MOCKUPS y TC-060 a TC-062. Sale 11 días antes de la meta del 24-dic. El CI en iPhone encontró que el saldo del cierre se pegaba al anterior al escribir: corregido en todos los montos.
+
+[2026-12-13] CAMBIO: La pantalla para recuperar la contraseña sale de la Entrega 2 y el correo de respaldo queda listo, pero apagado hasta tener una cuenta de salida | MOTIVO: El dueño dejó fuera lo de autenticación; el correo depende de una cuenta que no existe. | IMPACTO: 3.6, AVI-05. Los avisos push no dependen de esto.
+
+[2026-12-13] CAMBIO: Las pruebas corren solo en el CI, con recorridos completos en teléfono, iPhone y PC además de las pruebas de la API y de la app | MOTIVO: El dueño no quiere pruebas en su equipo. | IMPACTO: D-15, D-40 y TC-031, TC-056 y TC-058.
+

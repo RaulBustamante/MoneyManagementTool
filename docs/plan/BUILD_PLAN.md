@@ -87,15 +87,15 @@ Terminada el 11-dic, servidor incluido. Fuera de la app quedan dos pendientes de
 | # | Tarea | Horas | Requisitos y reglas | Estado |
 |---|---|---|---|---|
 | 3.1a | Cierre I: conciliación (paso 1) y snapshot inmutable | 3 | CIE-01, CIE-04, CIE-05, RN-20 | ✓ 13-dic (con las tres cifras de CIE-02) |
-| 3.1b | Cierre II: tres preguntas, ajuste y su seguimiento | 3 | CIE-02, CIE-06 | — |
-| 3.2 | Pareto, notas e indicadores básicos | 3 | CIE-03, MOV-07, NIV-03, RN-16 | — |
-| 3.3 | Reparto en dos capas, Para ti, Caridad, ingresos extraordinarios y Profit First del negocio | 4 | APA-04, APA-05, ONB-03, NEG-03, RN-14 | — |
-| 3.4 | Niveles 1 a 4 y pantalla Plan | 3 | NIV-01, NIV-02, RN-15, RN-17 | — |
-| 3.5 | Lo pienso 24 horas y lista "Lo quiero comprar" | 2 | ALC-02, ALC-03, AVI-04 | — |
-| 3.6 | Push con VAPID, correo de respaldo, recordatorios y pantalla para recuperar la contraseña | 4 | AVI-01, AVI-02, AVI-03, AVI-05 | — |
-| 3.7 | Sin conexión: cola en IndexedDB, idempotencia y módulo de reglas compartido | 4 | OFF-01, OFF-02, D-08 | — |
-| 3.8 | Revisión de código, recorridos de Playwright en el CI (D-15) y correcciones | 3 | — | — |
-| 3.9 | UAT de la Entrega 2 y despliegue | 2 | UAT | — |
+| 3.1b | Cierre II: tres preguntas, ajuste y su seguimiento | 3 | CIE-02, CIE-06 | ✓ 13-dic |
+| 3.2 | Pareto, notas e indicadores básicos | 3 | CIE-03, MOV-07, NIV-03, RN-16 | ✓ 13-dic |
+| 3.3 | Reparto en dos capas, Para ti, Caridad, ingresos extraordinarios y Profit First del negocio | 4 | APA-04, APA-05, ONB-03, NEG-03, RN-14 | ✓ 13-dic |
+| 3.4 | Niveles 1 a 4 y pantalla Plan | 3 | NIV-01, NIV-02, RN-15, RN-17 | ✓ 13-dic |
+| 3.5 | Lo pienso 24 horas y lista "Lo quiero comprar" | 2 | ALC-02, ALC-03, AVI-04 | ✓ 13-dic |
+| 3.6 | Push con VAPID, correo de respaldo, recordatorios y pantalla para recuperar la contraseña | 4 | AVI-01, AVI-02, AVI-03, AVI-05 | ✓ 13-dic, sin la pantalla de recuperar la contraseña (decisión del dueño); el correo espera una cuenta de salida |
+| 3.7 | Sin conexión: cola en IndexedDB, idempotencia y módulo de reglas compartido | 4 | OFF-01, OFF-02, D-08 | ✓ 13-dic |
+| 3.8 | Revisión de código, recorridos de Playwright en el CI (D-15) y correcciones | 3 | — | ✓ 13-dic |
+| 3.9 | UAT de la Entrega 2 y despliegue | 2 | UAT | ▶ en producción el 13-dic; la UAT espera al dueño |
 
 ## Etapa 4: Uso real y estabilización (24-dic a 14-ene)
 

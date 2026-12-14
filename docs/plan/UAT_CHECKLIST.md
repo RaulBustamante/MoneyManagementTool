@@ -1,13 +1,13 @@
 ---
 type: uat
 project: solvencia
-status: entrega-1-por-confirmar
+status: entregas-1-y-2-por-confirmar
 updated: 2026-12-13
 ---
 
 # UAT Checklist: Solvencia
 
-Estado: ⬜ sin probar · 🧪 pasa con datos ficticios (prueba automática o recorrido en Chrome) y falta que el dueño lo confirme · ✅ pasa · ❌ falla · ⏸️ bloqueado. **Ninguna entrega se libera con un caso crítico en falla.**
+Estado: ⬜ sin probar · 🧪 pasa con datos ficticios (prueba automática o recorrido en el CI) y falta que el dueño lo confirme · ✅ pasa · ❌ falla · ⏸️ bloqueado. **Ninguna entrega se libera con un caso crítico en falla.**
 Los casos de cálculo se automatizan además como pruebas (Pest y Vitest); aquí el dueño los confirma con la app real.
 
 ## Criterios de aceptación
@@ -73,30 +73,33 @@ Los casos de cálculo se automatizan además como pruebas (Pest y Vitest); aquí
 | ID | Caso | Entrada | Resultado esperado | Crítico | Entrega | Estado |
 |---|---|---|---|---|---|---|
 | TC-026 | Conciliación primero (CIE-04) | Saldo del banco distinto por $35 | Paso 1: ajuste de $35 con motivo, antes de repartir | Sí | E2 | 🧪 |
-| TC-023 | Reparto en dos capas (RN-14, NFR-01) | Cobro $7,850.15; obligado $3,600.00; reglas 40/20/20/10/10 sobre el resto | Resto $4,250.15 → abono extra $1,700.06, colchón $850.03, Para ti $850.03, caridad $425.02, imprevistos $425.01 (suma exacta). El Libre resultante sube $1,275.04 (Para ti + imprevistos) | Sí | E2 | ⬜ |
+| TC-023 | Reparto en dos capas (RN-14, NFR-01) | Cobro $7,850.15; obligado $3,600.00; reglas 40/20/20/10/10 sobre el resto | Resto $4,250.15 → abono extra $1,700.06, colchón $850.03, Para ti $850.03, caridad $425.02, imprevistos $425.01 (suma exacta). El Libre resultante sube $1,275.04 (Para ti + imprevistos) | Sí | E2 | 🧪 |
 | TC-024 | Tres cifras (CIE-02) | Semana con movimientos conocidos | Sin planear, abono real y sobrante coinciden con los movimientos | Sí | E2 | 🧪 |
-| TC-025 | Pareto (CIE-03) | Sin planear: $1,050 / $250 / $150; una compra a meses de $650 al mes | Orden y porcentajes 72 / 17 / 10 %; la compra a meses cuenta $650 | No | E2 | ⬜ |
+| TC-025 | Pareto (CIE-03) | Sin planear: $1,050 / $250 / $150; una compra a meses de $650 al mes | Orden y porcentajes 72 / 17 / 10 %; la compra a meses cuenta $650 | No | E2 | 🧪 |
 | TC-027 | Snapshot inmutable (CIE-05) | Editar un gasto de una semana ya cerrada | La semana cerrada conserva sus cifras y el cambio queda en la siguiente | No | E2 | 🧪 |
 | TC-052 | Nombre del ciclo (RN-20) | Ciclo del jueves 10 al miércoles 16-dic-2026 | "Semana 51" | No | E2 | 🧪 |
 | TC-059 | Primera semana (CIE-05) | Empezar a usar la app el domingo 13 y registrar el cobro del jueves 17 | Se puede cerrar la semana 51, con la nota de que cuenta desde que se empezó | No | E2 | 🧪 |
+| TC-060 | Tres preguntas (CIE-06) | Cerrar una semana con un gasto sin planear, un pago vencido y deuda cara | Las respuestas vienen precargadas con los datos de la semana y se pueden cambiar | No | E2 | 🧪 |
+| TC-061 | Un ajuste y su seguimiento (CIE-06) | Elegir un ajuste al cerrar; volver a cerrar la semana siguiente | El cierre siguiente pregunta si se cumplió | No | E2 | 🧪 |
 
 ## Niveles e indicadores
 
 | ID | Caso | Entrada | Resultado esperado | Crítico | Entrega | Estado |
 |---|---|---|---|---|---|---|
-| TC-028 | Nivel calculado (NIV-01) | Datos justo debajo y justo arriba del criterio del nivel 2 | Nivel 2 y luego nivel 3, sin intervención manual; los niveles 5 a 8 dicen "se mide en la Fase 3" | No | E2 | ⬜ |
-| TC-029 | Días de respaldo (RN-16) | Reserva líquida $9,500; esenciales $8,400 en 4 semanas ($300 al día); agenda esencial $3,000 al mes ($98.63 al día) | 9,500 ÷ 398.63 = 23.8 → 23 días | No | E2 | ⬜ |
-| TC-053 | Deuda cara (RN-17) | Tarjeta con CAT 68 % y saldo solo de meses al corriente y compras cubiertas; préstamo con CAT 30.0 %; otro con 30.1 % | La tarjeta y el préstamo al 30.0 % no son deuda cara; el de 30.1 % sí. Un totalero sale del nivel 3 | No | E2 | ⬜ |
-| TC-054 | El nivel no baja (RN-15) | En nivel 3, usar el colchón para un imprevisto | Sigue en nivel 3 y aparece "Recupera tu colchón" como acción prioritaria | No | E2 | ⬜ |
+| TC-028 | Nivel calculado (NIV-01) | Datos justo debajo y justo arriba del criterio del nivel 2 | Nivel 2 y luego nivel 3, sin intervención manual; los niveles 5 a 8 dicen "se mide en la Fase 3" | No | E2 | 🧪 |
+| TC-029 | Días de respaldo (RN-16) | Reserva líquida $9,500; esenciales $8,400 en 4 semanas ($300 al día); agenda esencial $3,000 al mes ($98.63 al día) | 9,500 ÷ 398.63 = 23.8 → 23 días | No | E2 | 🧪 |
+| TC-053 | Deuda cara (RN-17) | Tarjeta con CAT 68 % y saldo solo de meses al corriente y compras cubiertas; préstamo con CAT 30.0 %; otro con 30.1 % | La tarjeta y el préstamo al 30.0 % no son deuda cara; el de 30.1 % sí. Un totalero sale del nivel 3 | No | E2 | 🧪 |
+| TC-054 | El nivel no baja (RN-15) | En nivel 3, usar el colchón para un imprevisto | Sigue en nivel 3 y aparece "Recupera tu colchón" como acción prioritaria | No | E2 | 🧪 |
 
 ## Avisos, sin conexión y rendimiento
 
 | ID | Caso | Entrada | Resultado esperado | Crítico | Entrega | Estado |
 |---|---|---|---|---|---|---|
 | TC-030 | Avisos en iPhone (AVI-01, AVI-05) | Pago que vence mañana, con la PWA instalada | Llega el push con la app cerrada; si G5 falla, pasa con el correo de respaldo aprobado por el dueño | Sí | E2 | ⬜ |
-| TC-031 | Captura sin red (OFF-02) | Modo avión: registrar 2 gastos y luego reconectar | El aviso usa el módulo de reglas; al sincronizar no hay duplicados y la cifra coincide con el servidor | Sí | E2 | ⬜ |
-| TC-055 | Aviso del jueves (AVI-02) | Jueves de cobro | Llega "Hoy cobras: dale destino" | No | E2 | ⬜ |
-| TC-056 | Abrir sin red (OFF-01) | Abrir la app en modo avión | Muestra los últimos datos y la marca "Sin conexión" | No | E2 | ⬜ |
+| TC-031 | Captura sin red (OFF-02) | Modo avión: registrar 2 gastos y luego reconectar | El aviso usa el módulo de reglas; al sincronizar no hay duplicados y la cifra coincide con el servidor | Sí | E2 | 🧪 |
+| TC-055 | Aviso del jueves (AVI-02) | Jueves de cobro | Llega "Hoy cobras: dale destino" | No | E2 | 🧪 |
+| TC-056 | Abrir sin red (OFF-01) | Abrir la app en modo avión | Muestra los últimos datos y la marca "Sin conexión" | No | E2 | 🧪 |
+| TC-062 | Lo pienso 24 horas (ALC-02, ALC-03) | "Lo pienso 24 horas" sobre una compra; volver antes y después del plazo | Antes dice cuántas horas faltan; después pide decidir: comprar, apartar (máximo lo Libre) o descartar. Esperar no mueve el Libre | No | E2 | 🧪 |
 | TC-057 | Carga de Hoy (NFR-02) | Abrir Hoy con red 4G | Lista en < 1.5 s | No | E1 | ⬜ |
 
 ## Seguridad
@@ -127,4 +130,13 @@ Los casos de cálculo se automatizan además como pruebas (Pest y Vitest); aquí
 | TC-013 | La respuesta se calcula en el teléfono, sin esperar al servidor; falta medirla en 4G |
 | TC-035 | El 11-dic se restauraron las 29 tablas en una base temporal; falta comparar el Libre cuando haya datos |
 | TC-036 | Se revisa antes de cada push (gitleaks y búsqueda de datos privados) |
-| TC-038, TC-039 y TC-057 | Necesitan el iPhone del dueño y la app desplegada (2.8) |
+| TC-038, TC-039 y TC-057 | Necesitan el iPhone del dueño |
+
+## Qué falta confirmar de la Entrega 2
+
+| Caso | Qué falta |
+|---|---|
+| TC-030 | Agregar la app a inicio en el iPhone, encender los avisos en Ajustes y tocar "Mandarme uno de prueba" (G5) |
+| TC-055 | El contenido y la hora están comprobados; falta verlo llegar un jueves de cobro |
+| TC-031, TC-056 | Pasan en el CI con Chromium; falta repetirlos en el iPhone con modo avión |
+| TC-026 | El primer cierre con datos reales: diferencia de conciliación de $50 o menos |

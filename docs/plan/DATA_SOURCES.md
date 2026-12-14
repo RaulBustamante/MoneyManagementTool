@@ -2,7 +2,7 @@
 type: data-sources
 project: solvencia
 status: linea-base-propuesta
-updated: 2026-12-10
+updated: 2026-12-13
 ---
 
 # Fuentes de datos y modelo: Solvencia
@@ -81,8 +81,8 @@ erDiagram
 
 | Entidad | Para qué | Campos clave |
 |---|---|---|
-| `users` | Dueño de los datos; base multiusuario | email, contraseña (hash), secreto 2FA (cifrado), `timezone` |
-| `ledgers` | Libro Personal o de negocio | user_id, tipo (`personal`, `business`), nombre, moneda base, `setup_step` y `setup_completed_at` (Foto de hoy retomable), `income_tax_bp` (ISR estimado en puntos base) |
+| `users` | Dueño de los datos; base multiusuario | email, contraseña (hash), secreto 2FA (cifrado), `timezone`, `daily_reminder` y `daily_reminder_at` (recordatorio diario y su hora), `notices_by_email` |
+| `ledgers` | Libro Personal o de negocio | user_id, tipo (`personal`, `business`), nombre, moneda base, `setup_step` y `setup_completed_at` (Foto de hoy retomable), `income_tax_bp` (ISR estimado en puntos base), `owner_draw_bp` y `profit_bp` (reparto del negocio), `level` y `level_reached_on` (el nivel alcanzado no baja, RN-15) |
 | `accounts` | Activos, pasivos y capital | ledger_id, `balance_confirmed_on` (última vez que se cotejó con el banco), nombre (cifrado: el de una tarjeta suele nombrar al acreedor), tipo (`debit`, `cash`, `savings`, `investment`, `voucher`, `receivable`, `credit_card`, `loan`, `payable`, `equity`), moneda, `for_living`, `liquid`, institución (cifrada), archivada |
 | `categories` | Ingresos y gastos | ledger_id, tipo, `essential`, `weekly_cap_cents` (tope), orden por uso |
 | `transactions` | El hecho | ledger_id, fecha, tipo (`expense`, `income`, `transfer`, `debt_payment`, `loan_disbursement`, `owner_draw`, `capital_contribution`, `card_charges`, `fx_revaluation`, `opening_balance`, `adjustment`), `planned`, `installment_months`, nota (cifrada), `transfer_group_id`, `voided_at`, `void_reason`, `client_uuid` y `fingerprint` (idempotencia sin red: el mismo uuid con otro contenido se rechaza), motivo de anulación cifrado. Sin borrado suave |
@@ -94,18 +94,30 @@ erDiagram
 | `envelopes` | Apartados de dinero en cuentas para vivir | ledger_id, nombre (cifrado), tipo (`debt_extra`, `card_payment`, `goal`, `charity`, `custom`), debt_id (si es de tarjeta), moneda, meta y fecha |
 | `envelope_entries` | Entradas y salidas de un apartado | envelope_id, transaction_id opcional, monto con signo, fecha, motivo, `consumes_through` (el pago de un estado solo consume compras hasta su corte). Si su transacción se anula, la entrada deja de contar; las manuales se anulan con `voided_at` |
 | `payment_links` | Qué transacción paga qué compromiso | scheduled_payment_id, transaction_id, monto. El estado y lo pagado del compromiso se calculan de aquí (RN-19); si la transacción se anula, el compromiso vuelve a pendiente |
-| `allocation_rules` | Reglas de reparto versionadas | ledger_id, vigencia, renglones con destino (`debt_extra`, `reserve_transfer`, `weekly_cap`, `charity`, `keep_free`) y puntos base que suman 10,000 |
+| `allocation_rules` | Reglas de reparto versionadas | ledger_id, `effective_on`, `shares` (JSON con puntos base por destino, `debt_extra`, `reserve_transfer`, `weekly_cap`, `charity` y `keep_free`, que suman 10,000), `reserve_account_id` (dónde vive el colchón), `cap_category_id` (la categoría de "Para ti"). Sin renglones se usan las sugeridas para el nivel |
 | `pay_schedules` | Cobro | ledger_id, frecuencia, día, neto esperado, cuenta, excepciones de fecha |
 | `essential_budgets` | Gasto esencial por ciclo | ledger_id, category_id, monto semanal, moneda |
-| `cycles` | Ciclo de cobro a cobro | ledger_id, inicio y depósito que lo empezó (`pay_transaction_id`, nulo solo en la primera semana), `opening_free_cents` (el Libre justo antes de ese depósito: el sobrante del ciclo anterior), cerrado, semana ISO, snapshot inmutable (JSON, solo ids y montos), ajuste y si se cumplió. Termina un día antes del ciclo siguiente |
-| `wish_items` | Lo pienso 24 h | ledger_id, descripción (cifrada), monto, moneda, decidir después de, decisión |
+| `cycles` | Ciclo de cobro a cobro | ledger_id, inicio y depósito que lo empezó (`pay_transaction_id`, nulo solo en la primera semana), `opening_free_cents` (el Libre justo antes de ese depósito: el sobrante del ciclo anterior), `opening_caps` (los topes del ciclo que terminó), `allocated_at` y `allocation` (el reparto confirmado: ids y montos), cerrado, semana ISO, snapshot inmutable (JSON, solo ids y montos), ajuste y si se cumplió. Termina un día antes del ciclo siguiente |
+| `wish_items` | Lo pienso 24 h | ledger_id, descripción (cifrada), monto, moneda, categoría, `decide_after`, `decision` (`bought`, `discarded`, `set_aside`), `decided_at` |
 | `benefits` | Prestaciones por cobrar | ledger_id, tipo (`aguinaldo`, `ptu`, `vacation_premium`, `savings_fund`), monto esperado, fecha, transacción al recibirse |
 | `goals` | Metas | ledger_id, nombre, tipo, monto, fecha, apartado |
 | `assets` y `valuations` (F3) | Inversiones, INFONAVIT, Afore, PPR e inmuebles | ledger_id, tipo, valuaciones con fecha y fuente |
 | `fx_rates` | Tipo de cambio | fecha, moneda, tipo, fuente |
-| `push_subscriptions` | Avisos | user_id, endpoint y llaves (cifradas) |
+| `push_subscriptions` | Dispositivos que reciben avisos | user_id, `endpoint_hash` (para encontrarlo sin leerlo), endpoint y llaves (cifrados) |
+| `sent_notices` | Qué aviso ya salió | user_id, `notice_key` (única por usuario), `sent_at`. Solo la clave, por ejemplo `payday:2026-12-17` |
 | `audit_logs` | Bitácora (RN-18) | user_id, ledger_id, entidad, acción, cambios sin datos sensibles (NFR-04), fecha |
 | `invitations` | Registro cerrado (NFR-05) | email, hash del token (el token solo se muestra una vez), vence, aceptada |
+
+### Datos en el dispositivo (OFF-01, OFF-02)
+
+La app guarda en IndexedDB, en el teléfono o la PC de cada quien, lo mínimo para funcionar sin red:
+
+| Almacén | Qué guarda | Hasta cuándo |
+|---|---|---|
+| `kept` | Quién entró y las últimas respuestas del servidor (resumen de cada libro, movimientos, cierres) | Se borra al salir, al terminar la sesión o si entra otra persona; después de 30 días no se usa |
+| `queue` | Gastos registrados sin red, con el mismo `client_uuid` con que llegan al servidor | Hasta que el servidor los recibe, o hasta que la persona los quita o sale |
+
+No va cifrado por la app: lo protege el bloqueo del equipo. El *service worker* solo guarda páginas, estilos, código e íconos.
 
 ## 3. Esquema base (MySQL 8, extracto)
 

@@ -2,7 +2,7 @@
 type: mockups
 project: solvencia
 status: confirmado
-updated: 2026-12-10
+updated: 2026-12-13
 ---
 
 # Pantallas y flujos: Solvencia
@@ -62,7 +62,7 @@ Jueves de cobro (aviso) ─► registra el depósito ─► Cierre: 1 Concilia �
 | 13 | Libro del negocio | ¿Cuánto tiene el negocio y cuánto me puedo retirar? | [ver](../../prototype/capturas/15-negocio.png) |
 | 14 | Foto de hoy | ¿Dónde estoy parado? | [ver](../../prototype/capturas/16-foto-de-hoy.png) |
 | 15 | Movimientos | ¿En qué se fue? | [ver](../../prototype/capturas/17-movimientos.png) |
-| 16 | Lo quiero comprar | ¿Qué estoy pensando comprar y qué decidí? | Por construir (E2, ALC-03) |
+| 16 | Lo quiero comprar | ¿Qué estoy pensando comprar y qué decidí? | En la app (`/quiero`), sin captura del prototipo |
 
 ## 4. Estados que deben existir
 
@@ -70,13 +70,15 @@ Jueves de cobro (aviso) ─► registra el depósito ─► Cierre: 1 Concilia �
 |---|---|---|
 | Libre negativo | "Te faltan $X para llegar al jueves" en coral, con una jugada sugerida | [ver](../../prototype/capturas/13-libre-negativo.png) |
 | Hoy cobras | "Hoy cobras $X. Dale destino" y entrada directa al cierre; el ciclo nuevo empieza al registrar el depósito | [ver](../../prototype/capturas/14-hoy-cobras.png) |
-| Sin conexión | Marca discreta en la barra superior; la captura funciona igual | Prototipo: Ajustes → Sin conexión |
+| Sin conexión | Marca discreta en el menú, desde cuándo son los datos y cuántos gastos están por enviarse; registrar funciona igual | Prototipo: Ajustes → Sin conexión |
+| Sin conexión después del día de cobro | "Tu libre está por actualizar": los datos guardados ya no alcanzan para una cifra honesta | En la app |
 | Cargando | Esqueleto con la forma de la oración y la cifra | Prototipo: Ajustes → Cargando |
 | Primer uso | Foto de hoy en lugar de una pantalla vacía | 16 |
 | Recién capturado | Aviso: "Listo. Te quedan $X libres hasta el jueves" | Prototipo |
-| Pago vencido | Renglón y cifra en coral con "Pagar ahora" | Por construir (E1) |
-| Saldo viejo | "Sin la tarjeta Oro, que no has actualizado" junto a la cifra | Por construir (MOT-04) |
-| Error al guardar | "No se guardó todavía; lo intento solo en cuanto haya red" | Por construir (OFF-02) |
+| Pago vencido | Renglón y cifra en coral con "Pagar ahora" | En la app |
+| Saldo viejo | Sección "Por confirmar" en Hoy, con cada cuenta y tarjeta sin actualizar | En la app |
+| Gasto sin red | "Guardado sin conexión. Te quedan $X libres…" y sección "Por enviar" en Movimientos | En la app |
+| Gasto que el servidor rechaza | Se queda en "Por enviar" con su motivo, para quitarlo o registrarlo bien | En la app |
 
 ## 5. Notas transversales de UX
 

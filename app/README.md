@@ -8,6 +8,7 @@ npm run dev      # http://localhost:5173, con proxy a la API en http://127.0.0.1
 npm test         # Vitest
 npm run lint     # oxlint
 npm run build    # TypeScript estricto y build
+npm run flows    # Recorridos de Playwright (los corre el CI, con la API y MySQL)
 ```
 
 ## Dónde está cada cosa

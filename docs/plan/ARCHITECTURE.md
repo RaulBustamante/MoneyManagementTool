@@ -52,7 +52,7 @@ flowchart LR
 | D-05 | **Multiusuario desde el día uno.** Cada usuario es dueño de sus libros; todas las tablas llevan `user_id` o `ledger_id`; aislamiento con políticas y un *scope* global probado; registro cerrado por invitación | Un solo usuario | Puede volverse producto sin rehacer la base | ✓ |
 | D-06 | **Sanctum (cookie de sesión) + Fortify; segundo factor TOTP opcional y apagado** desde el 13-dic (`SOLVENCIA_REQUIRE_TWO_FACTOR`); llaves de acceso en la Fase 2 (NFR-12) | Solo contraseña | Son datos financieros: el segundo factor no es opcional | ✓ |
 | D-07 | **Cifrado por campo** (acreedores, instituciones, notas, nombres de compromisos) con *casts* cifrados. La `APP_KEY` vive solo en el entorno del proceso de Solvencia (archivo con permisos 600 de su usuario; la caché de configuración no es legible por otros usuarios), tiene copia de resguardo fuera del servidor y se rota con `APP_PREVIOUS_KEYS`. **Alcance honesto:** protege volcados y respaldos sueltos, no un servidor comprometido | Cifrado de disco solamente | Reduce el daño de una fuga de base o de respaldo | ✓ |
-| D-08 | **El servidor es la fuente de verdad; el cliente aplica las mismas reglas** (RN-02, RN-05, RN-13) con un módulo compartido que pasa las mismas pruebas (TC-001 a TC-005) y se concilia con el servidor al sincronizar. Sin datos suficientes, la cifra dice "Libre por actualizar" | El cliente solo resta | Una resta simple da cifras falsas con esenciales, tarjetas y gastos sin red | ✓ |
+| D-08 | **El servidor es la fuente de verdad; el cliente aplica las mismas reglas** (RN-02, RN-05, RN-13) con un módulo compartido que pasa las mismas pruebas (TC-001 a TC-005) y se concilia con el servidor al sincronizar. Sin datos suficientes, la cifra dice "Libre por actualizar". Los casos viven en un solo archivo, `app/src/lib/rule-cases.json`, y las pruebas de los dos lados lo leen | El cliente solo resta | Una resta simple da cifras falsas con esenciales, tarjetas y gastos sin red | ✓ |
 | D-09 | **Web Push con VAPID** y **correo de respaldo** (AVI-05) | SMS; WhatsApp | Gratis y nativo. En iPhone exige la PWA instalada (iOS 16.4 o posterior); se prueba en el equipo del dueño (G5) | ✓ |
 | D-10 | **Despliegue aislado** en un servidor propio: usuario del sistema, proceso de PHP, base y usuario de base de datos con permisos solo sobre su base, sitio con HTTPS y script de despliegue | Contenedores | Patrón ya operado por el autor; no toca a otros sitios | ✓ |
 | D-11 | **Subdominio de un dominio propio** (detalle en las notas privadas) | Dominio nuevo | Costo cero hoy; si se vuelve producto, se muda a dominio propio con redirección | Por confirmar en el Go (G4) |
@@ -83,7 +83,7 @@ flowchart LR
 | D-26 | **Reintentos seguros.** Un movimiento lleva su `client_uuid` en el libro; todo lo demás que agrega algo (cuentas, deudas, compromisos, apartar dinero) lleva la cabecera `Idempotency-Key`. Repetir la petición devuelve la primera respuesta durante 24 horas; la misma llave con otros datos se rechaza | RN-01, OFF-02 |
 | D-27 | **La app declara su origen.** Las páginas se sirven con `no-referrer`; las peticiones de la app a su propia API usan `same-origin`, porque Sanctum solo abre la sesión de un origen conocido | NFR-03, D-06 |
 | D-28 | **Un resumen por libro.** Una sola lectura (`/overview`) trae lo que pintan Hoy, Compromisos y Plan; "¿Me alcanza?" responde con esos datos, sin ir al servidor | NFR-02, ALC-01 |
-| D-29 | **El service worker de la Entrega 1 solo guarda el cascarón** (página, estilos, código e íconos). Los datos sin conexión llegan con OFF-01 | D-01, NFR-04 |
+| D-29 | **El service worker solo guarda el cascarón** (página, estilos, código e íconos). Los datos sin conexión los guarda la app por su cuenta (D-39) | D-01, NFR-04 |
 
 ### Decisiones de la Entrega 2 (13-dic)
 
@@ -92,6 +92,14 @@ flowchart LR
 | D-30 | **El sobrante se guarda al registrar el depósito.** Es el Libre de ese momento, el mismo que Hoy muestra como "del ciclo que termina". Después del depósito ya no se puede reconstruir: cambian el horizonte, el esencial y los apartados | CIE-02 |
 | D-31 | **Cerrar exige saldos confirmados.** El servidor rechaza el cierre si alguna cuenta para vivir o de reserva no se confirmó después de que terminó la semana | CIE-04 |
 | D-32 | **Una semana cerrada no se recalcula.** Como un movimiento nunca se edita en su lugar (RN-18), lo que cambió después es lo agregado con id mayor al último del cierre, menos lo anulado después de su hora; eso va aparte en el siguiente cierre | CIE-05 |
+| D-33 | **El snapshot guarda ids y montos, nunca nombres.** Los nombres están cifrados (D-07) y se ponen al leer la semana (`WeekLabels`); las notas solo se ven mientras la semana se revisa | CIE-05, D-07 |
+| D-34 | **El reparto se confirma con la cifra que la persona vio.** Si el resto cambió entre verlo y confirmarlo, el servidor lo rechaza y la app muestra el nuevo. Un bloqueo por libro evita que dos toques, o el teléfono y la PC, repartan dos veces | APA-04, RN-01 |
+| D-35 | **El nivel se evalúa al leer el resumen**, con los datos del momento; solo se guarda el más alto alcanzado y su fecha | NIV-01, RN-15 |
+| D-36 | **Cada aviso tiene una clave única por persona** (`sent_notices`). Una tarea corre cada 5 minutos, reclama la clave antes de enviar y la suelta si nadie lo recibió, para intentarlo otra vez | AVI-01 a AVI-05 |
+| D-37 | **El servidor solo envía avisos a los servicios de push conocidos** (Apple, Google, Mozilla y Microsoft): la dirección la da el navegador y sin esa lista serviría para hacer llamadas a la red interna (SSRF) | AVI-01, NFR-03 |
+| D-38 | **Sin llaves VAPID la app funciona igual y no ofrece avisos.** Las crea `solvencia:push-keys` en el entorno del servidor y no se muestran | D-09, NFR-11 |
+| D-39 | **Primero se envía lo pendiente y después se lee.** Cada respuesta del servidor reemplaza lo calculado en el equipo; un gasto enviado deja de sumarse aparte solo cuando llega una lectura hecha después de él. Así nunca se cuenta dos veces, ni por un momento | OFF-02, RN-01 |
+| D-40 | **Recorridos de Playwright en el CI**, contra la compilación de producción, sus mismas cabeceras y MySQL: teléfono (Chromium), iPhone (WebKit) y PC. Incluyen el modo avión, el ancho de 320 a 2560 px y las reglas de accesibilidad con axe en los dos temas | D-15, NFR-07, NFR-13 |
 
 ## 4. Componentes
 
@@ -107,17 +115,18 @@ Controladores delgados, lógica en servicios y validación en Form Requests.
 | Compromisos | `DebtRegistrar`, `DebtPaymentService`, `CardStatementService`, `AgendaService`, `InterestEstimator` | COM, RN-05 a RN-07 |
 | Resumen | `OverviewBuilder`, `LedgerCatalog`, `CommitmentBoard`, `DebtDetail` | NFR-02, MOT, COM |
 | Motor | `FreeMoneyCalculator`, `PayCycleService`, `FxService` | MOT, ALC, RN-02, RN-09, RN-10 |
-| Apartados y reglas | `EnvelopeService`, `AllocationService` (dos capas) | APA, RN-14 |
+| Apartados y reglas | `EnvelopeService`, `AllocationRulebook` (reglas vigentes o sugeridas), `AllocationService` (dos capas), `ExtraIncomeAllocator` | APA, RN-14, ONB-03 |
 | Prestaciones | `BenefitService` | PRE-01, ONB-03 |
-| Cierre | `CycleCloseService` (qué semana se cierra y su snapshot inmutable), `WeekFiguresService` (cifras desde los movimientos), `PaydayService` (el depósito y lo que sobró); después, reparto y `ParetoService` | CIE |
-| Niveles | `LevelEvaluator`, `KpiService` | NIV, RN-15 a RN-17 |
+| Cierre | `CycleCloseService` (qué semana se cierra y su snapshot inmutable), `WeekFiguresService` (cifras desde los movimientos), `PaydayService` (el depósito y lo que sobró), `UnplannedPareto`, `WeekQuestionsService` (las tres preguntas), `WeekReport` y `WeekLabels` | CIE |
+| Niveles | `LevelService`, `IndicatorService`, `EssentialCost`, `SavingsRate`, `ExpensiveDebt`, `PlanBoard` | NIV, RN-15 a RN-17 |
+| Lo quiero comprar | `WishListService` | ALC-02, ALC-03 |
 | Negocio | `BusinessSummary` y `OwnerTransferService` (IVA, ISR, retiros y aportaciones) | NEG, D-25 |
-| Avisos | `PushNotifier`, `MailNotifier`, recordatorios programados | AVI |
+| Avisos | `NoticePlanner` (qué toca avisar), `NoticeDispatcher` (una sola vez, push o correo), `WebPushGateway`, `NoticeSettings` | AVI |
 | Operación | Respaldo, restauración de prueba, revisión de seguridad | NFR-06 |
 
 ### 4.2 Cliente (React PWA)
 
-Pantallas del [prototipo](../../prototype/): Hoy, Movimientos, Compromisos (y detalle de deuda), Plan, Cierre del jueves y Foto de hoy, más las hojas Registrar, ¿Me alcanza?, Abonar y Cómo salió. Los tokens de diseño salen de [DESIGN.md](../../DESIGN.md). Los contenedores llevan los datos, los componentes presentacionales solo pintan, y el módulo de reglas (D-08) es el mismo que prueba el servidor.
+Pantallas del [prototipo](../../prototype/): Hoy, Movimientos, Compromisos (y detalle de deuda), Plan, Cierre del jueves y Foto de hoy, más las hojas Registrar, ¿Me alcanza?, Abonar y Cómo salió. Los tokens de diseño salen de [DESIGN.md](../../DESIGN.md). Los contenedores llevan los datos, los componentes presentacionales solo pintan, y el módulo de reglas (D-08) es el mismo que prueba el servidor. Sin red, `LedgerProvider` muestra la última respuesta guardada (`lib/device.ts`), le suma lo que está por enviar (`lib/pending.ts`) y lo manda al volver la conexión (`lib/outbox.ts`).
 
 ### 4.3 Modelo de datos
 
@@ -134,7 +143,7 @@ No hay ambiente de pruebas en el servidor: cada entrega se prueba completa en lo
 
 ## 6. Seguridad
 
-- Segundo factor obligatorio, límite de intentos, sesiones que expiran y cierre remoto de sesiones.
+- Contraseña de 12 caracteres o más, límite de intentos y sesiones que expiran; el segundo factor es opcional (D-06).
 - HTTPS con HSTS, CSP estricta, cookies `Secure` y `SameSite`, y CSRF en todo cambio de estado.
 - Cifrado por campo con el alcance de D-07; nada sensible en logs.
 - Base de datos con usuario propio y permisos solo sobre su base.

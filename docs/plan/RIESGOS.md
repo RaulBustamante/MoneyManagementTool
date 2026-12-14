@@ -2,7 +2,7 @@
 type: risk-register
 project: solvencia
 status: activo
-updated: 2026-12-10
+updated: 2026-12-13
 ---
 
 # Registro de riesgos: Solvencia
@@ -26,3 +26,4 @@ Probabilidad (P) e impacto (I): Alta, Media o Baja. Se revisa en cada cierre del
 | R13 | **Pérdida de datos** | Baja | Alto | Falla del servidor o error de migración | Respaldo diario cifrado fuera del servidor y prueba de restauración mensual | Claude Code |
 | R14 | **El método no se adapta** a la realidad del usuario (niveles demasiado estrictos o laxos) | Media | Medio | Dos cierres seguidos sin avance posible | Umbrales configurables (por ejemplo, deuda cara = CAT > 30 %) y revisión del método en la Etapa 4 | Dueño |
 | R15 | **La base local se daña al detenerla** (MariaDB 10.4 del XAMPP, sin soporte desde 2024) | Media | Bajo | MySQL no arranca, o el visor de eventos de Windows muestra "log sequence number ... is in the future" | Detener MySQL desde el panel de XAMPP y nunca forzar un apagado en curso. La base local solo tiene datos sintéticos: se restaura la de fábrica y se reconstruye con migraciones ([ENTORNO.md](../ENTORNO.md)). Las pruebas contra MySQL 8.4 corren en CI antes de cada despliegue | Claude Code |
+| R16 | **Datos guardados en el equipo** para funcionar sin conexión (D-39), sin cifrado propio de la app | Baja | Medio | Teléfono o PC perdidos, o una PC compartida | Solo en equipos con bloqueo; se borran al salir y a los 30 días dejan de usarse; los avisos no dicen montos ni nombres | Dueño |
