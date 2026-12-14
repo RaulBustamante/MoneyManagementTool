@@ -1075,9 +1075,9 @@ p {
   padding-bottom: calc(var(--s7) + env(safe-area-inset-bottom));
 }
 
-/* Screens without a tab bar have nothing to clear at the bottom. */
+/* Screens without a tab bar keep their main button at the bottom: the message goes above it. */
 #root:has(.app-focus) .toast {
-  bottom: calc(var(--s4) + env(safe-area-inset-bottom));
+  bottom: calc(84px + env(safe-area-inset-bottom));
 }
 
 .inline-amount {
@@ -1827,7 +1827,7 @@ a.btn {
   }
 
   #root:has(.app-focus) .toast {
-    bottom: var(--s6);
+    bottom: 84px;
   }
 
   #root:has(.side-menu) .toast {

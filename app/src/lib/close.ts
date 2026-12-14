@@ -1,5 +1,5 @@
 import { formatMoney, parseMoney } from './money'
-import type { Account, ParetoItem, WeekFigures, WeekItem, WeekQuestions, WeekReview } from './types'
+import type { Account, Category, ParetoItem, WeekFigures, WeekItem, WeekQuestions, WeekReview } from './types'
 
 export interface BankRow {
   account: Account
@@ -57,10 +57,11 @@ const IDEAS = ['Llevar comida dos días', 'Esperar un día antes de comprar algo
 const MAX_IDEAS = 3
 
 /** Starting points for the one thing to change: first what this week left pending. */
-export function adjustmentIdeas({ questions, pareto }: Pick<WeekReview, 'questions' | 'pareto'>): string[] {
+export function adjustmentIdeas({ questions, pareto }: Pick<WeekReview, 'questions' | 'pareto'>, categories: readonly Pick<Category, 'id' | 'weekly_cap_cents'>[]): string[] {
   const top = pareto[0]
+  const hasCap = categories.some((category) => category.id === top?.id && category.weekly_cap_cents !== null)
   return [
-    ...(top === undefined || top.percent < HALF ? [] : [`Ponerle tope a ${top.name ?? 'lo que más se fue'}`]),
+    ...(top === undefined || top.percent < HALF || hasCap ? [] : [`Ponerle tope a ${top.name ?? 'lo que más se fue'}`]),
     ...questions.caps.items.map((item) => `Quedarme dentro de mi tope de ${item.name ?? 'la semana'}`),
     ...questions.paid.items.map((item) => `Ponerme al corriente con ${item.name ?? 'lo que venció'}`),
     ...IDEAS,

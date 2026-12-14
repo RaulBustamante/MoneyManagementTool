@@ -58,9 +58,11 @@ describe('the three questions (TC-060, CIE-01)', () => {
   })
 
   it('suggests first what the week left pending', () => {
-    expect(adjustmentIdeas({ pareto: [], questions: questions({ caps: { ok: false, items: [item('Comida fuera', 12000)] } }) })[0]).toBe('Quedarme dentro de mi tope de Comida fuera')
-    expect(adjustmentIdeas({ pareto: [], questions: questions() })).toHaveLength(2)
-    expect(adjustmentIdeas({ pareto: [share('Café', 72)], questions: questions() })[0]).toBe('Ponerle tope a Café')
+    expect(adjustmentIdeas({ pareto: [], questions: questions({ caps: { ok: false, items: [item('Comida fuera', 12000)] } }) }, [])[0]).toBe('Quedarme dentro de mi tope de Comida fuera')
+    expect(adjustmentIdeas({ pareto: [], questions: questions() }, [])).toHaveLength(2)
+    const coffee = { pareto: [share('Café', 72)], questions: questions() }
+    expect(adjustmentIdeas(coffee, [{ id: 72, weekly_cap_cents: null }])[0]).toBe('Ponerle tope a Café')
+    expect(adjustmentIdeas(coffee, [{ id: 72, weekly_cap_cents: 20000 }])).not.toContain('Ponerle tope a Café')
   })
 })
 

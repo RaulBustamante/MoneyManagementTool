@@ -17,7 +17,7 @@ export function Adjust({ week, review, onDone }: { week: EndedWeek; review: Week
   const [met, setMet] = useState<boolean | null>(null)
   const [text, setText] = useState('')
   const inputId = useId()
-  const ideas = adjustmentIdeas(review)
+  const ideas = adjustmentIdeas(review, overview.categories)
 
   const close = async () => {
     const body = { from: week.from, adjustment: text.trim() || null, previous_met: met }
