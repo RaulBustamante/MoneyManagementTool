@@ -26,6 +26,21 @@ enum Recurrence: string
         };
     }
 
+    /** What one day has to carry of a payment that repeats (RN-16). */
+    public function perDay(int $cents): string
+    {
+        [$times, $days] = match ($this) {
+            self::Weekly => ['1', '7'],
+            self::Biweekly => ['1', '14'],
+            self::Monthly => ['12', '365'],
+            self::Bimonthly => ['6', '365'],
+            self::Quarterly => ['4', '365'],
+            self::Yearly => ['1', '365'],
+        };
+
+        return bcdiv(bcmul((string) $cents, $times), $days, 10);
+    }
+
     /** Days an installment covers, to estimate its interest. */
     public function days(): int
     {

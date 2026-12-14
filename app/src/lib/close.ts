@@ -1,5 +1,5 @@
 import { formatMoney, parseMoney } from './money'
-import type { Account, WeekFigures, WeekItem, WeekQuestions, WeekReview } from './types'
+import type { Account, ParetoItem, WeekFigures, WeekItem, WeekQuestions, WeekReview } from './types'
 
 export interface BankRow {
   account: Account
@@ -57,12 +57,24 @@ const IDEAS = ['Llevar comida dos días', 'Esperar un día antes de comprar algo
 const MAX_IDEAS = 3
 
 /** Starting points for the one thing to change: first what this week left pending. */
-export function adjustmentIdeas({ questions }: Pick<WeekReview, 'questions'>): string[] {
+export function adjustmentIdeas({ questions, pareto }: Pick<WeekReview, 'questions' | 'pareto'>): string[] {
+  const top = pareto[0]
   return [
+    ...(top === undefined || top.percent < HALF ? [] : [`Ponerle tope a ${top.name ?? 'lo que más se fue'}`]),
     ...questions.caps.items.map((item) => `Quedarme dentro de mi tope de ${item.name ?? 'la semana'}`),
     ...questions.paid.items.map((item) => `Ponerme al corriente con ${item.name ?? 'lo que venció'}`),
     ...IDEAS,
   ].slice(0, MAX_IDEAS)
+}
+
+const HALF = 50
+
+/** One sentence that says whether there is a single culprit. */
+export function paretoHeadline(items: readonly ParetoItem[]): string {
+  const [first, second] = items
+  if (second === undefined) return `Todo se fue en ${first.name ?? 'una categoría'}.`
+  if (first.percent >= HALF) return `${first.percent} % se fue en un solo lugar: ${first.name ?? 'una categoría'}.`
+  return `Entre ${first.name ?? 'una categoría'} y ${second.name ?? 'otra'} se fue el ${first.percent + second.percent} %.`
 }
 
 const MAX_NAMES = 3

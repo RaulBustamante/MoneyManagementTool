@@ -3,14 +3,16 @@ import { answers } from '../lib/close'
 import type { ClosedWeek, WeekReview } from '../lib/types'
 import { Figures } from './Figures'
 import { Money } from './Money'
+import { Pareto } from './Pareto'
 
 type Week = WeekReview | ClosedWeek
 
-/** A week before or after its close reads the same: its figures and its three questions. */
+/** A week before or after its close reads the same: its figures, what was not planned and three questions. */
 export function WeekView({ week }: { week: Week }) {
   return (
     <>
       <Figures items={figuresOf(week)} />
+      <Pareto items={week.pareto} />
       {week.questions !== null && (
         <section className="section">
           <div className="section-head"><h2 className="section-title">Tres preguntas, ya contestadas</h2></div>

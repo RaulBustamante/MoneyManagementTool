@@ -145,6 +145,16 @@ export interface WeekItem {
   currency: string
 }
 
+/** One category in what was not planned. Only the week being reviewed brings its notes. */
+export interface ParetoItem {
+  id: number
+  name: string | null
+  cents: number
+  count: number
+  percent: number
+  notes?: string[]
+}
+
 export interface WeekQuestions {
   paid: { ok: boolean; due: number; items: WeekItem[] }
   /** `ok` is null when there was no cap to respect. */
@@ -162,6 +172,7 @@ interface WeekSummary extends EndedWeek, WeekFigures {
   /** What was free when the next pay arrived; null when a rate was missing. */
   leftover_cents: number | null
   bank_difference_cents: number
+  pareto: ParetoItem[]
   /** What changed in weeks that were already closed. */
   late: WeekFigures
 }
@@ -222,6 +233,17 @@ export interface Business {
   month_profit_cents: number
 }
 
+/** NIV-03: null while there is nothing to work a figure out with. */
+export interface Indicators {
+  backup_days: number | null
+  reserve_cents: number
+  essential_daily_cents: number
+  essential_is_estimate: boolean
+  interest_cents: number
+  unplanned_percent: number | null
+  savings_percent: number | null
+}
+
 export interface Overview {
   today: Day
   ledger: Ledger & { setup_step: number; setup_completed: boolean }
@@ -238,6 +260,7 @@ export interface Overview {
   benefits: Benefit[]
   fx: FxQuote[]
   spending: { total_cents: number; unplanned_cents: number }
+  indicators: Indicators | null
   business: Business | null
 }
 

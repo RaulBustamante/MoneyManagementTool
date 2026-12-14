@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\Builder;
 
 final class CategorySpendingService
 {
+    /** A purchase without interest weighs on the week by its monthly installment (MOV-05, CIE-03). */
+    public const MONTHLY_SHARE = 'ROUND(postings.amount_mxn_cents / COALESCE(t.installment_months, 1.0))';
+
     /**
      * MXN cents posted to each category between two dates (inclusive), voided transactions excluded.
      *
@@ -56,7 +59,7 @@ final class CategorySpendingService
      */
     public function sumOf(int $ledgerId, Closure $which): array
     {
-        $share = 'ROUND(postings.amount_mxn_cents / COALESCE(t.installment_months, 1.0))';
+        $share = self::MONTHLY_SHARE;
         $query = Posting::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
             ->join('transactions as t', 't.id', '=', 'postings.transaction_id')
             ->where('postings.ledger_id', $ledgerId)

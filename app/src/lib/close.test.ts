@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { adjustmentIdeas, answers, bankRows, lateChanges } from './close'
-import type { Account, WeekItem, WeekQuestions } from './types'
+import { adjustmentIdeas, answers, bankRows, lateChanges, paretoHeadline } from './close'
+import type { Account, ParetoItem, WeekItem, WeekQuestions } from './types'
 
 const account = (data: Partial<Account>): Account => ({
   id: 1, type: 'debit', name: 'Banco Norte', institution: null, currency: 'MXN', for_living: true, liquid: true,
@@ -29,6 +29,7 @@ describe('balances to confirm before closing a week (TC-026, CIE-04)', () => {
 })
 
 const item = (name: string, cents: number): WeekItem => ({ id: cents, name, cents, currency: 'MXN' })
+const share = (name: string, percent: number): ParetoItem => ({ id: percent, name, cents: percent * 100, count: 1, percent })
 const questions = (data: Partial<WeekQuestions> = {}): WeekQuestions => ({
   paid: { ok: true, due: 0, items: [] }, caps: { ok: null, items: [] }, debt: { ok: true, items: [] }, ...data,
 })
@@ -57,8 +58,17 @@ describe('the three questions (TC-060, CIE-01)', () => {
   })
 
   it('suggests first what the week left pending', () => {
-    expect(adjustmentIdeas({ questions: questions({ caps: { ok: false, items: [item('Comida fuera', 12000)] } }) })[0]).toBe('Quedarme dentro de mi tope de Comida fuera')
-    expect(adjustmentIdeas({ questions: questions() })).toHaveLength(2)
+    expect(adjustmentIdeas({ pareto: [], questions: questions({ caps: { ok: false, items: [item('Comida fuera', 12000)] } }) })[0]).toBe('Quedarme dentro de mi tope de Comida fuera')
+    expect(adjustmentIdeas({ pareto: [], questions: questions() })).toHaveLength(2)
+    expect(adjustmentIdeas({ pareto: [share('Café', 72)], questions: questions() })[0]).toBe('Ponerle tope a Café')
+  })
+})
+
+describe('where the unplanned money went (TC-025, CIE-03)', () => {
+  it('says whether there is a single culprit', () => {
+    expect(paretoHeadline([share('Comida fuera', 72), share('Casa', 17)])).toBe('72 % se fue en un solo lugar: Comida fuera.')
+    expect(paretoHeadline([share('Café', 40), share('Casa', 35), share('Otro', 25)])).toBe('Entre Café y Casa se fue el 75 %.')
+    expect(paretoHeadline([share('Café', 100)])).toBe('Todo se fue en Café.')
   })
 })
 

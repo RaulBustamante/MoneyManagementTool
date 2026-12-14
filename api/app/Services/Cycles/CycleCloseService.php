@@ -29,9 +29,7 @@ final class CycleCloseService
 
     public function __construct(
         private readonly PayCycleService $_cycles,
-        private readonly WeekFiguresService $_figures,
-        private readonly WeekQuestionsService $_questions,
-        private readonly WeekLabels $_labels,
+        private readonly WeekReport $_report,
         private readonly AccountBalanceService $_balances,
         private readonly AuditLogger $_audit,
     ) {}
@@ -70,7 +68,7 @@ final class CycleCloseService
         }
 
         return [
-            ...$this->_labels->apply($ledger->id, [$this->figures($ledger, $week, $this->bankAccounts($ledger), $today)])[0],
+            ...$this->_report->readWithNotes($ledger->id, $this->figures($ledger, $week, $this->bankAccounts($ledger), $today)),
             'previous_adjustment' => $this->adjustment($ledger),
         ];
     }
@@ -149,7 +147,7 @@ final class CycleCloseService
                 'adjustment_met' => $cycle->adjustment_met,
             ])->values()->all();
 
-        return $this->_labels->apply($ledger->id, $weeks);
+        return $this->_report->read($ledger->id, $weeks);
     }
 
     /**
@@ -189,16 +187,9 @@ final class CycleCloseService
      */
     private function figures(Ledger $ledger, EndedWeek $week, Collection $accounts, CarbonImmutable $today): array
     {
-        $lastClosed = $this->lastClosed($ledger);
-        $late = $lastClosed === null ? new WeekFigures : $this->_figures->changedSince($ledger->id, $lastClosed);
-
         return [
-            ...$week->toArray(),
-            ...$this->_figures->between($ledger->id, $week->from, $week->to)->toArray(),
-            'leftover_cents' => $week->leftoverCents,
+            ...$this->_report->keep($ledger->id, $week, $this->lastClosed($ledger)),
             'bank_difference_cents' => $this->bankDifference($ledger, $accounts, $week->to, $today),
-            'late' => $late->toArray(),
-            'questions' => $this->_questions->answer($ledger->id, $week),
         ];
     }
 

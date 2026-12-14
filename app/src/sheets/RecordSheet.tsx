@@ -61,6 +61,7 @@ function ExpenseForm({ payment, movement }: { payment?: Commitment; movement?: M
   const account = accounts.find((candidate) => candidate.id === (chosenAccount ?? category?.last_account_id)) ?? accounts[0] ?? null
   const cents = parseMoney(amount) ?? 0
   const isPlanned = chosenPlanned ?? (category !== null && plannedByDefault(category, cents))
+  const asksWhy = overview.business === null && category !== null && payment === undefined && !isPlanned
   const canSplit = account?.type === 'credit_card' && payment === undefined && movement === undefined && envelopeId === 0
   const envelopes = overview.envelopes.filter((envelope) => envelope.balance_cents > 0 && envelope.type !== 'debt_extra')
   const free = overview.free
@@ -101,9 +102,11 @@ function ExpenseForm({ payment, movement }: { payment?: Commitment; movement?: M
           options={[{ value: 'yes', label: 'Planeado' }, { value: 'no', label: 'Improvisado' }]}
         />
       )}
-      <More summary="Fecha, nota y apartado" open={movement !== undefined}>
+      {/* MOV-07: the reason is easy to write right when it happens, and the close reads it on Thursday. */}
+      {asksWhy && <div><TextRow label="¿Qué pasó?" value={note} onChange={setNote} placeholder="Salí tarde, opcional" maxLength={140} /></div>}
+      <More summary={asksWhy ? 'Fecha y apartado' : 'Fecha, nota y apartado'} open={movement !== undefined}>
         <DateRow label="Fecha" value={date} onChange={setDate} min={addDays(overview.today, -MAX_AGE_DAYS)} max={overview.today} />
-        <TextRow label="Nota" value={note} onChange={setNote} placeholder="Opcional" maxLength={140} />
+        {!asksWhy && <TextRow label="Nota" value={note} onChange={setNote} placeholder="Opcional" maxLength={140} />}
         {movement === undefined && envelopes.length > 0 && (
           <SelectRow label="Sale de" value={envelopeId} options={[{ value: 0, label: 'Mi libre' }, ...envelopes.map((envelope) => ({ value: envelope.id, label: `${envelope.name} (${formatMoney(envelope.balance_cents, envelope.currency)})` }))]} onChange={setEnvelopeId} />
         )}

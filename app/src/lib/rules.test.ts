@@ -30,7 +30,7 @@ function overview(free: number, data: Partial<Overview> = {}): Overview {
     },
     cycle: { started_on: '2026-12-10', next_payday: '2026-12-17', is_payday_today: false, is_pay_overdue: false, iso_week: 51 },
     closing: null, adjustment: null, pay: null, accounts: [], categories: [], envelopes: [], debts: [], agenda: [], benefits: [], fx: [],
-    spending: { total_cents: 0, unplanned_cents: 0 }, business: null, ...data,
+    spending: { total_cents: 0, unplanned_cents: 0 }, indicators: null, business: null, ...data,
   }
 }
 

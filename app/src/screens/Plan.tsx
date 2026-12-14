@@ -12,6 +12,7 @@ import type { Category, ClosedWeek } from '../lib/types'
 import { useOverview } from '../state/ledger'
 import { useUi } from '../state/ui'
 import { useRemote } from '../state/useRemote'
+import { Indicators } from './Indicators'
 import { LEVELS } from './levels'
 
 export function Plan() {
@@ -43,6 +44,7 @@ function PersonalPlan() {
   )
   const side = (
     <>
+      {overview.indicators !== null && <Indicators data={overview.indicators} />}
       <Section title="Apartados" aside={add('Agregar', () => open({ kind: 'envelope' }))}>
         {overview.envelopes.map((envelope) => <EnvelopeLine key={envelope.id} envelope={envelope} onClick={() => open({ kind: 'envelope', envelope })} />)}
       </Section>

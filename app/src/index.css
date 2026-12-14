@@ -1360,6 +1360,19 @@ p {
   color: var(--ink);
 }
 
+.pareto {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pareto-detail {
+  display: block;
+  margin-top: var(--s1);
+  color: var(--muted);
+  font-size: var(--fs-footnote);
+}
+
 /* The three questions of the close: the answer is a word, never only a color. */
 .checks {
   margin: 0;

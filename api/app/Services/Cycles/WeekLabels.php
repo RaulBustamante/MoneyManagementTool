@@ -22,22 +22,22 @@ final class WeekLabels
     public function apply(int $ledgerId, array $weeks): array
     {
         $payments = ScheduledPayment::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->withTrashed()
-            ->where('ledger_id', $ledgerId)->whereIn('id', $this->ids($weeks, 'paid'))->get(['id', 'name', 'debt_id'])->keyBy('id');
-        $debts = $this->debtNames($ledgerId, [...$this->ids($weeks, 'debt'), ...$payments->pluck('debt_id')->filter()->all()]);
+            ->where('ledger_id', $ledgerId)->whereIn('id', $this->ids($weeks, 'questions.paid.items'))->get(['id', 'name', 'debt_id'])->keyBy('id');
+        $debts = $this->debtNames($ledgerId, [...$this->ids($weeks, 'questions.debt.items'), ...$payments->pluck('debt_id')->filter()->all()]);
         $categories = Category::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->withTrashed()
-            ->where('ledger_id', $ledgerId)->whereIn('id', $this->ids($weeks, 'caps'))->get(['id', 'name'])->pluck('name', 'id');
+            ->where('ledger_id', $ledgerId)->whereIn('id', [...$this->ids($weeks, 'questions.caps.items'), ...$this->ids($weeks, 'pareto')])->get(['id', 'name'])->pluck('name', 'id');
 
         return array_map(function (array $week) use ($payments, $debts, $categories): array {
-            if (! isset($week['questions'])) {
-                return [...$week, 'questions' => null]; // closed before the questions existed
+            $ofCategory = fn (int $id): ?string => $categories[$id] ?? null;
+            $week['pareto'] = $this->named($week['pareto'] ?? [], $ofCategory);
+            $questions = $week['questions'] ?? null; // null in a week closed before the questions existed
+            if ($questions !== null) {
+                $questions['paid']['items'] = $this->named($questions['paid']['items'], fn (int $id): ?string => $debts[$payments->get($id)?->debt_id ?? 0] ?? $payments->get($id)?->name);
+                $questions['caps']['items'] = $this->named($questions['caps']['items'], $ofCategory);
+                $questions['debt']['items'] = $this->named($questions['debt']['items'], fn (int $id): ?string => $debts[$id] ?? null);
             }
-            $week['questions'] = [
-                'paid' => $this->named($week['questions']['paid'], fn (int $id): ?string => $debts[$payments->get($id)?->debt_id ?? 0] ?? $payments->get($id)?->name),
-                'caps' => $this->named($week['questions']['caps'], fn (int $id): ?string => $categories[$id] ?? null),
-                'debt' => $this->named($week['questions']['debt'], fn (int $id): ?string => $debts[$id] ?? null),
-            ];
 
-            return $week;
+            return [...$week, 'questions' => $questions];
         }, $weeks);
     }
 
@@ -59,21 +59,19 @@ final class WeekLabels
      * @param  list<array<string, mixed>>  $weeks
      * @return list<int>
      */
-    private function ids(array $weeks, string $question): array
+    private function ids(array $weeks, string $path): array
     {
-        return collect($weeks)->flatMap(fn (array $week): array => array_column($week['questions'][$question]['items'] ?? [], 'id'))
+        return collect($weeks)->flatMap(fn (array $week): array => array_column(data_get($week, $path, []), 'id'))
             ->unique()->values()->all();
     }
 
     /**
-     * @param  array<string, mixed>  $answer
+     * @param  list<array<string, mixed>>  $items
      * @param  callable(int): ?string  $nameOf
-     * @return array<string, mixed>
+     * @return list<array<string, mixed>>
      */
-    private function named(array $answer, callable $nameOf): array
+    private function named(array $items, callable $nameOf): array
     {
-        $answer['items'] = array_map(fn (array $item): array => [...$item, 'name' => $nameOf((int) $item['id'])], $answer['items']);
-
-        return $answer;
+        return array_map(fn (array $item): array => [...$item, 'name' => $nameOf((int) $item['id'])], $items);
     }
 }
