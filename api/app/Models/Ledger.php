@@ -86,6 +86,12 @@ class Ledger extends Model
         return $this->hasMany(Benefit::class);
     }
 
+    /** @return HasMany<WishItem, $this> */
+    public function wishItems(): HasMany
+    {
+        return $this->hasMany(WishItem::class);
+    }
+
     /** @return HasMany<Transaction, $this> */
     public function transactions(): HasMany
     {

@@ -71,6 +71,13 @@ function PersonalPlan() {
             </ul>
           )}
       </Section>
+      <Section title="Lo quiero comprar" aside={<button className="link" type="button" onClick={() => navigate('/quiero')}>Ver lista</button>}>
+        <p className="empty">
+          {overview.wishes.length === 0
+            ? 'Lo que no tenías planeado espera 24 horas antes de comprarse.'
+            : `Tienes ${overview.wishes.length === 1 ? 'una compra' : `${overview.wishes.length} compras`} por decidir.`}
+        </p>
+      </Section>
       <ClosedWeeks />
     </>
   )

@@ -19,6 +19,7 @@ import { ReconcileSheet } from './ReconcileSheet'
 import { RecordSheet } from './RecordSheet'
 import { StatementSheet } from './StatementSheet'
 import { WeekSheet } from './WeekSheet'
+import { WishSheet } from './WishSheet'
 
 export function SheetHost() {
   const { sheet } = useUi()
@@ -28,7 +29,7 @@ export function SheetHost() {
 function content(request: SheetRequest): ReactNode {
   switch (request.kind) {
     case 'breakdown': return <BreakdownSheet />
-    case 'record': return <RecordSheet payment={request.payment} movement={request.movement} />
+    case 'record': return <RecordSheet payment={request.payment} movement={request.movement} wish={request.wish} />
     case 'afford': return <AffordSheet />
     case 'debtPayment': return <DebtPaymentSheet debtId={request.debtId} payment={request.payment} />
     case 'payday': return <PaydaySheet />
@@ -42,6 +43,7 @@ function content(request: SheetRequest): ReactNode {
     case 'envelope': return <EnvelopeSheet envelope={request.envelope} />
     case 'category': return <CategorySheet category={request.category} />
     case 'benefit': return <BenefitSheet benefit={request.benefit} />
+    case 'wish': return <WishSheet wish={request.wish} />
     case 'rate': return <RateSheet />
     case 'incomeTax': return <IncomeTaxSheet />
     case 'allocate': return <AllocateSheet />

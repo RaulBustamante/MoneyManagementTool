@@ -5,7 +5,8 @@ import { api } from '../lib/api'
 import { addDays } from '../lib/dates'
 import { formatMoney, moneyInput, parseMoney } from '../lib/money'
 import { expenseCategories, expenseEffect, moneyAccounts, plannedByDefault, spendingAccounts } from '../lib/rules'
-import type { Account, Commitment, Movement } from '../lib/types'
+import type { Account, Commitment, Movement, WishItem } from '../lib/types'
+import { isReady } from '../lib/wishes'
 import { useOverview } from '../state/ledger'
 import { useUi } from '../state/ui'
 import { useAction } from '../state/useAction'
@@ -16,19 +17,19 @@ const INSTALLMENTS = [3, 6, 9, 12, 15, 18, 24]
 const MAX_AGE_DAYS = 365
 
 /** MOV-01: an expense in three touches. The same sheet pays a commitment and fixes an expense. */
-export function RecordSheet({ payment, movement }: { payment?: Commitment; movement?: Movement }) {
+export function RecordSheet({ payment, movement, wish }: { payment?: Commitment; movement?: Movement; wish?: WishItem }) {
   const [mode, setMode] = useState<Mode>('expense')
-  const title = movement !== undefined ? 'Corregir gasto' : payment !== undefined ? `Pagar ${payment.name ?? ''}` : 'Registrar'
+  const title = movement !== undefined ? 'Corregir gasto' : payment !== undefined ? `Pagar ${payment.name ?? ''}` : wish !== undefined ? `Comprar ${wish.description}` : 'Registrar'
 
   return (
     <Sheet title={title}>
-      {movement === undefined && payment === undefined && (
+      {movement === undefined && payment === undefined && wish === undefined && (
         <Segmented<Mode>
           label="Qué vas a registrar" value={mode} onChange={setMode}
           options={[{ value: 'expense', label: 'Gasto' }, { value: 'income', label: 'Ingreso' }, { value: 'transfer', label: 'Entre cuentas' }]}
         />
       )}
-      {mode === 'expense' && <ExpenseForm payment={payment} movement={movement} />}
+      {mode === 'expense' && <ExpenseForm payment={payment} movement={movement} wish={wish} />}
       {mode === 'income' && <IncomeForm />}
       {mode === 'transfer' && <TransferForm />}
     </Sheet>
@@ -40,19 +41,22 @@ const accountOptions = (accounts: Account[]) => accounts.map((account) => ({
   label: account.type === 'credit_card' ? `${account.name} (crédito)` : `${account.name} · ${formatMoney(account.balance_cents, account.currency)}`,
 }))
 
-function ExpenseForm({ payment, movement }: { payment?: Commitment; movement?: Movement }) {
+/** Buying after the 24 hours is a decision, not an impulse (RN-13). */
+const hasThoughtItOver = (wish: WishItem | undefined) => wish !== undefined && isReady(wish, Date.now())
+
+function ExpenseForm({ payment, movement, wish }: { payment?: Commitment; movement?: Movement; wish?: WishItem }) {
   const { overview, url } = useOverview()
   const { open } = useUi()
   const { run, busy, error } = useAction()
   const categories = expenseCategories(overview)
   const accounts = spendingAccounts(overview)
 
-  const [amount, setAmount] = useState(moneyInput(movement?.original?.cents ?? movement?.amount_cents ?? payment?.remaining_cents))
-  const [categoryId, setCategoryId] = useState<number | null>(movement?.category?.id ?? payment?.category_id ?? null)
+  const [amount, setAmount] = useState(moneyInput(movement?.original?.cents ?? movement?.amount_cents ?? payment?.remaining_cents ?? wish?.amount_cents))
+  const [categoryId, setCategoryId] = useState<number | null>(movement?.category?.id ?? payment?.category_id ?? wish?.category_id ?? null)
   const [chosenAccount, setChosenAccount] = useState<number | null>(movement?.account?.id ?? null)
-  const [chosenPlanned, setChosenPlanned] = useState<boolean | null>(movement?.planned ?? (payment === undefined ? null : true))
+  const [chosenPlanned, setChosenPlanned] = useState<boolean | null>(movement?.planned ?? (payment === undefined && !hasThoughtItOver(wish) ? null : true))
   const [date, setDate] = useState(movement?.occurred_on ?? overview.today)
-  const [note, setNote] = useState(movement?.note ?? '')
+  const [note, setNote] = useState(movement?.note ?? wish?.description ?? '')
   const [months, setMonths] = useState(0)
   const [envelopeId, setEnvelopeId] = useState(0)
 
@@ -78,18 +82,19 @@ function ExpenseForm({ payment, movement }: { payment?: Commitment; movement?: M
       ...(canSplit && months > 0 ? { installment_months: months } : {}),
       ...(payment === undefined ? {} : { scheduled_payment_id: payment.id }),
       ...(envelopeId === 0 ? {} : { envelope_id: envelopeId }),
+      ...(wish === undefined ? {} : { wish_item_id: wish.id }),
     }
     return movement === undefined ? api('POST', `${url}/expenses`, body) : api('PUT', `${url}/expenses/${movement.id}`, body)
   })
 
   return (
     <Form onSubmit={() => void save()}>
-      <AmountField value={amount} onChange={setAmount} currency={account?.currency} autoFocus={payment === undefined} />
+      <AmountField value={amount} onChange={setAmount} currency={account?.currency} autoFocus={payment === undefined && wish === undefined} />
       <Chips
         label="Categoría" value={categoryId} options={categories.map((item) => ({ value: item.id, label: item.name }))}
         onChange={(id) => {
           setCategoryId(id)
-          if (movement === undefined && payment === undefined) setChosenPlanned(null)
+          if (movement === undefined && payment === undefined && wish === undefined) setChosenPlanned(null)
         }}
       />
       <div>

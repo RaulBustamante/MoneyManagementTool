@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\RecordController;
 use App\Http\Controllers\Api\ScheduledPaymentController;
 use App\Http\Controllers\Api\TransactionController;
 use App\Http\Controllers\Api\TransferController;
+use App\Http\Controllers\Api\WishItemController;
 use Illuminate\Support\Facades\Route;
 
 // Session auth for the first-party PWA (Sanctum), plus the second factor when it is required (D-06).
@@ -82,6 +83,10 @@ Route::middleware(['auth:sanctum', 'two-factor.confirmed', 'throttle:api'])->gro
         Route::get('/cycle-closes', [CycleCloseController::class, 'index']);
         Route::get('/cycle-closes/pending', [CycleCloseController::class, 'pending']);
         Route::post('/cycle-closes', [CycleCloseController::class, 'store']);
+
+        Route::get('/wish-items', [WishItemController::class, 'index']);
+        Route::post('/wish-items', [WishItemController::class, 'store']);
+        Route::post('/wish-items/{wishItem}/decide', [WishItemController::class, 'decide']);
 
         Route::post('/benefits', [BenefitController::class, 'store']);
         Route::post('/benefits/{benefit}/receive', [BenefitController::class, 'receive']);

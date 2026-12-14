@@ -5,6 +5,7 @@ use App\Enums\EnvelopeType;
 use App\Models\Benefit;
 use App\Models\CardStatement;
 use App\Models\Transaction;
+use App\Models\WishItem;
 use App\Services\Cards\StatementData;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -32,6 +33,7 @@ beforeEach(function () {
         'scheduledPayment' => $this->ana->scheduled(65000, '2026-12-16')->id,
         'envelope' => $this->ana->envelope('Viaje', EnvelopeType::Goal, 10000)->id,
         'benefit' => Benefit::create(['ledger_id' => $this->ana->personal->id, 'type' => 'ptu', 'expected_cents' => 100, 'expected_on' => '2026-12-20'])->id,
+        'wishItem' => WishItem::create(['ledger_id' => $this->ana->personal->id, 'description' => 'Audífonos', 'amount_cents' => 100])->id,
     ];
     $this->routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($r) => str_starts_with($r->uri(), 'api/') && str_contains($r->uri(), '{'));
 });
@@ -63,7 +65,7 @@ it('refuses ids of another person inside the body', function () {
     $api = signInWithSecondFactor($this->beto->user);
     $own = ['account_id' => $this->beto->checking->id, 'category_id' => $this->beto->category('Cenas')->id, 'amount_cents' => 100, 'client_uuid' => (string) Str::uuid()];
 
-    foreach (['account_id' => 'account', 'category_id' => 'category', 'scheduled_payment_id' => 'scheduledPayment', 'envelope_id' => 'envelope'] as $field => $record) {
+    foreach (['account_id' => 'account', 'category_id' => 'category', 'scheduled_payment_id' => 'scheduledPayment', 'envelope_id' => 'envelope', 'wish_item_id' => 'wishItem'] as $field => $record) {
         $api->postJson("$url/expenses", [...$own, $field => $this->ids[$record]])->assertUnprocessable()->assertJsonValidationErrors($field);
     }
     $api->postJson("$url/transfers", ['from_account_id' => $this->beto->checking->id, 'to_account_id' => $this->ids['account'], 'amount_cents' => 100, 'client_uuid' => (string) Str::uuid()])

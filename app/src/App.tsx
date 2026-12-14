@@ -15,6 +15,7 @@ import { Snapshot } from './screens/Snapshot'
 import { isSnapshotPostponed } from './screens/snapshotLater'
 import { Today } from './screens/Today'
 import { WeekClose } from './screens/WeekClose'
+import { Wishes } from './screens/Wishes'
 import { SheetHost } from './sheets/SheetHost'
 import { LedgerProvider } from './state/LedgerProvider'
 import { SessionProvider } from './state/SessionProvider'
@@ -68,13 +69,14 @@ function Shell() {
   )
 }
 
-const SCREENS = /^\/(hoy|movimientos|compromisos|plan|ajustes|foto|cierre|deudas\/\d+)$/
+const SCREENS = /^\/(hoy|movimientos|compromisos|plan|ajustes|foto|cierre|quiero|deudas\/\d+)$/
 
 function Screen({ path }: { path: string }) {
   if (path === '/movimientos') return <Movements />
   if (path === '/compromisos') return <Commitments />
   if (path === '/plan') return <Plan />
   if (path === '/ajustes') return <Settings />
+  if (path === '/quiero') return <Wishes />
   if (path.startsWith('/deudas/')) return <DebtScreen key={path} id={Number(path.split('/')[2])} />
   return <Today />
 }

@@ -5,6 +5,7 @@ import { LevelPanel } from '../../components/LevelPanel'
 import { Money } from '../../components/Money'
 import { Section } from '../../components/ScreenHead'
 import { CommitmentRow, Row, RowText } from '../../components/rows'
+import { WishRow } from '../../components/WishRow'
 import { isWaiting } from '../../lib/allocation'
 import { capitalize, dayAndMonth, daysBetween, longDate, weekdayName } from '../../lib/dates'
 import { BENEFIT_TYPES } from '../../lib/labels'
@@ -17,6 +18,8 @@ import { useUi } from '../../state/ui'
 import { useOpenCommitment } from '../../state/useOpenCommitment'
 import { Breakdown } from './Breakdown'
 import { Hero } from './Hero'
+
+const MAX_WISHES = 3
 
 export function PersonalToday() {
   const { overview } = useOverview()
@@ -63,6 +66,11 @@ export function PersonalToday() {
         </section>
       )}
       <DueUntilPayday />
+      {overview.wishes.length > 0 && (
+        <Section title="Lo quiero comprar" aside={<button className="link" type="button" onClick={() => navigate('/quiero')}>Ver lista</button>}>
+          <ul className="rows">{overview.wishes.slice(0, MAX_WISHES).map((wish) => <WishRow key={wish.id} wish={wish} />)}</ul>
+        </Section>
+      )}
       <Incoming />
     </>
   )

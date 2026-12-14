@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Envelope;
 use App\Models\ScheduledPayment;
+use App\Models\WishItem;
 use App\Services\Transactions\ExpenseData;
 
 /**
@@ -24,6 +25,7 @@ final class ExpenseRequest extends PersonalLedgerRequest
             'installment_months' => ['nullable', 'integer', 'min:2', 'max:60', 'prohibits:scheduled_payment_id,envelope_id'],
             'scheduled_payment_id' => ['nullable', $this->own('scheduled_payments')],
             'envelope_id' => ['nullable', $this->own('envelopes')],
+            'wish_item_id' => ['nullable', 'prohibits:scheduled_payment_id', $this->own('wish_items')],
         ];
     }
 
@@ -46,6 +48,12 @@ final class ExpenseRequest extends PersonalLedgerRequest
         return $this->input('scheduled_payment_id') === null
             ? null
             : $this->ledger()->scheduledPayments()->findOrFail($this->integer('scheduled_payment_id'));
+    }
+
+    /** What the person was thinking about buying, when this expense is the answer (ALC-03). */
+    public function wishItem(): ?WishItem
+    {
+        return $this->input('wish_item_id') === null ? null : $this->ledger()->wishItems()->findOrFail($this->integer('wish_item_id'));
     }
 
     public function envelope(): ?Envelope

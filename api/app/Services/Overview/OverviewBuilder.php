@@ -14,6 +14,7 @@ use App\Services\Cycles\PayCycleService;
 use App\Services\FreeMoney\FreeMoney;
 use App\Services\FreeMoney\FreeMoneyCalculator;
 use App\Services\Plan\PlanBoard;
+use App\Services\Wishes\WishListService;
 use Carbon\CarbonImmutable;
 
 /**
@@ -32,6 +33,7 @@ final class OverviewBuilder
         private readonly CommitmentBoard $_board,
         private readonly CycleCloseService $_closes,
         private readonly PlanBoard $_plan,
+        private readonly WishListService $_wishes,
     ) {}
 
     /**
@@ -67,6 +69,7 @@ final class OverviewBuilder
             'debts' => $debts,
             'agenda' => $this->_board->agenda($ledger, $debts, $today),
             'benefits' => $personal ? $this->_board->benefits($ledger) : [],
+            'wishes' => $personal ? $this->_wishes->pending($ledger) : [],
             'fx' => $this->_catalog->rates($ledger, $accounts, $today),
             'spending' => $this->_spending->totals($ledger->id, $cycle->startedOn, $today->toDateString()),
             ...$this->_plan->build($ledger, $free, $accounts, $balances, $today),

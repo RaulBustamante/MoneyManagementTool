@@ -67,6 +67,13 @@ export function dueText(due: Day, today: Day): string {
   return days <= 6 ? `vence el ${dayName(due)}` : `vence el ${dayAndMonth(due)}`
 }
 
+/** The calendar day, where the person is, of a moment in time sent by the server. */
+export function dayOfMoment(moment: string): Day {
+  const date = new Date(moment)
+  const two = (part: number) => String(part).padStart(2, '0')
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
+}
+
 export function weekdayName(isoWeekday: number): string {
   return WEEKDAYS[isoWeekday % 7]
 }

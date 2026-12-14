@@ -7,6 +7,7 @@ use App\Http\Requests\ExpenseRequest;
 use App\Models\Ledger;
 use App\Models\Transaction;
 use App\Services\Transactions\ExpenseService;
+use App\Services\Wishes\WishListService;
 use Illuminate\Http\JsonResponse;
 
 final class ExpenseController extends Controller
@@ -15,9 +16,12 @@ final class ExpenseController extends Controller
         private readonly ExpenseService $_expenses,
     ) {}
 
-    public function store(ExpenseRequest $request, Ledger $ledger): JsonResponse
+    public function store(ExpenseRequest $request, Ledger $ledger, WishListService $wishes): JsonResponse
     {
-        $expense = $this->_expenses->record($ledger, $request->expense(), $request->today(), $request->payment(), $request->envelope());
+        $wish = $request->wishItem();
+        $expense = $wish === null
+            ? $this->_expenses->record($ledger, $request->expense(), $request->today(), $request->payment(), $request->envelope())
+            : $wishes->buy($ledger, $wish, $request->expense(), $request->today(), $request->envelope());
 
         return $this->created($expense->id);
     }

@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { AmountField, Chips, Form, SelectRow } from '../components/form'
+import { AmountField, Chips, Form, SelectRow, TextRow } from '../components/form'
 import { Sheet } from '../components/Sheet'
 import { api } from '../lib/api'
 import { dayName } from '../lib/dates'
 import { formatMoney, parseMoney } from '../lib/money'
 import { canAfford, expenseCategories, plannedByDefault, spendingAccounts } from '../lib/rules'
 import type { Category, Free } from '../lib/types'
+import { THINK_IT_OVER } from '../lib/wishes'
 import { useOverview } from '../state/ledger'
 import { useAction, whatIsLeft } from '../state/useAction'
 
@@ -26,6 +27,9 @@ function Afford({ free }: { free: Free }) {
   const [chosenAccount, setChosenAccount] = useState<number | null>(null)
   const [envelopeId, setEnvelopeId] = useState<number | null>((envelopes.find((envelope) => envelope.type === 'debt_extra') ?? envelopes[0])?.id ?? null)
 
+  const [isThinking, setThinking] = useState(false)
+  const [name, setName] = useState('')
+
   const category = categories.find((candidate) => candidate.id === categoryId) ?? null
   const account = accounts.find((candidate) => candidate.id === (chosenAccount ?? category?.last_account_id)) ?? accounts[0] ?? null
   const envelope = envelopes.find((candidate) => candidate.id === envelopeId) ?? null
@@ -44,6 +48,22 @@ function Afford({ free }: { free: Free }) {
       : `Apartaste ${formatMoney(aside)} en "${envelope?.name}". ${whatIsLeft(next).replace('Listo. ', '')}`
   ))
 
+  // ALC-02: the pause needs to know what it is about, so the list makes sense tomorrow.
+  const think = () => run((key) => api('POST', `${url}/wish-items`, { description: name.trim(), amount_cents: cents, category_id: categoryId }, key), () => THINK_IT_OVER)
+  if (isThinking) {
+    return (
+      <Form onSubmit={() => void (name.trim() !== '' && think())}>
+        <p className="screen-lead" style={{ marginTop: 0 }}>Mañana a esta hora decides si todavía quieres gastar <strong className="num">{formatMoney(cents)}</strong>. Mientras, no cambia nada.</p>
+        <div><TextRow label="Qué es" value={name} onChange={setName} placeholder="Tenis, audífonos, un curso" maxLength={80} /></div>
+        <div className="submit choice-list">
+          {error !== null && <p className="form-error" role="alert">{error}</p>}
+          <button className="btn btn-primary btn-block" type="submit" disabled={busy || name.trim() === ''}>Pensarlo 24 horas</button>
+          <button className="btn btn-plain btn-block" type="button" disabled={busy} onClick={() => setThinking(false)}>Atrás</button>
+        </div>
+      </Form>
+    )
+  }
+
   return (
     <Form onSubmit={() => void (cents > 0 && freeAfter >= 0 && buy())}>
       <AmountField value={amount} onChange={setAmount} label="Cuánto cuesta, en pesos" />
@@ -56,6 +76,7 @@ function Afford({ free }: { free: Free }) {
       <div className="submit choice-list">
         {error !== null && <p className="form-error" role="alert">{error}</p>}
         <button className="btn btn-primary btn-block" type="submit" disabled={busy || cents === 0 || freeAfter < 0 || account === null || category === null}>Lo compro</button>
+        <button className="btn btn-secondary btn-block" type="button" disabled={busy || cents === 0} onClick={() => setThinking(true)}>Lo pienso 24 horas</button>
         <button className="btn btn-secondary btn-block" type="button" disabled={busy || aside === 0 || envelope === null} onClick={() => void setAside()}>
           {envelope === null || envelope.type === 'debt_extra' ? 'Mejor lo aparto para mi deuda' : `Mejor lo aparto en "${envelope.name}"`}
         </button>

@@ -213,6 +213,19 @@ export interface Benefit {
   expected_on: Day
 }
 
+/** ALC-03: something to buy that was given 24 hours. */
+export interface WishItem {
+  id: number
+  description: string
+  amount_cents: number
+  currency: string
+  category_id: number | null
+  /** When the pause ends, as a moment in time. */
+  decide_after: string | null
+  decision: 'bought' | 'discarded' | 'set_aside' | null
+  decided_at: string | null
+}
+
 export interface FxQuote {
   currency: string
   rate: string | null
@@ -312,6 +325,7 @@ export interface Overview {
   debts: Debt[]
   agenda: Commitment[]
   benefits: Benefit[]
+  wishes: WishItem[]
   fx: FxQuote[]
   spending: { total_cents: number; unplanned_cents: number }
   indicators: Indicators | null
