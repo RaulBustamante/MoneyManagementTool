@@ -244,6 +244,17 @@ export interface Indicators {
   savings_percent: number | null
 }
 
+/** NIV-01: worked out by the server; `recover` is a level reached before whose criterion was lost. */
+export interface Level {
+  current: number
+  reached_on: Day | null
+  closes: number
+  closes_goal: number
+  reserve_goal_cents: number | null
+  expensive: { cents: number; items: { id: number; cents: number }[]; unknown: number[] }
+  recover: number | null
+}
+
 export interface Overview {
   today: Day
   ledger: Ledger & { setup_step: number; setup_completed: boolean }
@@ -261,6 +272,7 @@ export interface Overview {
   fx: FxQuote[]
   spending: { total_cents: number; unplanned_cents: number }
   indicators: Indicators | null
+  level: Level | null
   business: Business | null
 }
 

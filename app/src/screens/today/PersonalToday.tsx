@@ -1,5 +1,7 @@
 import { CapLine, EnvelopeLine } from '../../components/Budget'
 import { Columns } from '../../components/Columns'
+import { Icon } from '../../components/Icon'
+import { LevelPanel } from '../../components/LevelPanel'
 import { Money } from '../../components/Money'
 import { Section } from '../../components/ScreenHead'
 import { CommitmentRow, Row, RowText } from '../../components/rows'
@@ -63,6 +65,9 @@ export function PersonalToday() {
           <h2 className="panel-title">Cómo salió</h2>
           <Breakdown free={overview.free} />
         </section>
+      )}
+      {overview.ledger.setup_completed && (
+        <LevelPanel><button className="hero-link" type="button" onClick={() => navigate('/plan')}>Ver tu plan<Icon name="chevronRight" small /></button></LevelPanel>
       )}
       <ThisWeek />
       <ToConfirm />

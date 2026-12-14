@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Models\Ledger;
 use App\Models\Transaction;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -27,6 +28,12 @@ final class WeekFlow
     public function overview(string $key): mixed
     {
         return $this->_api->getJson("{$this->url}/overview")->assertOk()->json("data.{$key}");
+    }
+
+    /** @return array<string, mixed> */
+    public function overviewOf(Ledger $ledger): array
+    {
+        return $this->_api->getJson("/api/ledgers/{$ledger->id}/overview")->assertOk()->json('data');
     }
 
     /** @return array<string, mixed>|null */

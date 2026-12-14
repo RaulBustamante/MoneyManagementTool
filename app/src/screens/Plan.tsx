@@ -13,7 +13,7 @@ import { useOverview } from '../state/ledger'
 import { useUi } from '../state/ui'
 import { useRemote } from '../state/useRemote'
 import { Indicators } from './Indicators'
-import { LEVELS } from './levels'
+import { Levels } from './Levels'
 
 export function Plan() {
   const { overview } = useOverview()
@@ -112,23 +112,6 @@ function EssentialLine({ category, onClick }: { category: Category; onClick: () 
       value={budget === null ? 'Sin monto' : <>Llevas <strong className="num">{formatMoney(category.spent_cents)}</strong> de {formatMoney(budget)}</>}
       meter={budget === null ? undefined : <Meter value={category.spent_cents} total={budget} over={category.spent_cents > budget} label={`Gastado de ${category.name}`} />}
     />
-  )
-}
-
-/** The staircase of docs/METODO.md. Which level one is on arrives with the weekly closing (NIV-01). */
-function Levels() {
-  return (
-    <Section title="Los 8 niveles">
-      <p className="fine-print" style={{ margin: '0 0 8px' }}>El camino completo. Tu nivel se empieza a medir con tu primer cierre del jueves.</p>
-      <ol className="levels">
-        {LEVELS.map((level, index) => (
-          <li className="level" key={level.name}>
-            <span className="level-index" aria-hidden="true">{index + 1}</span>
-            <div><p className="level-name">{level.name}</p><p className="level-exit">{level.exit}</p></div>
-          </li>
-        ))}
-      </ol>
-    </Section>
   )
 }
 

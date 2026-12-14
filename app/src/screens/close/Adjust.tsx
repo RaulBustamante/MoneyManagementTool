@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { Chips, Form, Segmented, Submit } from '../../components/form'
+import { LevelPanel } from '../../components/LevelPanel'
 import { api } from '../../lib/api'
 import { adjustmentIdeas } from '../../lib/close'
 import type { EndedWeek, WeekReview } from '../../lib/types'
@@ -38,6 +39,7 @@ export function Adjust({ week, review, onDone }: { week: EndedWeek; review: Week
         <input id={inputId} className="text-input" type="text" autoComplete="off" maxLength={140} placeholder={ideas[0]} value={text} onChange={(event) => setText(event.target.value)} />
       </div>
       <Chips label="Ideas para ajustar" value={text} onChange={setText} options={ideas.map((idea) => ({ value: idea, label: idea }))} />
+      <LevelPanel />
       <p className="fine-print">Al cerrar, las cifras de esta semana ya no cambian. Si después corriges algo, el cambio aparece en el siguiente cierre.</p>
       <Submit busy={busy} busyText="Cerrando…" error={error}>Cerrar la semana {week.iso_week}</Submit>
     </Form>

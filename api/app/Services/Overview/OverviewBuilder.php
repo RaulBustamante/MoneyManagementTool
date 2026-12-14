@@ -13,7 +13,7 @@ use App\Services\Cycles\CycleWindow;
 use App\Services\Cycles\PayCycleService;
 use App\Services\FreeMoney\FreeMoney;
 use App\Services\FreeMoney\FreeMoneyCalculator;
-use App\Services\Plan\IndicatorService;
+use App\Services\Plan\PlanBoard;
 use Carbon\CarbonImmutable;
 
 /**
@@ -31,7 +31,7 @@ final class OverviewBuilder
         private readonly LedgerCatalog $_catalog,
         private readonly CommitmentBoard $_board,
         private readonly CycleCloseService $_closes,
-        private readonly IndicatorService $_indicators,
+        private readonly PlanBoard $_plan,
     ) {}
 
     /**
@@ -69,7 +69,7 @@ final class OverviewBuilder
             'benefits' => $personal ? $this->_board->benefits($ledger) : [],
             'fx' => $this->_catalog->rates($ledger, $accounts, $today),
             'spending' => $this->_spending->totals($ledger->id, $cycle->startedOn, $today->toDateString()),
-            'indicators' => $personal ? $this->_indicators->build($ledger, $accounts, $balances, $today) : null,
+            ...$this->_plan->build($ledger, $accounts, $balances, $today),
             'business' => $personal ? null : $this->_business->build($ledger, $balances, $today),
         ];
     }

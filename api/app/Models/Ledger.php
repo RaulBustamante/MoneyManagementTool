@@ -11,13 +11,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['user_id', 'type', 'name', 'base_currency', 'setup_step', 'setup_completed_at', 'income_tax_bp'])]
+#[Fillable(['user_id', 'type', 'name', 'base_currency', 'setup_step', 'setup_completed_at', 'income_tax_bp', 'level', 'level_reached_on'])]
 class Ledger extends Model
 {
     use SoftDeletes;
 
     /** Same defaults as the columns, so a new model knows them before it is reloaded. */
-    protected $attributes = ['base_currency' => 'MXN', 'setup_step' => 0, 'income_tax_bp' => 100];
+    protected $attributes = ['base_currency' => 'MXN', 'setup_step' => 0, 'income_tax_bp' => 100, 'level' => 1];
 
     protected static function booted(): void
     {
@@ -31,6 +31,8 @@ class Ledger extends Model
             'setup_step' => 'integer',
             'setup_completed_at' => 'datetime',
             'income_tax_bp' => 'integer',
+            'level' => 'integer',
+            'level_reached_on' => 'date',
         ];
     }
 
