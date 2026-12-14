@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Contracts\FxRateProvider;
+use App\Contracts\PushGateway;
 use App\Services\Fx\ManualFxRateProvider;
+use App\Services\Notices\WebPushGateway;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -17,6 +19,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Manual rates in delivery 1; Banxico FIX replaces this binding in phase 2 (D-17).
         $this->app->bind(FxRateProvider::class, ManualFxRateProvider::class);
+        $this->app->singleton(PushGateway::class, fn (): PushGateway => new WebPushGateway(config('solvencia.push')));
     }
 
     public function boot(): void

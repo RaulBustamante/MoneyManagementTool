@@ -19,6 +19,16 @@ return [
         4 => ['debt_extra' => 0, 'reserve_transfer' => 6000, 'weekly_cap' => 1500, 'charity' => 1000, 'keep_free' => 1500],
     ],
 
+    // Web Push (D-09). Without keys the app works the same and does not offer notices; solvencia:push-keys creates them.
+    'push' => [
+        'subject' => env('APP_URL'),
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+    ],
+    'notices' => [
+        'email' => (bool) env('SOLVENCIA_NOTICES_BY_EMAIL', false), // needs an outgoing mail account (AVI-05)
+    ],
+
     'personal_categories' => [
         ['name' => 'Súper', 'essential' => true],
         ['name' => 'Gasolina', 'essential' => true],

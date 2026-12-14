@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api, ApiError, handleSignedOut, refreshCsrf } from '../lib/api'
+import { disconnectDevice } from '../lib/push'
 import type { Me } from '../lib/types'
 import { SessionContext, type Session, type SessionActions } from './session'
 
@@ -61,6 +62,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       await enter(form.password)
     },
     signOut: async () => {
+      await disconnectDevice().catch(() => null) // the notices of one person do not reach the next one
       await api('POST', '/logout').catch(() => null)
       setSession({ status: 'guest' })
     },

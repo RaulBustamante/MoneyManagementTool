@@ -63,6 +63,7 @@ return [
         'creditor' => 'el acreedor',
         'currency' => 'la moneda',
         'cut_on' => 'la fecha de corte',
+        'daily_reminder_at' => 'la hora',
         'decision' => 'tu decisión',
         'description' => 'qué es',
         'destination' => 'el destino',

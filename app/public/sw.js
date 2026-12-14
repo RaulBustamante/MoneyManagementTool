@@ -1,6 +1,7 @@
 /**
  * Offline shell (D-01): the app opens without a network, but nothing about money is ever stored here.
  * Pages go to the network first so a deploy is seen at once; hashed assets never change.
+ * It also shows the notices of the server and opens their screen (D-09).
  */
 const CACHE = 'solvencia-shell-v1'
 const PAGE = '/index.html'
@@ -30,6 +31,37 @@ self.addEventListener('fetch', (event) => {
   }
   // Anything else, the API included, goes straight to the network.
 })
+
+self.addEventListener('push', (event) => {
+  const notice = read(event.data)
+  // iPhone takes the permission away from an app that receives a notice and does not show it.
+  event.waitUntil(self.registration.showNotification(notice.title, {
+    body: notice.body, tag: notice.tag, lang: 'es-MX', icon: '/icons/icon-192.png', data: { path: notice.path },
+  }))
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil(openScreen(event.notification.data?.path))
+})
+
+function read(data) {
+  const fallback = { title: 'Solvencia', body: 'Tienes algo pendiente.', path: '/hoy', tag: 'solvencia' }
+  try {
+    return { ...fallback, ...data?.json() }
+  } catch {
+    return fallback
+  }
+}
+
+/** In the window that is already open, if there is one. Only screens of this app. */
+async function openScreen(path) {
+  const screen = typeof path === 'string' && /^\/[a-z]/.test(path) ? path : '/hoy'
+  const [open] = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+  if (open === undefined) return self.clients.openWindow(screen)
+  open.postMessage({ type: 'open', path: screen })
+  return open.focus()
+}
 
 /** The page and the files it names, so the first visit is enough to open offline later. */
 async function storeShell() {

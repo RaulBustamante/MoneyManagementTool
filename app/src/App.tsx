@@ -22,6 +22,7 @@ import { SessionProvider } from './state/SessionProvider'
 import { UiProvider } from './state/UiProvider'
 import { useLedgerState } from './state/ledger'
 import { useSession } from './state/session'
+import { useNoticeLinks } from './state/useNoticeLinks'
 
 export default function App() {
   return <SessionProvider><Gate /></SessionProvider>
@@ -43,6 +44,7 @@ function Shell() {
   const { overview, failure, refresh } = useLedgerState()
   const path = usePath()
   const isPhone = useScreenSize() === 'phone'
+  useNoticeLinks()
   const isFirstTime = overview !== null && overview.ledger.type === 'personal' && !overview.ledger.setup_completed
 
   // First use: nothing to look at yet, so the Foto de hoy opens by itself (ONB-01).

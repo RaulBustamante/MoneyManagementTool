@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Columns } from '../components/Columns'
 import { Segmented } from '../components/form'
 import { Money } from '../components/Money'
+import { NoticesSection } from '../components/NoticesSection'
 import { ScreenHead, Section } from '../components/ScreenHead'
 import { Row, RowText } from '../components/rows'
 import { dayName, weekdayName } from '../lib/dates'
@@ -56,6 +57,8 @@ export function Settings() {
   )
   const side = (
     <>
+      <NoticesSection />
+
       <Section title="Dólar">
         <ul className="rows">
           <Row onClick={() => open({ kind: 'rate' })}>

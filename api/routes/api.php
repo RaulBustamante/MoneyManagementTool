@@ -16,9 +16,11 @@ use App\Http\Controllers\Api\FxRateController;
 use App\Http\Controllers\Api\IncomeController;
 use App\Http\Controllers\Api\LedgerController;
 use App\Http\Controllers\Api\MeController;
+use App\Http\Controllers\Api\NoticeController;
 use App\Http\Controllers\Api\OverviewController;
 use App\Http\Controllers\Api\OwnerTransferController;
 use App\Http\Controllers\Api\PayController;
+use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\Api\RecordController;
 use App\Http\Controllers\Api\ScheduledPaymentController;
 use App\Http\Controllers\Api\TransactionController;
@@ -36,6 +38,12 @@ Route::middleware(['auth:sanctum', 'two-factor.confirmed', 'throttle:api'])->gro
     Route::get('/scheduled-payments/{scheduledPayment}', [RecordController::class, 'scheduledPayment']);
     Route::get('/envelopes/{envelope}', [RecordController::class, 'envelope']);
     Route::post('/fx-rates', [FxRateController::class, 'store']);
+
+    Route::get('/notices', [NoticeController::class, 'show']);
+    Route::patch('/notices', [NoticeController::class, 'update']);
+    Route::post('/notices/sample', [NoticeController::class, 'sample'])->middleware('throttle:6,1,notices');
+    Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store']);
+    Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy']);
 
     // Everything below belongs to one ledger: its owner is checked once here and scoped bindings make
     // sure every child id is part of that same ledger (NFR-05, TC-033).
