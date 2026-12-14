@@ -208,10 +208,12 @@ it('sends a sample on demand and says whether it arrived', function () {
     expect($this->push->titles())->toBe(['Así llegan tus avisos']);
 });
 
-it('does not offer notices without keys, and never shows the private one', function () {
+it('does not offer notices without keys', function () {
     $this->app->instance(PushGateway::class, new WebPushGateway(['subject' => null, 'public_key' => null, 'private_key' => null]));
     ($this->api)()->getJson('/api/notices')->assertOk()->assertJsonPath('data.push_key', null);
+});
 
+it('gives the app the public key and never the private one', function () {
     $keys = VAPID::createVapidKeys();
     config(['solvencia.push' => ['subject' => 'https://example.com', 'public_key' => $keys['publicKey'], 'private_key' => $keys['privateKey']]]);
     $this->app->instance(PushGateway::class, new WebPushGateway(config('solvencia.push')));
