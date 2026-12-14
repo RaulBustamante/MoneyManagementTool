@@ -52,7 +52,9 @@ jobs:
       - run: cp .env.example .env && php artisan key:generate
       # Migrations and tests must pass on the server engine before any deploy (D-14).
       - run: php artisan migrate --force
-      - run: vendor/bin/pest
+      - run: vendor/bin/pest --log-junit junit.xml
+      - if: failure()
+        run: php ../.github/scripts/annotate-failures.php junit.xml
 
   app:
     name: PWA (Node 26)
