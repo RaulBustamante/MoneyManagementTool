@@ -95,8 +95,9 @@ export function MoneyRow({ label, hint, value, onChange, placeholder = '$0' }: R
           setEditing(true)
         }}
         onClick={() => {
-          // The click that gives the focus also moves the caret; the next ones are to correct a digit.
-          if (isFresh.current) field.current?.select()
+          // The click that gives the focus also moves the caret, and Safari moves it again after this event.
+          // The next clicks are to correct a digit.
+          if (isFresh.current) window.setTimeout(() => field.current?.select(), 0)
           isFresh.current = false
         }}
         onBlur={() => setEditing(false)}
