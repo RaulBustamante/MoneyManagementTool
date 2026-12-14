@@ -28,7 +28,7 @@ test('opens without a network and sends once what was recorded', async ({ page, 
 
   await context.setOffline(false)
   await expect(page.getByRole('heading', { name: 'Por enviar' })).toBeHidden({ timeout: 45_000 })
-  await expect(page.getByText(/^Sin conexión/)).toBeHidden()
+  await expect(page.getByText(/^Sin conexión/)).toHaveCount(0)
   await visit(page, 'Hoy')
   await expect(figure(page)).toHaveText('$2,745')
 

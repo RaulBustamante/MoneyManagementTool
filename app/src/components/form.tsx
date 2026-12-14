@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { formatMoney, parseMoney } from '../lib/money'
 
 /** Form pieces of the sheets: one look, native controls, labels always tied to their input. */
@@ -75,11 +75,36 @@ export function MoneyRow({ label, hint, value, onChange, placeholder = '$0' }: R
   placeholder?: string
 }) {
   const id = useId()
+  const field = useRef<HTMLInputElement>(null)
+  const isFresh = useRef(false)
   const [isEditing, setEditing] = useState(false)
   const cents = parseMoney(value)
+
+  // On the way in "$1,600" becomes "1600" and the caret would stay beside it: what is typed replaces it.
+  useLayoutEffect(() => {
+    if (isEditing) field.current?.select()
+  }, [isEditing])
+
   return (
     <Row label={label} hint={hint} id={id}>
-      <input id={id} className="num" inputMode="decimal" autoComplete="off" value={isEditing || cents === null ? value : formatMoney(cents)} placeholder={placeholder} onFocus={() => setEditing(true)} onBlur={() => setEditing(false)} onChange={(event) => onChange(event.target.value)} />
+      <input
+        ref={field} id={id} className="num" inputMode="decimal" autoComplete="off" placeholder={placeholder}
+        value={isEditing || cents === null ? value : formatMoney(cents)}
+        onFocus={() => {
+          isFresh.current = true
+          setEditing(true)
+        }}
+        onClick={() => {
+          // The click that gives the focus also moves the caret; the next ones are to correct a digit.
+          if (isFresh.current) field.current?.select()
+          isFresh.current = false
+        }}
+        onBlur={() => setEditing(false)}
+        onChange={(event) => {
+          isFresh.current = false
+          onChange(event.target.value)
+        }}
+      />
     </Row>
   )
 }

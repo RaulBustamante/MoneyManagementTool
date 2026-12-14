@@ -17,6 +17,7 @@ export function Reconcile({ onDone }: { onDone: () => void }) {
   const [reasons, setReasons] = useState<Record<number, string>>({})
   const rows = bankRows(overview.accounts, typed)
   const off = rows.filter((row) => row.difference !== 0).length
+  const isMissing = rows.some((row) => row.cents === null)
 
   const confirm = async () => {
     const ok = await run(async () => {
@@ -57,8 +58,8 @@ export function Reconcile({ onDone }: { onDone: () => void }) {
             <button className="btn btn-secondary" type="button" onClick={() => open({ kind: 'record' })}>Registrar lo que faltó</button>
           </div>
         )}
-        <Submit busy={busy} error={error} disabled={rows.some((row) => row.cents === null)}>
-          {off === 0 ? 'Todo coincide, seguir' : off === 1 ? 'Registrar el ajuste y seguir' : 'Registrar los ajustes y seguir'}
+        <Submit busy={busy} error={error} disabled={isMissing}>
+          {isMissing ? 'Escribe cada saldo para seguir' : off === 0 ? 'Todo coincide, seguir' : off === 1 ? 'Registrar el ajuste y seguir' : 'Registrar los ajustes y seguir'}
         </Submit>
       </Form>
     </>

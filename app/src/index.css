@@ -568,6 +568,7 @@ button {
 
 .budget-line {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--s3);
   margin-bottom: var(--s2);
@@ -1739,7 +1740,11 @@ a.btn {
     color: var(--muted);
     font-weight: 500;
     text-decoration: none;
-    transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+    transition: background-color var(--dur) var(--ease-out);
+  }
+
+  .side-link:visited {
+    color: var(--muted);
   }
 
   .side-link .icon {
@@ -1747,7 +1752,8 @@ a.btn {
     height: 20px;
   }
 
-  .side-link[aria-current="page"] {
+  .side-link[aria-current="page"],
+  .side-link[aria-current="page"]:visited {
     background: var(--surface-2);
     color: var(--ink);
     font-weight: 600;
