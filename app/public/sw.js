@@ -1,5 +1,6 @@
 /**
- * Offline shell (D-01): the app opens without a network, but nothing about money is ever stored here.
+ * Offline shell (D-01): the app opens without a network. The figures are not here: the app keeps the last
+ * ones on its own and deletes them when signing out (OFF-01, src/lib/device.ts).
  * Pages go to the network first so a deploy is seen at once; hashed assets never change.
  * It also shows the notices of the server and opens their screen (D-09).
  */

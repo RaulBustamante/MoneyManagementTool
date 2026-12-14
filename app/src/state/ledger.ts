@@ -1,5 +1,15 @@
 import { createContext, useContext } from 'react'
+import type { ExpenseBody, PendingExpense } from '../lib/pending'
 import type { LedgerType, Overview } from '../lib/types'
+
+/** Recorded on this device because there was no network, with the figures as they are now (OFF-02). */
+export class Queued {
+  readonly overview: Overview
+
+  constructor(overview: Overview) {
+    this.overview = overview
+  }
+}
 
 export interface LedgerState {
   type: LedgerType
@@ -15,6 +25,17 @@ export interface LedgerState {
   peek: (type: LedgerType) => Promise<Overview>
   /** Path in the API of either ledger. */
   urlOf: (type: LedgerType) => string
+  connection: {
+    isOffline: boolean
+    /** When the server gave the figures on screen, in milliseconds. */
+    at: number | null
+    /** Expenses that only this device knows. */
+    pending: PendingExpense[]
+  }
+  /** Sends an expense or, without a network, keeps it here and answers with Queued. */
+  recordExpense: (body: ExpenseBody) => Promise<unknown>
+  /** Gives up on an expense that was never sent. */
+  dropPending: (uuid: string) => Promise<void>
 }
 
 export const LedgerContext = createContext<LedgerState | null>(null)

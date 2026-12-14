@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { bytesOf, hourText, reminderHours, supportOf } from './notices'
+import { hourText } from './dates'
+import { bytesOf, reminderHours, supportOf } from './notices'
 
 describe('notices (AVI-01, AVI-03)', () => {
   it('asks to install the app only on an iPhone that has not done it', () => {

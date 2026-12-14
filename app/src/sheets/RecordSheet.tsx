@@ -4,6 +4,7 @@ import { Sheet } from '../components/Sheet'
 import { api } from '../lib/api'
 import { addDays } from '../lib/dates'
 import { formatMoney, moneyInput, parseMoney } from '../lib/money'
+import { knownFree, type ExpenseBody } from '../lib/pending'
 import { expenseCategories, expenseEffect, moneyAccounts, plannedByDefault, spendingAccounts } from '../lib/rules'
 import type { Account, Commitment, Movement, WishItem } from '../lib/types'
 import { isReady } from '../lib/wishes'
@@ -45,7 +46,7 @@ const accountOptions = (accounts: Account[]) => accounts.map((account) => ({
 const hasThoughtItOver = (wish: WishItem | undefined) => wish !== undefined && isReady(wish, Date.now())
 
 function ExpenseForm({ payment, movement, wish }: { payment?: Commitment; movement?: Movement; wish?: WishItem }) {
-  const { overview, url } = useOverview()
+  const { overview, url, recordExpense } = useOverview()
   const { open } = useUi()
   const { run, busy, error } = useAction()
   const categories = expenseCategories(overview)
@@ -68,24 +69,24 @@ function ExpenseForm({ payment, movement, wish }: { payment?: Commitment; moveme
   const asksWhy = overview.business === null && category !== null && payment === undefined && !isPlanned
   const canSplit = account?.type === 'credit_card' && payment === undefined && movement === undefined && envelopeId === 0
   const envelopes = overview.envelopes.filter((envelope) => envelope.balance_cents > 0 && envelope.type !== 'debt_extra')
-  const free = overview.free
+  const free = knownFree(overview)
   const showsEffect = free !== null && cents > 0 && category !== null && account?.currency === 'MXN' && payment === undefined && movement === undefined && envelopeId === 0
   const freeAfter = free === null ? 0 : free.free_cents + expenseEffect(category, account, cents, canSplit && months > 0)
 
-  if (accounts.length === 0) {
+  if (account === null) {
     return <NeedsAccount />
   }
 
-  const save = () => run((uuid) => {
-    const body = {
-      account_id: account?.id, category_id: categoryId, amount_cents: cents, occurred_on: date, planned: isPlanned, note: note.trim() || null, client_uuid: uuid,
+  const save = () => (categoryId === null ? Promise.resolve(false) : run((uuid) => {
+    const body: ExpenseBody = {
+      account_id: account.id, category_id: categoryId, amount_cents: cents, occurred_on: date, planned: isPlanned, note: note.trim() || null, client_uuid: uuid,
       ...(canSplit && months > 0 ? { installment_months: months } : {}),
       ...(payment === undefined ? {} : { scheduled_payment_id: payment.id }),
       ...(envelopeId === 0 ? {} : { envelope_id: envelopeId }),
       ...(wish === undefined ? {} : { wish_item_id: wish.id }),
     }
-    return movement === undefined ? api('POST', `${url}/expenses`, body) : api('PUT', `${url}/expenses/${movement.id}`, body)
-  })
+    return movement === undefined ? recordExpense(body) : api('PUT', `${url}/expenses/${movement.id}`, body)
+  }))
 
   return (
     <Form onSubmit={() => void save()}>

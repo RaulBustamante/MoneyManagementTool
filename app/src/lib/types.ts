@@ -106,6 +106,8 @@ export type FreeLine =
 export interface Free {
   free_cents: number
   missing_rates: string[]
+  /** Only the app says this: without a network and after payday there is no honest figure (D-08). */
+  outdated?: boolean
   living_cents: number
   due_payments_cents: number
   card_reserve_cents: number

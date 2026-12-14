@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { ConnectionNote } from './components/ConnectionNote'
 import { Failure, Loading } from './components/Loading'
 import { SideMenu } from './components/SideMenu'
 import { TabBar } from './components/TabBar'
@@ -37,7 +38,7 @@ function Gate() {
   }
   if (session.status !== 'ready') return <Access />
 
-  return <LedgerProvider key={session.me.id}><UiProvider><Shell /></UiProvider></LedgerProvider>
+  return <LedgerProvider key={session.me.id} userId={session.me.id}><UiProvider><Shell /></UiProvider></LedgerProvider>
 }
 
 function Shell() {
@@ -55,7 +56,7 @@ function Shell() {
 
   // One thing at a time, without the menu: the Foto de hoy and the weekly close.
   if (overview !== null && (path === '/foto' || path === '/cierre')) {
-    return <><main className="app app-focus app-steps">{path === '/foto' ? <Snapshot /> : <WeekClose />}</main><SheetHost /></>
+    return <><main className="app app-focus app-steps"><ConnectionNote />{path === '/foto' ? <Snapshot /> : <WeekClose />}</main><SheetHost /></>
   }
 
   return (
@@ -63,7 +64,10 @@ function Shell() {
       {!isPhone && <SideMenu path={path} />}
       <div className="app">
         {isPhone && <TopBar />}
-        <main>{overview === null ? (failure === null ? <Loading /> : <Failure message={failure} onRetry={() => void refresh().catch(() => null)} />) : <Screen path={path} />}</main>
+        <main>
+          {overview !== null && <><ConnectionNote /><Screen path={path} /></>}
+          {overview === null && (failure === null ? <Loading /> : <Failure message={failure} onRetry={() => void refresh().catch(() => null)} />)}
+        </main>
       </div>
       {isPhone && <TabBar path={path} />}
       {overview !== null && <SheetHost />}

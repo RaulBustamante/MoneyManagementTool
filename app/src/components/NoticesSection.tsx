@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api, ApiError } from '../lib/api'
-import { hourText, reminderHours, type Notices } from '../lib/notices'
+import { hourText } from '../lib/dates'
+import { reminderHours, type Notices } from '../lib/notices'
 import { useScreenSize } from '../lib/screen'
 import { useUi } from '../state/ui'
 import { useDevice } from '../state/useDevice'

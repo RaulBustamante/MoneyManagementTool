@@ -3,7 +3,7 @@ import { Icon } from './Icon'
 import { LEDGER_NAMES, useMenu } from './sections'
 
 export function TopBar() {
-  const { type, changeTo, failure } = useMenu()
+  const { type, changeTo, mark } = useMenu()
   const name = LEDGER_NAMES[type]
 
   return (
@@ -14,7 +14,7 @@ export function TopBar() {
       >
         {name}<Icon name="chevronDown" small />
       </button>
-      {failure !== null && <span className="offline-pill" role="status">Sin actualizar</span>}
+      {mark !== null && <span className="offline-pill" role="status">{mark}</span>}
       <button className="icon-button" type="button" onClick={() => navigate('/ajustes')} aria-label="Ajustes"><Icon name="settings" /></button>
     </header>
   )

@@ -6,7 +6,7 @@ import { currentSection, LEDGER_NAMES, SECTIONS, useMenu } from './sections'
 
 /** The menu of the PC: both ledgers, the sections and "Registrar" always in view. */
 export function SideMenu({ path }: { path: string }) {
-  const { type, changeTo, failure, record, canRecord } = useMenu()
+  const { type, changeTo, mark, record, canRecord } = useMenu()
   const current = currentSection(path)
 
   // With a modifier, so it never fires while typing nor gets in the way of a screen reader (WCAG 2.1.4).
@@ -36,7 +36,7 @@ export function SideMenu({ path }: { path: string }) {
         {SECTIONS.map((section) => <SideLink key={section.path} {...section} isCurrent={current === section.path} />)}
       </nav>
       <div className="side-foot">
-        {failure !== null && <span className="offline-pill" role="status">Sin actualizar</span>}
+        {mark !== null && <span className="offline-pill" role="status">{mark}</span>}
         <SideLink path="/ajustes" label="Ajustes" icon="settings" isCurrent={current === '/ajustes'} />
       </div>
     </header>

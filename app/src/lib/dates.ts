@@ -74,6 +74,21 @@ export function dayOfMoment(moment: string): Day {
   return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
 }
 
+/** "18:30" is "6:30 p.m." */
+export function hourText(hour: string): string {
+  const [hours, minutes] = hour.split(':').map(Number)
+  return `${hours % 12 === 0 ? 12 : hours % 12}:${String(minutes).padStart(2, '0')} ${hours < 12 ? 'a.m.' : 'p.m.'}`
+}
+
+/** How old something is: "de hoy a las 8:05 a.m.", "de ayer a las 9:40 p.m.", "del 10 de diciembre". */
+export function momentText(at: number, now: number): string {
+  const moment = new Date(at)
+  const days = daysBetween(dayOfMoment(moment.toISOString()), dayOfMoment(new Date(now).toISOString()))
+  const hour = hourText(`${moment.getHours()}:${moment.getMinutes()}`)
+  if (days <= 0) return `de hoy a las ${hour}`
+  return days === 1 ? `de ayer a las ${hour}` : `del ${dayAndMonth(dayOfMoment(moment.toISOString()))}`
+}
+
 export function weekdayName(isoWeekday: number): string {
   return WEEKDAYS[isoWeekday % 7]
 }

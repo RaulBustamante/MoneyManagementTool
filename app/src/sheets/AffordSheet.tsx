@@ -4,6 +4,7 @@ import { Sheet } from '../components/Sheet'
 import { api } from '../lib/api'
 import { dayName } from '../lib/dates'
 import { formatMoney, parseMoney } from '../lib/money'
+import { knownFree } from '../lib/pending'
 import { canAfford, expenseCategories, plannedByDefault, spendingAccounts } from '../lib/rules'
 import type { Category, Free } from '../lib/types'
 import { THINK_IT_OVER } from '../lib/wishes'
@@ -13,11 +14,12 @@ import { useAction, whatIsLeft } from '../state/useAction'
 /** ALC-01, ALC-02: the answer before buying, with data already on the phone. */
 export function AffordSheet() {
   const { overview } = useOverview()
-  return <Sheet title="¿Me alcanza?">{overview.free !== null && <Afford free={overview.free} />}</Sheet>
+  const free = knownFree(overview)
+  return <Sheet title="¿Me alcanza?">{free === null ? <p className="empty">Tu libre está por actualizar. En cuanto haya conexión te digo si te alcanza.</p> : <Afford free={free} />}</Sheet>
 }
 
 function Afford({ free }: { free: Free }) {
-  const { overview, url } = useOverview()
+  const { overview, url, recordExpense } = useOverview()
   const { run, busy, error } = useAction()
   const categories = expenseCategories(overview).filter((category) => !category.essential)
   const accounts = spendingAccounts(overview).filter((account) => account.currency === 'MXN' && (account.for_living || account.type === 'credit_card'))
@@ -36,9 +38,12 @@ function Afford({ free }: { free: Free }) {
   const cents = Math.max(parseMoney(amount) ?? 0, 0)
   const { freeAfter, capAfter } = canAfford(free, category, account, cents)
 
-  const buy = () => run((uuid) => api('POST', `${url}/expenses`, {
-    account_id: account?.id, category_id: categoryId, amount_cents: cents, planned: category !== null && plannedByDefault(category, cents), client_uuid: uuid,
-  }), (next) => whatIsLeft(next).replace('Listo.', 'Registrado.'))
+  const buy = async () => {
+    if (account === null || category === null) return
+    await run((uuid) => recordExpense({
+      account_id: account.id, category_id: category.id, amount_cents: cents, occurred_on: overview.today, planned: plannedByDefault(category, cents), note: null, client_uuid: uuid,
+    }), (next) => whatIsLeft(next).replace('Listo.', 'Registrado.'))
+  }
 
   // ALC-02: only money that is really free can be set aside.
   const aside = Math.min(cents, Math.max(free.free_cents, 0))

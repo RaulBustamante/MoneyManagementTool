@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { PendingExpense } from '../lib/pending'
 import type { Account, Benefit, Category, ClosedWeek, Commitment, Debt, Envelope, Movement, Statement, WishItem } from '../lib/types'
 
 /** Every sheet the app can open, with what it needs to start. */
@@ -19,6 +20,7 @@ export type SheetRequest =
   | { kind: 'category'; category?: Category }
   | { kind: 'benefit'; benefit?: Benefit }
   | { kind: 'wish'; wish?: WishItem }
+  | { kind: 'pending'; item: PendingExpense }
   | { kind: 'rate' }
   | { kind: 'incomeTax' }
   | { kind: 'allocate' }

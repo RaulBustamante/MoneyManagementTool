@@ -10,6 +10,7 @@ import { isWaiting } from '../../lib/allocation'
 import { capitalize, dayAndMonth, daysBetween, longDate, weekdayName } from '../../lib/dates'
 import { BENEFIT_TYPES } from '../../lib/labels'
 import { formatMoney } from '../../lib/money'
+import { knownFree } from '../../lib/pending'
 import { navigate } from '../../lib/router'
 import { useScreenSize } from '../../lib/screen'
 import { dueTotal } from '../../lib/rules'
@@ -26,7 +27,7 @@ export function PersonalToday() {
   const { open } = useUi()
   const { cycle, today } = overview
   const collects = cycle.is_payday_today || cycle.is_pay_overdue
-  const hasFigure = overview.free !== null && cycle.next_payday !== null && overview.free.missing_rates.length === 0
+  const hasFigure = knownFree(overview) !== null && cycle.next_payday !== null
   const isWide = useScreenSize() === 'wide'
 
   const main = (

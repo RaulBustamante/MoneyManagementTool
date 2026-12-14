@@ -21,6 +21,9 @@ export class ApiError extends Error {
   }
 }
 
+/** With a weak signal a request can hang for minutes: past this, it is the same as no network. */
+const TIMEOUT_MS = { read: 10_000, write: 20_000 }
+
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 const MESSAGES: Record<number, string> = {
@@ -76,6 +79,7 @@ async function send(method: Method, path: string, body: unknown, key: string | u
       method, headers, credentials: 'same-origin', cache: 'no-store',
       // Pages are served with no-referrer, and Sanctum only opens the session of a request that says where it comes from.
       referrerPolicy: 'same-origin',
+      signal: AbortSignal.timeout(method === 'GET' ? TIMEOUT_MS.read : TIMEOUT_MS.write),
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {

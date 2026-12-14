@@ -15,6 +15,7 @@ import { IncomeTaxSheet, RateSheet, TaxesSheet } from './SmallSheets'
 import { MovementSheet } from './MovementSheet'
 import { MovePaydaySheet, PayScheduleSheet, PaydaySheet } from './PaySheets'
 import { OwnerTransferSheet } from './OwnerTransferSheet'
+import { PendingSheet } from './PendingSheet'
 import { ReconcileSheet } from './ReconcileSheet'
 import { RecordSheet } from './RecordSheet'
 import { StatementSheet } from './StatementSheet'
@@ -44,6 +45,7 @@ function content(request: SheetRequest): ReactNode {
     case 'category': return <CategorySheet category={request.category} />
     case 'benefit': return <BenefitSheet benefit={request.benefit} />
     case 'wish': return <WishSheet wish={request.wish} />
+    case 'pending': return <PendingSheet item={request.item} />
     case 'rate': return <RateSheet />
     case 'incomeTax': return <IncomeTaxSheet />
     case 'allocate': return <AllocateSheet />

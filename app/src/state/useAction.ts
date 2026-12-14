@@ -2,8 +2,9 @@ import { useCallback, useState } from 'react'
 import { ApiError } from '../lib/api'
 import { dayName } from '../lib/dates'
 import { formatMoney } from '../lib/money'
+import { knownFree } from '../lib/pending'
 import type { Overview } from '../lib/types'
-import { useLedgerState } from './ledger'
+import { Queued, useLedgerState } from './ledger'
 import { useUi } from './ui'
 
 /**
@@ -20,8 +21,9 @@ export function useAction() {
   const run = useCallback(async (send: (uuid: string) => Promise<unknown>, done: (next: Overview) => string = whatIsLeft): Promise<boolean> => {
     setBusy(true)
     setError(null)
+    let answer: unknown
     try {
-      await send(uuid)
+      answer = await send(uuid)
     } catch (failure) {
       if (failure instanceof ApiError && failure.code === 'already_recorded') {
         setUuid(crypto.randomUUID())
@@ -33,11 +35,13 @@ export function useAction() {
     }
 
     setUuid(crypto.randomUUID())
-    const next = await refresh().catch(() => null)
-    bump()
+    const queued = answer instanceof Queued ? answer.overview : null
+    const next = queued ?? await refresh().catch(() => null)
+    if (queued === null) bump()
     setBusy(false)
     close()
-    toast(next === null ? 'Guardado. No pude actualizar la cifra: revisa tu conexión.' : done(next))
+    if (queued !== null) toast(whatIsLeft(queued).replace('Listo.', 'Guardado sin conexión.'))
+    else toast(next === null ? 'Guardado. No pude actualizar la cifra: revisa tu conexión.' : done(next))
     return true
   }, [uuid, refresh, bump, close, toast])
 
@@ -49,10 +53,11 @@ export function whatIsLeft(overview: Overview): string {
   if (overview.business !== null) {
     return `Listo. El negocio tiene ${formatMoney(overview.business.available_cents)} disponibles.`
   }
-  if (overview.free === null || overview.cycle.next_payday === null || overview.free.missing_rates.length > 0) return 'Listo.'
+  const free = knownFree(overview)
+  if (free === null || overview.cycle.next_payday === null) return 'Listo.'
 
   const payday = dayName(overview.cycle.next_payday)
-  return overview.free.free_cents >= 0
-    ? `Listo. Te quedan ${formatMoney(overview.free.free_cents)} libres hasta el ${payday}.`
-    : `Listo. Te faltan ${formatMoney(-overview.free.free_cents)} para llegar al ${payday}.`
+  return free.free_cents >= 0
+    ? `Listo. Te quedan ${formatMoney(free.free_cents)} libres hasta el ${payday}.`
+    : `Listo. Te faltan ${formatMoney(-free.free_cents)} para llegar al ${payday}.`
 }

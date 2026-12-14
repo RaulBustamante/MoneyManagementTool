@@ -4,6 +4,7 @@ import { Sheet } from '../components/Sheet'
 import { api } from '../lib/api'
 import { dayName } from '../lib/dates'
 import { formatMoney, parseMoney } from '../lib/money'
+import { knownFree } from '../lib/pending'
 import { canAfford, expenseCategories } from '../lib/rules'
 import type { WishItem } from '../lib/types'
 import { isReady, pauseText, THINK_IT_OVER } from '../lib/wishes'
@@ -43,8 +44,9 @@ function Decide({ wish }: { wish: WishItem }) {
   const envelopes = overview.envelopes.filter((envelope) => envelope.currency === 'MXN')
   const [envelopeId, setEnvelopeId] = useState<number | null>((envelopes.find((envelope) => envelope.type === 'goal') ?? envelopes[0])?.id ?? null)
   const category = overview.categories.find((candidate) => candidate.id === wish.category_id) ?? null
-  const { free, cycle } = overview
-  const freeAfter = free === null || free.missing_rates.length > 0 ? null : canAfford(free, category, null, wish.amount_cents).freeAfter
+  const { cycle } = overview
+  const free = knownFree(overview)
+  const freeAfter = free === null ? null : canAfford(free, category, null, wish.amount_cents).freeAfter
   const envelope = envelopes.find((candidate) => candidate.id === envelopeId)
 
   const decide = (body: { decision: 'discarded' } | { decision: 'set_aside'; envelope_id: number | null }, done: (moved: number) => string) => {

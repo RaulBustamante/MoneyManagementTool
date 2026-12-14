@@ -1,0 +1,148 @@
+[
+  {
+    "name": "un gasto normal baja el libre",
+    "accounts": { "banco": { "type": "debit", "for_living": true, "balance_cents": 300000 } },
+    "categories": { "cafe": { "weekly_cap_cents": 20000 } },
+    "expense": { "account": "banco", "category": "cafe", "amount_cents": 5500 },
+    "free": { "before": 300000, "after": 294500 },
+    "spent_after": 5500,
+    "account_after": 294500
+  },
+  {
+    "name": "lo esencial sale de lo que ya estaba apartado para eso",
+    "accounts": { "banco": { "type": "debit", "for_living": true, "balance_cents": 300000 } },
+    "categories": { "super": { "weekly_budget_cents": 90000 } },
+    "expense": { "account": "banco", "category": "super", "amount_cents": 64000 },
+    "free": { "before": 210000, "after": 210000 },
+    "spent_after": 64000,
+    "account_after": 236000
+  },
+  {
+    "name": "lo esencial que se pasa de su presupuesto sí baja el libre",
+    "accounts": { "banco": { "type": "debit", "for_living": true, "balance_cents": 300000 } },
+    "categories": { "super": { "weekly_budget_cents": 90000 } },
+    "expense": { "account": "banco", "category": "super", "amount_cents": 100000 },
+    "free": { "before": 210000, "after": 200000 },
+    "spent_after": 100000,
+    "account_after": 200000
+  },
+  {
+    "name": "lo esencial de una semana anterior no usa el presupuesto de esta",
+    "accounts": { "banco": { "type": "debit", "for_living": true, "balance_cents": 300000 } },
+    "categories": { "super": { "weekly_budget_cents": 90000 } },
+    "expense": { "account": "banco", "category": "super", "amount_cents": 64000, "occurred_on": "2026-12-08" },
+    "free": { "before": 210000, "after": 146000 },
+    "spent_after": 0,
+    "account_after": 236000
+  },
+  {
+    "name": "una compra con tarjeta cuenta desde hoy",
+    "accounts": {
+      "banco": { "type": "debit", "for_living": true, "balance_cents": 300000 },
+      "tarjeta": { "type": "credit_card" }
+    },
+    "categories": { "ropa": {} },
+    "expense": { "account": "tarjeta", "category": "ropa", "amount_cents": 50000 },
+    "free": { "before": 300000, "after": 250000 },
+    "spent_after": 50000,
+    "account_after": 50000
+  },
+  {
+    "name": "una compra después del corte se suma al pago del estado de cuenta",
+    "accounts": {
+      "banco": { "type": "debit", "for_living": true, "balance_cents": 300000 },
+      "tarjeta": { "type": "credit_card", "statement": { "cut_on": "2026-12-02", "due_on": "2026-12-16", "cents": 125000 } }
+    },
+    "categories": { "ropa": {} },
+    "expense": { "account": "tarjeta", "category": "ropa", "amount_cents": 20000 },
+    "free": { "before": 175000, "after": 155000 },
+    "spent_after": 20000
+  },
+  {
+    "name": "una compra a meses no baja el libre hasta que la cobran",
+    "accounts": {
+      "banco": { "type": "debit", "for_living": true, "balance_cents": 300000 },
+      "tarjeta": { "type": "credit_card" }
+    },
+    "categories": { "casa": {} },
+    "expense": { "account": "tarjeta", "category": "casa", "amount_cents": 780000, "installment_months": 6 },
+    "free": { "before": 300000, "after": 300000 },
+    "spent_after": 780000,
+    "account_after": 780000
+  },
+  {
+    "name": "lo que sale del colchón no toca el libre",
+    "accounts": {
+      "banco": { "type": "debit", "for_living": true, "balance_cents": 300000 },
+      "colchon": { "type": "savings", "for_living": false, "balance_cents": 950000 }
+    },
+    "categories": { "casa": {} },
+    "expense": { "account": "colchon", "category": "casa", "amount_cents": 50000 },
+    "free": { "before": 300000, "after": 300000 },
+    "spent_after": 50000,
+    "account_after": 900000
+  },
+  {
+    "name": "lo que sale de un apartado ya no estaba libre",
+    "accounts": { "banco": { "type": "debit", "for_living": true, "balance_cents": 300000 } },
+    "categories": { "viaje": {} },
+    "envelopes": { "vacaciones": { "balance_cents": 50000 } },
+    "expense": { "account": "banco", "category": "viaje", "amount_cents": 30000, "envelope": "vacaciones" },
+    "free": { "before": 250000, "after": 250000 },
+    "spent_after": 30000,
+    "envelope_after": 20000
+  },
+  {
+    "name": "cuando el apartado no alcanza, la diferencia sale del libre",
+    "accounts": { "banco": { "type": "debit", "for_living": true, "balance_cents": 300000 } },
+    "categories": { "viaje": {} },
+    "envelopes": { "vacaciones": { "balance_cents": 20000 } },
+    "expense": { "account": "banco", "category": "viaje", "amount_cents": 30000, "envelope": "vacaciones" },
+    "free": { "before": 280000, "after": 270000 },
+    "spent_after": 30000,
+    "envelope_after": 0
+  },
+  {
+    "name": "pagar un compromiso no cambia el libre, porque ya estaba restado",
+    "accounts": { "banco": { "type": "debit", "for_living": true, "balance_cents": 300000 } },
+    "categories": { "internet": {} },
+    "commitments": { "recibo": { "due_on": "2026-12-16", "amount_cents": 65000 } },
+    "expense": { "account": "banco", "category": "internet", "amount_cents": 65000, "commitment": "recibo" },
+    "free": { "before": 235000, "after": 235000 },
+    "spent_after": 65000,
+    "commitment_after": 0
+  },
+  {
+    "name": "pagar una parte deja el resto por pagar",
+    "accounts": { "banco": { "type": "debit", "for_living": true, "balance_cents": 300000 } },
+    "categories": { "internet": {} },
+    "commitments": { "recibo": { "due_on": "2026-12-16", "amount_cents": 65000 } },
+    "expense": { "account": "banco", "category": "internet", "amount_cents": 40000, "commitment": "recibo" },
+    "free": { "before": 235000, "after": 235000 },
+    "spent_after": 40000,
+    "commitment_after": 25000
+  },
+  {
+    "name": "pagar por adelantado algo de después del cobro sí baja el libre",
+    "accounts": { "banco": { "type": "debit", "for_living": true, "balance_cents": 300000 } },
+    "categories": { "internet": {} },
+    "commitments": { "recibo": { "due_on": "2026-12-22", "amount_cents": 65000 } },
+    "expense": { "account": "banco", "category": "internet", "amount_cents": 65000, "commitment": "recibo" },
+    "free": { "before": 300000, "after": 235000 },
+    "spent_after": 65000,
+    "commitment_after": 0
+  },
+  {
+    "name": "un gasto en dólares vale lo que dice el tipo de cambio",
+    "rates": { "USD": "18.200000" },
+    "accounts": {
+      "banco": { "type": "debit", "for_living": true, "balance_cents": 300000 },
+      "dolares": { "type": "cash", "for_living": true, "currency": "USD", "balance_cents": 10000 }
+    },
+    "categories": { "gasolina": {} },
+    "expense": { "account": "dolares", "category": "gasolina", "amount_cents": 1055 },
+    "free": { "before": 482000, "after": 462799 },
+    "spent_after": 19201,
+    "account_after": 8945
+  }
+]

@@ -223,6 +223,17 @@ button {
   font-weight: 500;
 }
 
+/* What is being seen without a network, in one quiet line. */
+.connection {
+  padding: var(--s2) 0 var(--s3);
+  color: var(--muted);
+  font-size: var(--fs-footnote);
+}
+
+.connection p {
+  margin: 0;
+}
+
 /* Screen titles. */
 .screen-head {
   padding: var(--s2) 0 var(--s4);

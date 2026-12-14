@@ -10,7 +10,7 @@ import { SuggestedMove } from './SuggestedMove'
 
 /** MOT-01: one sentence with the figure inside, in every state the day can have. */
 export function Hero() {
-  const { overview } = useOverview()
+  const { overview, refresh } = useOverview()
   const { open } = useUi()
   const { free, cycle, pay } = overview
   // On a wide screen the breakdown is already open next to the figure.
@@ -27,6 +27,14 @@ export function Hero() {
     return (
       <Missing title="Tu libre está por actualizar" action="Poner el tipo de cambio" onAction={() => open({ kind: 'rate' })}>
         Tienes dinero o pagos en {free.missing_rates.join(', ')} y falta el tipo de cambio.
+      </Missing>
+    )
+  }
+
+  if (free.outdated === true) {
+    return (
+      <Missing title="Tu libre está por actualizar" action="Intentar otra vez" onAction={() => void refresh().catch(() => null)}>
+        Ya pasó tu día de cobro y sin conexión no sé qué cambió. Puedes seguir registrando tus gastos.
       </Missing>
     )
   }

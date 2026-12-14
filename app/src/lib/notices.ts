@@ -26,12 +26,6 @@ export function bytesOf(key: string): Uint8Array<ArrayBuffer> {
   return bytes
 }
 
-/** "18:30" is "6:30 p.m." */
-export function hourText(hour: string): string {
-  const [hours, minutes] = hour.split(':').map(Number)
-  return `${hours % 12 === 0 ? 12 : hours % 12}:${String(minutes).padStart(2, '0')} ${hours < 12 ? 'a.m.' : 'p.m.'}`
-}
-
 /** Every half hour while notices are allowed, plus the current one if it is a different minute. */
 export function reminderHours(current: string): string[] {
   const hours = Array.from({ length: 25 }, (_, i) => `${String(9 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 === 0 ? '00' : '30'}`)

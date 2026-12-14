@@ -17,11 +17,12 @@ export const LEDGER_NAMES = { personal: 'Personal', business: 'Mi negocio' } as 
 
 /** What both menus do: record in the open ledger and change ledgers. */
 export function useMenu() {
-  const { type, overview, switchTo, failure } = useLedgerState()
+  const { type, overview, switchTo, failure, connection } = useLedgerState()
   const { open, toast } = useUi()
   return {
     type,
-    failure,
+    /** The discreet mark next to the menu; null while the figures are fresh. */
+    mark: connection.isOffline ? 'Sin conexión' : failure !== null ? 'Sin actualizar' : null,
     canRecord: overview !== null,
     record: () => open(type === 'personal' ? { kind: 'record' } : { kind: 'businessRecord', mode: 'sale' }),
     changeTo: (next: typeof type) => {

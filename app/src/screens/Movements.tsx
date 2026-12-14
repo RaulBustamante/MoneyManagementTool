@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Segmented } from '../components/form'
 import { RowsLoading } from '../components/Loading'
 import { Money } from '../components/Money'
+import { PendingSection } from '../components/PendingSection'
 import { ScreenHead } from '../components/ScreenHead'
 import { MovementRow } from '../components/rows'
 import { api } from '../lib/api'
@@ -55,6 +56,7 @@ export function Movements() {
         label="Filtro" value={filter} onChange={setFilter}
         options={[{ value: 'all', label: 'Todo' }, ...(isPersonal ? [{ value: 'unplanned' as const, label: 'Sin planear' }] : []), { value: 'voided', label: 'Anulados' }]}
       />
+      {filter === 'all' && <PendingSection />}
       {first === null && failure === null && <RowsLoading rows={5} />}
       {first === null && failure !== null && <p className="empty">{failure} <button className="link" type="button" onClick={reload}>Intentar otra vez</button></p>}
       {first !== null && movements.length === 0 && <p className="empty">{EMPTY[filter]}</p>}

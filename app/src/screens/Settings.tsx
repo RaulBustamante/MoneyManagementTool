@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Columns } from '../components/Columns'
 import { Segmented } from '../components/form'
 import { Money } from '../components/Money'
+import { Remove } from '../components/Remove'
 import { NoticesSection } from '../components/NoticesSection'
 import { ScreenHead, Section } from '../components/ScreenHead'
 import { Row, RowText } from '../components/rows'
@@ -18,9 +19,10 @@ import { useSession } from '../state/session'
 import { useUi } from '../state/ui'
 
 export function Settings() {
-  const { overview } = useOverview()
+  const { overview, connection } = useOverview()
   const { open } = useUi()
   const { session, signOut } = useSession()
+  const unsent = connection.pending.length
   const [theme, setTheme] = useState<Theme>(readTheme)
   const isPersonal = overview.ledger.type === 'personal'
   const accounts = moneyAccounts(overview)
@@ -82,8 +84,11 @@ export function Settings() {
         {session.status === 'ready' && <p className="fine-print" style={{ marginTop: 0 }}>{session.me.name} · {session.me.email}</p>}
         <div className="choice-list" style={{ marginTop: 12 }}>
           {isPersonal && <button className="btn btn-secondary btn-block" type="button" onClick={() => navigate('/foto')}>Revisar mi Foto de hoy</button>}
-          <button className="btn btn-secondary btn-block" type="button" onClick={() => void signOut()}>Cerrar sesión</button>
+          {unsent === 0
+            ? <button className="btn btn-secondary btn-block" type="button" onClick={() => void signOut()}>Cerrar sesión</button>
+            : <Remove label="Cerrar sesión" confirm={unsent === 1 ? 'Cerrar y perder 1 gasto sin enviar' : `Cerrar y perder ${unsent} gastos sin enviar`} busy={false} onConfirm={() => void signOut()} />}
         </div>
+        <p className="fine-print">Tus últimos datos se guardan en este equipo para abrir sin conexión. Se borran al cerrar sesión.</p>
       </Section>
     </>
   )

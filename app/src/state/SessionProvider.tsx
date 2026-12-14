@@ -1,11 +1,35 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api, ApiError, handleSignedOut, refreshCsrf } from '../lib/api'
+import { clearQueueOf, forgetKept, keepSession, recallSession } from '../lib/device'
 import { disconnectDevice } from '../lib/push'
 import type { Me } from '../lib/types'
 import { SessionContext, type Session, type SessionActions } from './session'
 
+/** With a network this slow, the app opens with what it already has. */
+const SLOW_MS = 4_000
+
+/** Signed out without a network: the server still has to be told. */
+const LEAVING = 'solvencia.leaving'
+
+/** Who is signed in. Without an answer of the server, whoever was the last time (OFF-01). */
 async function whoAmI(): Promise<Session> {
+  const kept = await recallSession()
+  const answer = await (kept === null ? askServer() : Promise.race([askServer(), later(SLOW_MS)]))
+  if (answer.status === 'offline' && kept !== null) return { status: 'ready', me: kept.value }
+  if (answer.status === 'ready') await keepSession(answer.me)
+  if (answer.status === 'guest') await forgetKept()
+  return answer
+}
+
+const later = (ms: number) => new Promise<Session>((resolve) => window.setTimeout(() => resolve({ status: 'offline' }), ms))
+
+async function askServer(): Promise<Session> {
   try {
+    if (localStorage.getItem(LEAVING) !== null) {
+      await api('POST', '/logout')
+      localStorage.removeItem(LEAVING)
+      return { status: 'guest' }
+    }
     const { data } = await api<{ data: Me }>('GET', '/api/me')
     return { status: 'ready', me: data }
   } catch (error) {
@@ -29,7 +53,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true
     void whoAmI().then((next) => active && setSession(next))
-    handleSignedOut(() => setSession({ status: 'guest', notice: 'Tu sesión terminó por inactividad. Entra otra vez; lo que ya guardaste está a salvo.' }))
+    handleSignedOut(() => {
+      setSession({ status: 'guest', notice: 'Tu sesión terminó por inactividad. Entra otra vez; lo que ya guardaste está a salvo.' })
+      void forgetKept()
+    })
     return () => {
       active = false
       handleSignedOut(() => {})
@@ -46,6 +73,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     session,
     check,
     signIn: async (email, password) => {
+      localStorage.removeItem(LEAVING)
       await refreshCsrf()
       const answer = await api<{ two_factor: boolean }>('POST', '/login', { email, password })
       if (answer?.two_factor) setSession({ status: 'challenge' })
@@ -56,6 +84,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       await check()
     },
     register: async (form) => {
+      localStorage.removeItem(LEAVING)
       await refreshCsrf()
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
       await api('POST', '/register', { ...form, password_confirmation: form.password, timezone })
@@ -63,8 +92,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     },
     signOut: async () => {
       await disconnectDevice().catch(() => null) // the notices of one person do not reach the next one
-      await api('POST', '/logout').catch(() => null)
+      await api('POST', '/logout').catch((error: unknown) => {
+        if (error instanceof ApiError && error.isOffline) localStorage.setItem(LEAVING, '1')
+      })
       setSession({ status: 'guest' })
+      await forgetKept()
+      if (session.status === 'ready') await clearQueueOf(session.me.id)
     },
   }), [session, check, enter])
 
