@@ -29,6 +29,11 @@ final class CycleCloseController extends Controller
 
     public function store(CloseWeekRequest $request, Ledger $ledger): JsonResponse
     {
-        return $this->created($this->_closes->close($ledger, $request->string('from')->toString(), $request->today())->id);
+        $week = $this->_closes->close(
+            $ledger, $request->string('from')->toString(), $request->today(),
+            $request->input('adjustment'), $request->filled('previous_met') ? $request->boolean('previous_met') : null,
+        );
+
+        return $this->created($week->id);
     }
 }

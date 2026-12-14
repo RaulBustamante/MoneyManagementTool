@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { bankRows, lateChanges } from './close'
-import type { Account } from './types'
+import { adjustmentIdeas, answers, bankRows, lateChanges } from './close'
+import type { Account, WeekItem, WeekQuestions } from './types'
 
 const account = (data: Partial<Account>): Account => ({
   id: 1, type: 'debit', name: 'Banco Norte', institution: null, currency: 'MXN', for_living: true, liquid: true,
@@ -25,6 +25,40 @@ describe('balances to confirm before closing a week (TC-026, CIE-04)', () => {
       account({ id: 4, type: 'credit_card', for_living: false, liquid: false }),
     ], {})
     expect(rows.map((row) => row.account.id)).toEqual([1, 2])
+  })
+})
+
+const item = (name: string, cents: number): WeekItem => ({ id: cents, name, cents, currency: 'MXN' })
+const questions = (data: Partial<WeekQuestions> = {}): WeekQuestions => ({
+  paid: { ok: true, due: 0, items: [] }, caps: { ok: null, items: [] }, debt: { ok: true, items: [] }, ...data,
+})
+
+describe('the three questions (TC-060, CIE-01)', () => {
+  it('answers a quiet week without making up problems', () => {
+    expect(answers(questions()).map((answer) => [answer.ok, answer.detail])).toEqual([
+      [true, 'No vencía nada.'], [null, 'Todavía no tienes topes. Se ponen en Plan.'], [true, 'No se sumó nada con intereses altos.'],
+    ])
+  })
+
+  it('says what is missing and how much', () => {
+    const [paid, caps, debt] = answers(questions({
+      paid: { ok: false, due: 5, items: [item('Internet', 65000), item('Luz', 42000)] },
+      caps: { ok: false, items: [item('Comida fuera', 12000)] },
+      debt: { ok: false, items: [item('Tarjeta Oro', 500000)] },
+    }))
+    expect(paid).toMatchObject({ ok: false, detail: 'Faltan Internet ($650) y Luz ($420).' })
+    expect(caps).toMatchObject({ ok: false, detail: 'Te pasaste en Comida fuera ($120).' })
+    expect(debt).toMatchObject({ ok: false, detail: 'Se sumó Tarjeta Oro ($5,000), con intereses altos.' })
+  })
+
+  it('does not list every payment of a bad week', () => {
+    const items = ['A', 'B', 'C', 'D', 'E'].map((name, index) => item(name, (index + 1) * 100))
+    expect(answers(questions({ paid: { ok: false, due: 5, items } }))[0].detail).toBe('Faltan A ($1), B ($2), C ($3) y 2 más.')
+  })
+
+  it('suggests first what the week left pending', () => {
+    expect(adjustmentIdeas({ questions: questions({ caps: { ok: false, items: [item('Comida fuera', 12000)] } }) })[0]).toBe('Quedarme dentro de mi tope de Comida fuera')
+    expect(adjustmentIdeas({ questions: questions() })).toHaveLength(2)
   })
 })
 

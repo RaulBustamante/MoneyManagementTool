@@ -30,6 +30,8 @@ final class CycleCloseService
     public function __construct(
         private readonly PayCycleService $_cycles,
         private readonly WeekFiguresService $_figures,
+        private readonly WeekQuestionsService $_questions,
+        private readonly WeekLabels $_labels,
         private readonly AccountBalanceService $_balances,
         private readonly AuditLogger $_audit,
     ) {}
@@ -50,7 +52,8 @@ final class CycleCloseService
         }
 
         return $ended->closed_at !== null ? null : new EndedWeek(
-            $ended, $ended->started_on->toDateString(), $lastDay->toDateString(), (int) $ended->iso_year, (int) $ended->iso_week, $current->opening_free_cents,
+            $ended, $ended->started_on->toDateString(), $lastDay->toDateString(), (int) $ended->iso_year, (int) $ended->iso_week,
+            $current->opening_free_cents, $current->opening_caps,
         );
     }
 
@@ -62,13 +65,38 @@ final class CycleCloseService
     public function review(Ledger $ledger, CarbonImmutable $today): ?array
     {
         $week = $this->pending($ledger, $today);
+        if ($week === null) {
+            return null;
+        }
 
-        return $week === null ? null : $this->figures($ledger, $week, $this->bankAccounts($ledger), $today);
+        return [
+            ...$this->_labels->apply($ledger->id, [$this->figures($ledger, $week, $this->bankAccounts($ledger), $today)])[0],
+            'previous_adjustment' => $this->adjustment($ledger),
+        ];
     }
 
-    public function close(Ledger $ledger, string $from, CarbonImmutable $today): Cycle
+    /**
+     * What the person decided to change in the last close, until the next one asks whether it was met
+     * (CIE-06).
+     *
+     * @return array{iso_week: int, text: string}|null
+     */
+    public function adjustment(Ledger $ledger): ?array
     {
-        return DB::transaction(function () use ($ledger, $from, $today): Cycle {
+        $last = $this->lastClosed($ledger);
+
+        return $last === null || $last->adjustment === null || $last->adjustment_met !== null
+            ? null
+            : ['iso_week' => (int) $last->iso_week, 'text' => $last->adjustment];
+    }
+
+    /**
+     * @param  string|null  $adjustment  the one thing to change next week
+     * @param  bool|null  $previousMet  whether the adjustment of the close before was met; null if not answered
+     */
+    public function close(Ledger $ledger, string $from, CarbonImmutable $today, ?string $adjustment = null, ?bool $previousMet = null): Cycle
+    {
+        return DB::transaction(function () use ($ledger, $from, $today, $adjustment, $previousMet): Cycle {
             // One at a time: two taps, or the phone and the PC, close the same week once.
             Ledger::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->whereKey($ledger->id)->lockForUpdate()->first(['id']);
             $closed = $this->cycles($ledger)->closed()->whereDate('started_on', $from)->first();
@@ -85,11 +113,15 @@ final class CycleCloseService
                 throw new \DomainException('Every balance is confirmed before a week is closed.');
             }
 
+            if ($previousMet !== null && $this->adjustment($ledger) !== null) {
+                $this->lastClosed($ledger)?->update(['adjustment_met' => $previousMet]);
+            }
             $cycle = $week->cycle ?? new Cycle([
                 'ledger_id' => $ledger->id, 'started_on' => $week->from, 'iso_year' => $week->isoYear, 'iso_week' => $week->isoWeek,
             ]);
             $cycle->forceFill([
                 'closed_at' => now(),
+                'adjustment' => $adjustment,
                 'snapshot' => [
                     ...$this->figures($ledger, $week, $accounts, $today),
                     'accounts' => $this->balances($ledger, $accounts),
@@ -109,9 +141,15 @@ final class CycleCloseService
      */
     public function history(Ledger $ledger): array
     {
-        return $this->cycles($ledger)->closed()->orderByDesc('started_on')->limit(self::HISTORY_WEEKS)->get()
-            ->map(fn (Cycle $cycle): array => ['id' => $cycle->id, ...Arr::except($cycle->snapshot, ['accounts', 'last_transaction_id'])])
-            ->values()->all();
+        $weeks = $this->cycles($ledger)->closed()->orderByDesc('started_on')->limit(self::HISTORY_WEEKS)->get()
+            ->map(fn (Cycle $cycle): array => [
+                'id' => $cycle->id,
+                ...Arr::except($cycle->snapshot, ['accounts', 'last_transaction_id']),
+                'adjustment' => $cycle->adjustment,
+                'adjustment_met' => $cycle->adjustment_met,
+            ])->values()->all();
+
+        return $this->_labels->apply($ledger->id, $weeks);
     }
 
     /**
@@ -131,7 +169,7 @@ final class CycleCloseService
 
         return new EndedWeek(
             null, $this->_cycles->previousPayday($schedule, $payday)->toDateString(), $lastDay->toDateString(),
-            (int) $lastDay->isoFormat('GGGG'), $lastDay->isoWeek(), $first->opening_free_cents,
+            (int) $lastDay->isoFormat('GGGG'), $lastDay->isoWeek(), $first->opening_free_cents, $first->opening_caps,
         );
     }
 
@@ -151,7 +189,7 @@ final class CycleCloseService
      */
     private function figures(Ledger $ledger, EndedWeek $week, Collection $accounts, CarbonImmutable $today): array
     {
-        $lastClosed = $this->cycles($ledger)->closed()->orderByDesc('started_on')->first();
+        $lastClosed = $this->lastClosed($ledger);
         $late = $lastClosed === null ? new WeekFigures : $this->_figures->changedSince($ledger->id, $lastClosed);
 
         return [
@@ -160,7 +198,13 @@ final class CycleCloseService
             'leftover_cents' => $week->leftoverCents,
             'bank_difference_cents' => $this->bankDifference($ledger, $accounts, $week->to, $today),
             'late' => $late->toArray(),
+            'questions' => $this->_questions->answer($ledger->id, $week),
         ];
+    }
+
+    private function lastClosed(Ledger $ledger): ?Cycle
+    {
+        return $this->cycles($ledger)->closed()->orderByDesc('started_on')->first();
     }
 
     /**

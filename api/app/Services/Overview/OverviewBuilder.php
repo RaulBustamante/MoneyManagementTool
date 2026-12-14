@@ -57,6 +57,7 @@ final class OverviewBuilder
             'free' => $free === null ? null : $this->free($free),
             'cycle' => $this->cycle($cycle),
             'closing' => $personal ? $this->_closes->pending($ledger, $today)?->toArray() : null,
+            'adjustment' => $personal ? $this->_closes->adjustment($ledger) : null,
             'pay' => $personal ? $this->_board->pay($ledger, $cycle) : null,
             'accounts' => $this->_catalog->accounts($ledger, $accounts, $balances, $today),
             'categories' => $this->_catalog->categories($ledger, $cycle->startedOn, $today->toDateString()),

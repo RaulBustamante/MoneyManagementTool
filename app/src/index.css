@@ -661,8 +661,9 @@ button {
 }
 
 .chip {
+  max-width: 100%;
   min-height: 38px;
-  padding: 0 var(--s4);
+  padding: 6px var(--s4);
   border-radius: var(--radius-pill);
   background: var(--surface);
   font-size: var(--fs-footnote);
@@ -1357,6 +1358,69 @@ p {
 
 .fine-print strong {
   color: var(--ink);
+}
+
+/* The three questions of the close: the answer is a word, never only a color. */
+.checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.check p {
+  margin: 0;
+}
+
+.check strong {
+  display: block;
+  font-weight: 600;
+}
+
+.check p span {
+  color: var(--muted);
+  font-size: var(--fs-footnote);
+  text-wrap: pretty;
+}
+
+.check-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+}
+
+.check-mark.is-yes {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.check-mark.is-no {
+  background: var(--faltante-soft);
+  color: var(--faltante);
+}
+
+.text-label {
+  display: block;
+  margin: 0 0 var(--s2);
+  color: var(--muted);
+  font-size: var(--fs-footnote);
+}
+
+.panel .segmented {
+  background: var(--surface-2);
 }
 
 .form-error {

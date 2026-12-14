@@ -137,7 +137,28 @@ export interface WeekFigures {
   debt_paid_cents: number
 }
 
-export interface WeekReview extends EndedWeek, WeekFigures {
+/** Something a week left behind: a payment, a category or a debt, with how much. */
+export interface WeekItem {
+  id: number
+  name: string | null
+  cents: number
+  currency: string
+}
+
+export interface WeekQuestions {
+  paid: { ok: boolean; due: number; items: WeekItem[] }
+  /** `ok` is null when there was no cap to respect. */
+  caps: { ok: boolean | null; items: WeekItem[] }
+  debt: { ok: boolean; items: WeekItem[] }
+}
+
+/** The one thing to change, decided when the week before was closed (CIE-06). */
+export interface Adjustment {
+  iso_week: number
+  text: string
+}
+
+interface WeekSummary extends EndedWeek, WeekFigures {
   /** What was free when the next pay arrived; null when a rate was missing. */
   leftover_cents: number | null
   bank_difference_cents: number
@@ -145,8 +166,16 @@ export interface WeekReview extends EndedWeek, WeekFigures {
   late: WeekFigures
 }
 
-export interface ClosedWeek extends WeekReview {
+export interface WeekReview extends WeekSummary {
+  questions: WeekQuestions
+  previous_adjustment: Adjustment | null
+}
+
+export interface ClosedWeek extends WeekSummary {
   id: number
+  questions: WeekQuestions | null
+  adjustment: string | null
+  adjustment_met: boolean | null
 }
 
 export interface Deduction {
@@ -199,6 +228,7 @@ export interface Overview {
   free: Free | null
   cycle: Cycle
   closing: EndedWeek | null
+  adjustment: Adjustment | null
   pay: Pay | null
   accounts: Account[]
   categories: Category[]

@@ -17,6 +17,7 @@ import { OwnerTransferSheet } from './OwnerTransferSheet'
 import { ReconcileSheet } from './ReconcileSheet'
 import { RecordSheet } from './RecordSheet'
 import { StatementSheet } from './StatementSheet'
+import { WeekSheet } from './WeekSheet'
 
 export function SheetHost() {
   const { sheet } = useUi()
@@ -43,6 +44,7 @@ function content(request: SheetRequest): ReactNode {
     case 'rate': return <RateSheet />
     case 'incomeTax': return <IncomeTaxSheet />
     case 'movement': return <MovementSheet movement={request.movement} />
+    case 'week': return <WeekSheet week={request.week} />
     case 'businessRecord': return <BusinessRecordSheet mode={request.mode} payment={request.payment} />
     case 'taxes': return <TaxesSheet />
     case 'ownerTransfer': return <OwnerTransferSheet mode={request.mode} />

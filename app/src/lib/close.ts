@@ -1,5 +1,5 @@
 import { formatMoney, parseMoney } from './money'
-import type { Account, WeekFigures } from './types'
+import type { Account, WeekFigures, WeekItem, WeekQuestions, WeekReview } from './types'
 
 export interface BankRow {
   account: Account
@@ -26,6 +26,52 @@ export function lateChanges(late: WeekFigures): string | null {
     change(late.debt_paid_cents, 'abonado a deuda'),
   ].filter((part) => part !== null)
   return parts.length === 0 ? null : parts.join(', ')
+}
+
+export interface Answer {
+  question: string
+  ok: boolean | null
+  detail: string
+}
+
+/** The three questions of the close with what the movements of the week say (CIE-01). */
+export function answers({ paid, caps, debt }: WeekQuestions): Answer[] {
+  return [
+    {
+      question: '¿Pagaste todo lo que vencía?', ok: paid.ok,
+      detail: !paid.ok ? `${paid.items.length === 1 ? 'Falta' : 'Faltan'} ${withAmounts(paid.items)}.`
+        : paid.due === 0 ? 'No vencía nada.' : paid.due === 1 ? 'El pago de la semana está cubierto.' : `Los ${paid.due} pagos de la semana están cubiertos.`,
+    },
+    {
+      question: '¿Respetaste tus topes?', ok: caps.ok,
+      detail: caps.ok === null ? 'Todavía no tienes topes. Se ponen en Plan.' : caps.ok ? 'Ninguna categoría se pasó.' : `Te pasaste en ${withAmounts(caps.items)}.`,
+    },
+    {
+      question: '¿Cero deuda cara nueva?', ok: debt.ok,
+      detail: debt.ok ? 'No se sumó nada con intereses altos.' : `Se sumó ${withAmounts(debt.items)}, con intereses altos.`,
+    },
+  ]
+}
+
+const IDEAS = ['Llevar comida dos días', 'Esperar un día antes de comprar algo sin planear'] as const
+const MAX_IDEAS = 3
+
+/** Starting points for the one thing to change: first what this week left pending. */
+export function adjustmentIdeas({ questions }: Pick<WeekReview, 'questions'>): string[] {
+  return [
+    ...questions.caps.items.map((item) => `Quedarme dentro de mi tope de ${item.name ?? 'la semana'}`),
+    ...questions.paid.items.map((item) => `Ponerme al corriente con ${item.name ?? 'lo que venció'}`),
+    ...IDEAS,
+  ].slice(0, MAX_IDEAS)
+}
+
+const MAX_NAMES = 3
+
+/** "Internet ($650), Luz ($420) y 2 más" */
+function withAmounts(items: readonly WeekItem[]): string {
+  const parts = items.slice(0, MAX_NAMES).map((item) => `${item.name ?? 'algo sin nombre'} (${formatMoney(item.cents, item.currency)})`)
+  if (items.length > MAX_NAMES) parts.push(`${items.length - MAX_NAMES} más`)
+  return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} y ${parts[parts.length - 1]}`
 }
 
 function change(cents: number, what: string): string | null {

@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Account, Benefit, Category, Commitment, Debt, Envelope, Movement, Statement } from '../lib/types'
+import type { Account, Benefit, Category, ClosedWeek, Commitment, Debt, Envelope, Movement, Statement } from '../lib/types'
 
 /** Every sheet the app can open, with what it needs to start. */
 export type SheetRequest =
@@ -21,6 +21,7 @@ export type SheetRequest =
   | { kind: 'rate' }
   | { kind: 'incomeTax' }
   | { kind: 'movement'; movement: Movement }
+  | { kind: 'week'; week: ClosedWeek }
   | { kind: 'businessRecord'; mode: 'sale' | 'expense'; payment?: Commitment }
   | { kind: 'taxes' }
   | { kind: 'ownerTransfer'; mode: 'draw' | 'contribute' }

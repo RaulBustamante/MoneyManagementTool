@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  * the cycle stops being current because only cycles with a valid deposit are read. Closing it freezes
  * its figures (CIE-05). Only a closed first week, the days before any deposit, has no deposit.
  */
-#[Fillable(['ledger_id', 'pay_transaction_id', 'started_on', 'iso_year', 'iso_week', 'opening_free_cents', 'closed_at', 'snapshot', 'adjustment', 'adjustment_met'])]
+#[Fillable(['ledger_id', 'pay_transaction_id', 'started_on', 'iso_year', 'iso_week', 'opening_free_cents', 'opening_caps', 'closed_at', 'snapshot', 'adjustment', 'adjustment_met'])]
 class Cycle extends Model
 {
     use BelongsToLedger;
@@ -21,7 +21,7 @@ class Cycle extends Model
     protected static function booted(): void
     {
         static::updating(function (Cycle $cycle): void {
-            if ($cycle->getOriginal('closed_at') !== null && $cycle->isDirty(['closed_at', 'snapshot'])) {
+            if ($cycle->getOriginal('closed_at') !== null && $cycle->isDirty(['closed_at', 'snapshot', 'adjustment'])) {
                 throw new \LogicException('A closed week keeps its figures (CIE-05).');
             }
         });
@@ -34,8 +34,10 @@ class Cycle extends Model
             'iso_year' => 'integer',
             'iso_week' => 'integer',
             'opening_free_cents' => 'integer',
+            'opening_caps' => 'array',
             'closed_at' => 'datetime',
             'snapshot' => 'array',
+            'adjustment' => 'encrypted',
             'adjustment_met' => 'boolean',
         ];
     }

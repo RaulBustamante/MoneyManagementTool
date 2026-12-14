@@ -70,6 +70,21 @@ final class CategorySpendingService
     }
 
     /**
+     * Weekly caps in force, by category (APA-02).
+     *
+     * @return array<int, int>
+     */
+    public function caps(int $ledgerId): array
+    {
+        return Category::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
+            ->where('ledger_id', $ledgerId)->whereNotNull('weekly_cap_cents')->whereNull('archived_at')
+            ->orderBy('id')
+            ->pluck('weekly_cap_cents', 'id')
+            ->map(fn ($cents): int => (int) $cents)
+            ->all();
+    }
+
+    /**
      * What is left of a weekly cap in the cycle (RN-11): a cap limits spending inside the free amount,
      * it does not take money out of it. Null when the category has no cap.
      */

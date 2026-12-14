@@ -90,6 +90,13 @@ final class Scenario
         ]);
     }
 
+    /** One of the categories every ledger starts with, or a new one. */
+    public function named(string $name): Category
+    {
+        return Category::query()->withoutGlobalScopes()->where('ledger_id', $this->personal->id)->where('name', $name)->first()
+            ?? $this->category($name);
+    }
+
     public function essentialBudget(Category $category, int $weeklyCents): EssentialBudget
     {
         return EssentialBudget::create(['ledger_id' => $category->ledger_id, 'category_id' => $category->id, 'weekly_cents' => $weeklyCents]);

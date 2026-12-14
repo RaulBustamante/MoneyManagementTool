@@ -35,10 +35,13 @@ export function PersonalToday() {
           )}
         </div>
       )}
+      {overview.adjustment !== null && overview.closing === null && (
+        <p className="note"><strong>Tu ajuste de esta semana:</strong> {overview.adjustment.text}</p>
+      )}
       {overview.closing !== null && (
         <section className="section panel">
           <h2 className="panel-title">Cierra tu semana {overview.closing.iso_week}</h2>
-          <p className="panel-text">Confirma tus saldos con el banco y mira cómo te fue. Son un par de minutos.</p>
+          <p className="panel-text">Confirma tus saldos con el banco, mira cómo te fue y elige una cosa que ajustar. Son unos 5 minutos.</p>
           <button className="btn btn-secondary btn-block" type="button" style={{ marginTop: 12 }} onClick={() => navigate('/cierre')}>Hacer el cierre</button>
         </section>
       )}

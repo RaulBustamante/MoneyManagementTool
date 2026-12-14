@@ -78,6 +78,7 @@ function PersonalPlan() {
 /** CIE-05: each closed week, as it was on the day of its close. */
 function ClosedWeeks() {
   const { overview, url } = useOverview()
+  const { open } = useUi()
   const { data } = useRemote<{ data: ClosedWeek[] }>(`${url}/cycle-closes`)
   const weeks = data?.data ?? []
   const { closing } = overview
@@ -90,7 +91,7 @@ function ClosedWeeks() {
         : (
           <ul className="rows">
             {weeks.map((week) => (
-              <Row key={week.id}>
+              <Row key={week.id} onClick={() => open({ kind: 'week', week })}>
                 <RowText title={`Semana ${week.iso_week}`} sub={`${dayRange(week.from, week.to)}. Sin planear: ${formatMoney(week.unplanned_cents)}`} />
                 <span className="row-amount"><Money cents={week.spent_cents} /></span>
               </Row>

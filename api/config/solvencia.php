@@ -9,6 +9,7 @@ return [
     'days_until_stale' => 7,      // a balance or exchange rate older than this is flagged (MOT-04)
     'days_until_stale_card' => 35, // a card without a newer cut than this is missing a statement
     'agenda_horizon_days' => 62,
+    'expensive_cat' => 30, // a debt that costs more than this a year is expensive (RN-17)
 
     'personal_categories' => [
         ['name' => 'Súper', 'essential' => true],
