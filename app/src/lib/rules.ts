@@ -128,7 +128,7 @@ export function expenseCategories(overview: Overview): Category[] {
 /** Accounts an expense can come from: what is for living first, then cards, then the rest with money. */
 export function spendingAccounts(overview: Overview): Account[] {
   const rank = (a: Account): number => (a.for_living ? 0 : a.type === 'credit_card' ? 1 : 2)
-  return overview.accounts.filter((a) => !['loan', 'payable', 'receivable', 'investment'].includes(a.type))
+  return overview.accounts.filter((a) => !['loan', 'payable', 'receivable', 'investment', 'retirement', 'housing'].includes(a.type))
     .sort((a, b) => rank(a) - rank(b) || a.id - b.id)
 }
 

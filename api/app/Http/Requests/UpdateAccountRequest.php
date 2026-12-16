@@ -11,6 +11,7 @@ final class UpdateAccountRequest extends LedgerFormRequest
             'institution' => ['sometimes', 'nullable', 'string', 'max:60'],
             'for_living' => ['sometimes', 'boolean'],
             'liquid' => ['sometimes', 'boolean'],
+            'deductible' => ['sometimes', 'boolean'],
             'archived' => ['sometimes', 'boolean'],
         ];
     }

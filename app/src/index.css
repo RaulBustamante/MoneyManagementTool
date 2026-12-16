@@ -2208,3 +2208,43 @@ a.btn {
 .import-submit {
   margin-top: var(--s5);
 }
+
+/* INV-03: a goal row holds its text and its progress. */
+.goal {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.goal .meter {
+  margin-top: var(--s2);
+}
+
+/* INV-04: the four conditions of a positive debt, checked while typing. */
+.conditions {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-footnote);
+}
+
+.conditions li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+}
+
+.conditions .is-met > span:first-child {
+  color: var(--libre);
+  font-weight: 700;
+}
+
+.conditions .is-missing {
+  color: var(--muted);
+}
+
+.conditions .is-missing > span:first-child {
+  color: var(--faltante);
+  font-weight: 700;
+}

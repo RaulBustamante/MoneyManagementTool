@@ -13,6 +13,7 @@ enum TransactionType: string
     case CapitalContribution = 'capital_contribution';
     case CardCharges = 'card_charges';
     case FxRevaluation = 'fx_revaluation';
+    case Valuation = 'valuation';
     case OpeningBalance = 'opening_balance';
     case Adjustment = 'adjustment';
 

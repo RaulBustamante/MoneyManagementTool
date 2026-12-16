@@ -98,3 +98,7 @@ Formato: `[YYYY-MM-DD] TIPO: qué cambió | MOTIVO: por qué | IMPACTO: qué doc
 
 [2026-12-16] DECISIÓN: El tipo de cambio oficial se toma del Diario Oficial, que publica el FIX de Banxico sin pedir token, en vez de la API SIE | MOTIVO: Sin token no hay nada que configurar ni que guardar como secreto. | IMPACTO: D-45 y DATA_SOURCES. El tipo manual sigue como respaldo y gana el mismo día.
 
+[2026-12-16] AVANCE: Fase 3 completa en código el mismo día: cuentas de retiro y vivienda con valor de mercado y rendimiento real con la UDI (6.1), retiro deducible e ingreso pasivo (6.2), metas de patrimonio, deuda positiva y simulador (6.3), niveles 5 a 8 y pantalla Patrimonio (6.4) | MOTIVO: El dueño pidió terminar el proyecto lo antes posible. | IMPACTO: BUILD_PLAN (6.1 a 6.4), ARCHITECTURE (D-48 a D-52), DATA_SOURCES (`retirement`, `housing`, `valuation`, `deductible`, `passive`, `productive`, `wealth_goals`, `udi_values`) y TC-071 a TC-076. Meta de la Fase 3: 31-mar; terminada el 16-dic.
+
+[2026-12-16] DECISIÓN: El fondo de ahorro de INV-07 se registra como cuenta de retiro sin marca de deducible, y el nivel 6 no aplica a quien no tiene negocio | MOTIVO: El fondo de ahorro no es deducible para quien aporta; el método mide el negocio solo si existe. | IMPACTO: D-50 y D-52.
+

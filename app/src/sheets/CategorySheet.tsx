@@ -17,15 +17,18 @@ export function CategorySheet({ category }: { category?: Category }) {
   const [kind, setKind] = useState<'expense' | 'income'>(category?.kind ?? 'expense')
   const [essential, setEssential] = useState(category?.essential ?? false)
   const [oneOff, setOneOff] = useState(category?.one_off ?? false)
+  const [passive, setPassive] = useState(category?.passive ?? false)
   const [amount, setAmount] = useState(moneyInput(category?.essential ? category.weekly_budget_cents : category?.weekly_cap_cents))
   const cents = parseMoney(amount) || null
   const isSpending = isPersonal && kind === 'expense'
   const isBusinessExpense = !isPersonal && kind === 'expense'
+  const isPersonalIncome = isPersonal && kind === 'income'
 
   const body = {
     name: name.trim(),
     ...(isSpending ? { essential, weekly_budget_cents: essential ? cents : null, weekly_cap_cents: essential ? null : cents } : {}),
     ...(isBusinessExpense ? { one_off: oneOff } : {}),
+    ...(isPersonalIncome ? { passive } : {}),
   }
 
   return (
@@ -35,6 +38,7 @@ export function CategorySheet({ category }: { category?: Category }) {
         <div>
           <TextRow label="Nombre" value={name} onChange={setName} autoFocus={category === undefined} />
           {isBusinessExpense && <ToggleRow label="Es inversión única" hint="Equipo, un curso o un sitio: se ve aparte, con cuánto llevas recuperado" checked={oneOff} onChange={setOneOff} />}
+          {isPersonalIncome && <ToggleRow label="Es ingreso pasivo" hint="Llega sin trabajarlo, como una renta: cuenta para tu punto de cruce" checked={passive} onChange={setPassive} />}
           {isSpending && <ToggleRow label="Es esencial" hint="Se aparta cada semana antes de tu libre" checked={essential} onChange={setEssential} />}
           {isSpending && <MoneyRow label={essential ? 'Cuesta a la semana' : 'Tope a la semana'} hint={essential ? undefined : 'Te avisa; no aparta dinero'} value={amount} onChange={setAmount} placeholder={essential ? '$0' : 'Sin tope'} />}
         </div>

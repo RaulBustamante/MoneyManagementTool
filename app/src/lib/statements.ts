@@ -7,6 +7,8 @@ export const GROUP_NAMES: Record<string, string> = {
   cash: 'Bancos y efectivo',
   savings: 'Ahorro',
   investments: 'Inversiones',
+  retirement: 'Retiro',
+  housing: 'Vivienda',
   vouchers: 'Vales',
   receivable: 'Por cobrar',
   business: 'Puesto en tu negocio',
@@ -27,6 +29,7 @@ export const FLOW_NAMES: Record<string, string> = {
   adjustment: 'Ajustes con el banco',
   opening_balance: 'Saldos iniciales',
   fx_revaluation: 'Tipo de cambio',
+  valuation: 'Cambio de valor',
   card_charges: 'Cargos del banco',
 }
 

@@ -193,6 +193,28 @@ final class TransactionComposer
     }
 
     /**
+     * Brings an investment, a retirement or a housing account to what it is worth today (INV-01, INV-02).
+     * The difference goes to "Cambio de valor de inversiones", apart from what was put into it.
+     */
+    public function valuation(Account $account, int $valueCents, string $on, ?string $clientUuid = null): ?TransactionDraft
+    {
+        if (! $account->type->isLongTerm() || $account->system_key !== null || $account->currency !== Money::BASE_CURRENCY) {
+            throw new InvalidTransaction('Only peso investment, retirement and housing accounts take a market value.');
+        }
+        $difference = $valueCents - $this->_balances->of($account)['mxn'];
+        if ($difference === 0) {
+            return null;
+        }
+        $category = $this->_directory->systemCategory($account->ledger_id, SystemCategory::MarketValue);
+
+        return new TransactionDraft(
+            $account->ledger_id, TransactionType::Valuation, $on,
+            [$this->_lines->account($account, $difference, $on), new PostingLine(null, $category->id, -$difference)],
+            $clientUuid ?? (string) Str::uuid(),
+        );
+    }
+
+    /**
      * Restates a foreign-currency account at a new rate; the difference goes to "Diferencia cambiaria" (RN-10).
      */
     public function fxRevaluation(Account $account, FxQuote $quote, string $on, ?string $clientUuid = null): ?TransactionDraft

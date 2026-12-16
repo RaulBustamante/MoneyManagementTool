@@ -21,6 +21,7 @@ import { PendingSheet } from './PendingSheet'
 import { ReconcileSheet } from './ReconcileSheet'
 import { RecordSheet } from './RecordSheet'
 import { StatementSheet } from './StatementSheet'
+import { DebtReviewSheet, ValuationSheet, WealthGoalSheet } from './WealthSheets'
 import { WeekSheet } from './WeekSheet'
 import { WishSheet } from './WishSheet'
 
@@ -39,13 +40,16 @@ function content(request: SheetRequest): ReactNode {
     case 'paySchedule': return <PayScheduleSheet />
     case 'movePayday': return <MovePaydaySheet />
     case 'commitment': return <CommitmentSheet commitment={request.commitment} />
-    case 'account': return <AccountSheet account={request.account} reserve={request.reserve} />
+    case 'account': return <AccountSheet account={request.account} reserve={request.reserve} longTerm={request.longTerm} />
     case 'reconcile': return <ReconcileSheet account={request.account} owed={request.owed} target={request.target} />
     case 'debt': return <DebtSheet debt={request.debt} />
     case 'statement': return <StatementSheet debt={request.debt} statement={request.statement} />
     case 'envelope': return <EnvelopeSheet envelope={request.envelope} />
     case 'category': return <CategorySheet category={request.category} />
     case 'client': return <ClientSheet client={request.client} />
+    case 'valuation': return <ValuationSheet investment={request.investment} />
+    case 'wealthGoal': return <WealthGoalSheet goal={request.goal} />
+    case 'debtReview': return <DebtReviewSheet debt={request.debt} />
     case 'benefit': return <BenefitSheet benefit={request.benefit} />
     case 'wish': return <WishSheet wish={request.wish} />
     case 'pending': return <PendingSheet item={request.item} />

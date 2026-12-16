@@ -8,10 +8,14 @@ return [
     'default_timezone' => 'America/Mexico_City',
     // The dollar FIX as the Diario Oficial publishes it; the dates go at the end of the address (FX-01).
     'official_fx_url' => env('SOLVENCIA_OFFICIAL_FX_URL', 'https://sidof.segob.gob.mx/dof/sidof/indicadores/158'),
+    'official_udi_url' => env('SOLVENCIA_OFFICIAL_UDI_URL', 'https://sidof.segob.gob.mx/dof/sidof/indicadores/159'),
     'days_until_stale' => 7,      // a balance or exchange rate older than this is flagged (MOT-04)
     'days_until_stale_card' => 35, // a card without a newer cut than this is missing a statement
     'agenda_horizon_days' => 62,
     'expensive_cat' => 30, // a debt that costs more than this a year is expensive (RN-17)
+    // Deductible retirement contributions: the lesser of 10 % of the income and 5 annual UMA (art. 151, V, LISR; INV-07).
+    // The annual UMA of 2026 is $42,794.64 (INEGI); update it each February.
+    'uma_annual_cents' => (int) env('SOLVENCIA_UMA_ANNUAL_CENTS', 4279464),
 
     // Suggested split of what is left of each pay, in basis points, by level (RN-14); levels 5 to 8 use the last one.
     'allocation_by_level' => [

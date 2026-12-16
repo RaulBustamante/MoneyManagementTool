@@ -115,7 +115,7 @@ Los IDs son únicos en todo el proyecto: el código, las pruebas y los commits l
 
 | ID | Requisito | P | Entrega |
 |---|---|---|---|
-| NIV-01 | Ocho niveles ([METODO.md](../METODO.md)). En E2 se calculan los niveles 1 a 4; los niveles 5 a 8 se muestran como "se mide en la Fase 3" hasta tener sus datos (INV-06, INV-07) | M | E2 |
+| NIV-01 | Ocho niveles ([METODO.md](../METODO.md)). En E2 se calculan los niveles 1 a 4; desde la Fase 3 (16-dic) también los niveles 5 a 8, con INV-03, INV-04, INV-06 e INV-07 y NEG-05 | M | E2 |
 | NIV-02 | En Hoy: nivel actual, avance y lo que falta para el siguiente | M | E2 |
 | NIV-03 | Indicadores: días de respaldo, intereses al mes, % sin planear y tasa de ahorro (RN-16) | M | E2 |
 | NIV-04 | Indicadores completos del director financiero y su historia | S | F2 |

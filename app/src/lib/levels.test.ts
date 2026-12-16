@@ -6,7 +6,7 @@ const indicators: Indicators = {
   backup_days: 23, reserve_cents: 950000, essential_daily_cents: 39863, essential_is_estimate: false, interest_cents: 0, unplanned_percent: null, savings_percent: null,
 }
 const level = (data: Partial<Level>): Level => ({
-  current: 1, reached_on: null, closes: 0, closes_goal: 4, reserve_goal_cents: null, expensive: { cents: 0, items: [], unknown: [] }, recover: null, ...data,
+  current: 1, reached_on: null, closes: 0, closes_goal: 4, reserve_goal_cents: null, expensive: { cents: 0, items: [], unknown: [] }, recover: null, top: false, future: null, ...data,
 })
 const names = new Map([[7, 'Préstamo en línea']])
 const status = (data: Partial<Level>, setupCompleted = true) => levelStatus(level(data), indicators, setupCompleted, names)
@@ -29,8 +29,13 @@ describe('what is missing for the next level (NIV-02)', () => {
       .toBe('Te quedan $4,200 de deuda cara para pasar a Reserva completa. Captura el CAT de Préstamo en línea para saber si es cara.')
   })
 
-  it('does not pretend to measure the last four (TC-028)', () => {
-    expect(status({ current: 5 })).toEqual({ priority: null, progress: null, text: 'Este nivel se mide en la Fase 3.' })
+  it('measures the last four from the data (Fase 3)', () => {
+    const future = { retirement_months: 2, business_months: 1, goal: { name: 'el terreno', saved_cents: 4000000, target_cents: 10000000 }, crossing_percent: 40, unproductive: 1 }
+    expect(status({ current: 5, future })).toMatchObject({ progress: { done: 2, goal: 3 }, text: 'Llevas 2 de 3 meses seguidos aportando a tu retiro con deducción (un PPR o tu Afore) para pasar a Tu negocio con reglas.' })
+    expect(status({ current: 6, future }).progress).toEqual({ done: 1, goal: 3 })
+    expect(status({ current: 7, future })).toMatchObject({ progress: { done: 4000000, goal: 10000000 }, text: 'Llevas $40,000 de $100,000 para el terreno.' })
+    expect(status({ current: 8, future }).text).toBe('Tu ingreso pasivo cubre 40 % de tu gasto esencial. Una deuda todavía no pasa las cuatro condiciones de deuda positiva.')
+    expect(status({ current: 8, top: true, future }).text).toContain('Llegaste')
   })
 })
 

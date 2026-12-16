@@ -6,6 +6,7 @@ use App\Models\Benefit;
 use App\Models\CardStatement;
 use App\Models\Client;
 use App\Models\Transaction;
+use App\Models\WealthGoal;
 use App\Models\WishItem;
 use App\Services\Cards\StatementData;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +38,7 @@ beforeEach(function () {
         'wishItem' => WishItem::create(['ledger_id' => $this->ana->personal->id, 'description' => 'Audífonos', 'amount_cents' => 100])->id,
         // In the same ledger as the rest, so every route reaches its own checks (the app keeps clients in the business).
         'client' => Client::create(['ledger_id' => $this->ana->personal->id, 'name' => 'Cliente', 'started_on' => '2026-12-01'])->id,
+        'wealthGoal' => WealthGoal::create(['ledger_id' => $this->ana->personal->id, 'account_id' => $this->ana->checking->id, 'name' => 'Terreno', 'target_cents' => 100])->id,
     ];
     $this->routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($r) => str_starts_with($r->uri(), 'api/') && str_contains($r->uri(), '{'));
 });

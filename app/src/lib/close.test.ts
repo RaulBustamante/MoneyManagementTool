@@ -3,7 +3,7 @@ import { adjustmentIdeas, answers, bankRows, lateChanges, paretoHeadline } from 
 import type { Account, ParetoItem, WeekItem, WeekQuestions } from './types'
 
 const account = (data: Partial<Account>): Account => ({
-  id: 1, type: 'debit', name: 'Banco Norte', institution: null, currency: 'MXN', for_living: true, liquid: true,
+  id: 1, type: 'debit', name: 'Banco Norte', institution: null, currency: 'MXN', for_living: true, liquid: true, deductible: false,
   balance_cents: 217500, balance_mxn_cents: 217500, updated_on: null, stale: false, ...data,
 })
 

@@ -11,13 +11,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['ledger_id', 'account_id', 'type', 'creditor', 'ordinary_rate', 'cat', 'payroll_deducted', 'balance_is_estimate', 'original_cents', 'currency'])]
+#[Fillable(['ledger_id', 'account_id', 'type', 'creditor', 'ordinary_rate', 'cat', 'payroll_deducted', 'balance_is_estimate', 'productive', 'productive_checked_on', 'original_cents', 'currency'])]
 class Debt extends Model
 {
     use BelongsToLedger, SoftDeletes;
 
     /** Same defaults as the columns, so a new model knows them before it is reloaded. */
-    protected $attributes = ['currency' => 'MXN', 'payroll_deducted' => false, 'balance_is_estimate' => false];
+    protected $attributes = ['currency' => 'MXN', 'payroll_deducted' => false, 'balance_is_estimate' => false, 'productive' => false];
 
     protected function casts(): array
     {
@@ -28,6 +28,8 @@ class Debt extends Model
             'cat' => 'decimal:4',
             'payroll_deducted' => 'boolean',
             'balance_is_estimate' => 'boolean',
+            'productive' => 'boolean',
+            'productive_checked_on' => 'date',
             'original_cents' => 'integer',
         ];
     }

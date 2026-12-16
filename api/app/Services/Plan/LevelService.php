@@ -3,16 +3,21 @@
 namespace App\Services\Plan;
 
 use App\Models\Cycle;
+use App\Models\Debt;
 use App\Models\Ledger;
 use App\Models\Scopes\OwnedByAuthenticatedUser;
 use App\Services\Audit\AuditLogger;
 use App\Services\Debts\ExpensiveDebt;
+use App\Services\Wealth\BusinessWithRules;
+use App\Services\Wealth\PassiveIncome;
+use App\Services\Wealth\RetirementContributions;
+use App\Services\Wealth\WealthGoals;
 use Carbon\CarbonImmutable;
 
 /**
- * Which of the eight levels a person is on (NIV-01). Levels 1 to 4 come out of the data; nobody marks
+ * Which of the eight levels a person is on (NIV-01). Every level comes out of the data; nobody marks
  * them by hand. One that was reached does not go down: if what it asked for is lost, getting it back
- * becomes the priority (RN-15).
+ * becomes the priority (RN-15). Levels 5 to 8 are only measured from level 4 on (Fase 3).
  */
 final class LevelService
 {
@@ -24,6 +29,16 @@ final class LevelService
 
     public const FULL_RESERVE = 4;
 
+    public const TAX_ADVANTAGE = 5;
+
+    public const BUSINESS_WITH_RULES = 6;
+
+    public const WEALTH = 7;
+
+    public const POSITIVE_DEBT = 8;
+
+    private const CROSSING_PERCENT = 100;
+
     private const CLOSES_IN_A_ROW = 4;
 
     private const FIRST_RESERVE_DAYS = 30;
@@ -33,12 +48,16 @@ final class LevelService
     public function __construct(
         private readonly ExpensiveDebt $_debt,
         private readonly AuditLogger $_audit,
+        private readonly RetirementContributions $_retirement,
+        private readonly BusinessWithRules $_business,
+        private readonly WealthGoals $_goals,
+        private readonly PassiveIncome $_passive,
     ) {}
 
     /**
      * @param  array<string, mixed>  $indicators  of IndicatorService
      * @param  array<int, array{cents: int, mxn: int}>  $balances
-     * @return array{current: int, reached_on: string|null, closes: int, closes_goal: int, reserve_goal_cents: int|null, expensive: array{cents: int, items: list<array{id: int, cents: int}>, unknown: list<int>}, recover: int|null}
+     * @return array{current: int, reached_on: string|null, closes: int, closes_goal: int, reserve_goal_cents: int|null, expensive: array{cents: int, items: list<array{id: int, cents: int}>, unknown: list<int>}, recover: int|null, top: bool, future: array<string, mixed>|null}
      */
     public function evaluate(Ledger $ledger, array $indicators, array $balances, CarbonImmutable $today): array
     {
@@ -53,15 +72,20 @@ final class LevelService
         ];
 
         $current = max((int) $ledger->level, self::PHOTO_AND_CONTROL);
-        while ($met[$current] ?? false) {
+        $future = $current >= self::FULL_RESERVE || $met[self::FULL_RESERVE]
+            ? $this->future($ledger, $indicators, $balances, $met[self::NO_EXPENSIVE_DEBT], $today)
+            : null;
+        $met += $future['met'] ?? [];
+        while ($current < self::POSITIVE_DEBT && ($met[$current] ?? false)) {
             $current++;
         }
         if ($current > $ledger->level) {
             $this->reach($ledger, $current, $today);
         }
 
-        // A week below zero is enough to ask for the first level again; its four closes are not.
-        $holds = array_replace($met, [self::PHOTO_AND_CONTROL => ! $closes['last_was_short']]);
+        // A week below zero is enough to ask for the first level again; its four closes are not. A wealth
+        // goal is reached to be spent on what it was for, so level 7 is never asked for again.
+        $holds = array_replace($met, [self::PHOTO_AND_CONTROL => ! $closes['last_was_short'], self::WEALTH => true]);
         $lost = array_filter(array_keys($holds), fn (int $level): bool => $level < $current && ! $holds[$level]);
 
         return [
@@ -72,6 +96,44 @@ final class LevelService
             'reserve_goal_cents' => $this->reserveGoal($current, $lost, $indicators),
             'expensive' => $debt,
             'recover' => $lost === [] ? null : min($lost),
+            'top' => $current === self::POSITIVE_DEBT && ($met[self::POSITIVE_DEBT] ?? false),
+            'future' => $future === null ? null : array_diff_key($future, ['met' => true]),
+        ];
+    }
+
+    /**
+     * What levels 5 to 8 ask for (docs/METODO.md). A person without a business skips level 6: it does
+     * not apply to them. For level 8, every loan that is owed has to be productive and the cards cannot
+     * carry expensive debt.
+     *
+     * @param  array<string, mixed>  $indicators
+     * @param  array<int, array{cents: int, mxn: int}>  $balances
+     * @return array{met: array<int, bool>, retirement_months: int, business_months: int|null, goal: array{name: string, saved_cents: int, target_cents: int}|null, crossing_percent: int|null, unproductive: int}
+     */
+    private function future(Ledger $ledger, array $indicators, array $balances, bool $noExpensiveDebt, CarbonImmutable $today): array
+    {
+        $retirement = $this->_retirement->monthsInARow($ledger->id, $today);
+        $business = $this->_business->monthsInARow((int) $ledger->user_id, $today);
+        $goals = $this->_goals->forLedger($ledger->id, $balances, $today);
+        usort($goals, fn (array $a, array $b): int => $b['percent'] <=> $a['percent']);
+        $crossing = $this->_passive->summary($ledger->id, (int) ($indicators['essential_daily_cents'] ?? 0), $today)['crossing_percent'];
+        $unproductive = Debt::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
+            ->where('ledger_id', $ledger->id)->where('productive', false)->get(['id', 'account_id', 'type'])
+            ->filter(fn (Debt $debt): bool => ! $debt->isCreditCard() && ($balances[$debt->account_id]['cents'] ?? 0) < 0)
+            ->count();
+
+        return [
+            'met' => [
+                self::TAX_ADVANTAGE => $retirement >= RetirementContributions::MONTHS_IN_A_ROW,
+                self::BUSINESS_WITH_RULES => $business === null || $business >= BusinessWithRules::MONTHS_IN_A_ROW,
+                self::WEALTH => $noExpensiveDebt && ($goals[0]['reached'] ?? false),
+                self::POSITIVE_DEBT => $noExpensiveDebt && $unproductive === 0 && $crossing !== null && $crossing >= self::CROSSING_PERCENT,
+            ],
+            'retirement_months' => $retirement,
+            'business_months' => $business,
+            'goal' => $goals === [] ? null : ['name' => $goals[0]['name'], 'saved_cents' => $goals[0]['saved_cents'], 'target_cents' => $goals[0]['target_cents']],
+            'crossing_percent' => $crossing,
+            'unproductive' => $unproductive,
         ];
     }
 

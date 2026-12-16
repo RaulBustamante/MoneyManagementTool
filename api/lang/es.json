@@ -46,5 +46,6 @@
     "Each movement to import needs its category.": "Cada movimiento que importes necesita su categoría.",
     "The category does not match the movement.": "La categoría no corresponde: los cargos van a un gasto y los abonos a un ingreso.",
     "One of the categories is not part of this ledger.": "Una de las categorías no es de este libro.",
-    "A client cannot leave before it started.": "Un cliente no puede irse antes de haber empezado."
+    "A client cannot leave before it started.": "Un cliente no puede irse antes de haber empezado.",
+    "Only peso investment, retirement and housing accounts take a market value.": "El valor de mercado se captura en cuentas de inversión, retiro o vivienda en pesos."
 }

@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { PendingExpense } from '../lib/pending'
-import type { Account, Benefit, Category, Client, ClosedWeek, Commitment, Debt, Envelope, Movement, Statement, WishItem } from '../lib/types'
+import type { Account, Benefit, Category, Client, ClosedWeek, Commitment, Debt, Envelope, Investment, Movement, Statement, WealthDebt, WealthGoal, WishItem } from '../lib/types'
 
 /** Every sheet the app can open, with what it needs to start. */
 export type SheetRequest =
@@ -12,13 +12,16 @@ export type SheetRequest =
   | { kind: 'paySchedule' }
   | { kind: 'movePayday' }
   | { kind: 'commitment'; commitment?: Commitment }
-  | { kind: 'account'; account?: Account; reserve?: boolean }
+  | { kind: 'account'; account?: Account; reserve?: boolean; longTerm?: boolean }
   | { kind: 'reconcile'; account: Pick<Account, 'id' | 'name' | 'currency' | 'balance_cents'>; owed?: boolean; target?: number }
   | { kind: 'debt'; debt?: Debt }
   | { kind: 'statement'; debt: Debt; statement?: Statement }
   | { kind: 'envelope'; envelope?: Envelope }
   | { kind: 'category'; category?: Category }
   | { kind: 'client'; client?: Client }
+  | { kind: 'valuation'; investment: Pick<Investment, 'id' | 'name' | 'value_cents'> }
+  | { kind: 'wealthGoal'; goal?: WealthGoal }
+  | { kind: 'debtReview'; debt: WealthDebt }
   | { kind: 'benefit'; benefit?: Benefit }
   | { kind: 'wish'; wish?: WishItem }
   | { kind: 'pending'; item: PendingExpense }

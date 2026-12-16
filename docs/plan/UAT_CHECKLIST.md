@@ -154,6 +154,17 @@ Los casos de cálculo se automatizan además como pruebas (Pest y Vitest); aquí
 | TC-069 | Clientes y MRR (NEG-04) | En Mi negocio, Plan → "Ver clientes"; agregar 2 clientes con suscripción y marcar que uno se fue | El ingreso recurrente suma solo los activos; "Nuevo" y "Se fue" del mes; la historia de 6 meses | No | F2 | 🧪 |
 | TC-070 | Inversiones únicas y deudas liquidadas (NEG-05, COM-09) | Marcar una categoría del negocio como inversión única y registrar un gasto; liquidar y cerrar una deuda | En "Tus números" del negocio, la inversión va aparte del resultado de operación, con cuánto llevas recuperado. En Compromisos, la deuda cerrada dice cuánto pagaste por lo que pediste | No | F2 | 🧪 |
 
+## Fase 3 · Patrimonio
+
+| ID | Caso | Entrada | Resultado esperado | Crítico | Entrega | Estado |
+|---|---|---|---|---|---|---|
+| TC-071 | Afore, PPR e INFONAVIT (INV-02) | Patrimonio → "Agregar"; dar de alta tu Afore con su saldo | No aparece en tu Libre ni en tu reserva; en "Tus números" sale como Retiro o Vivienda | Sí | F3 | 🧪 |
+| TC-072 | Valor de hoy y rendimiento real (INV-01) | Tocar la cuenta y escribir lo que dice su estado de cuenta | La diferencia cuenta como ganancia, no como dinero que pusiste. Muestra el rendimiento y, con la UDI, el rendimiento después de inflación | Sí | F3 | 🧪 |
+| TC-073 | Retiro deducible (INV-07) | Marcar el PPR como deducible y transferirle dinero | "Retiro deducible" suma lo del año contra el tope (10 % de tus ingresos o 5 UMA) y cuenta los meses seguidos | No | F3 | 🧪 |
+| TC-074 | Meta de patrimonio (INV-03) | "Nueva meta" con monto, cuenta y fecha | Dice cuánto poner cada semana para llegar a tiempo y su avance con el saldo de la cuenta | No | F3 | 🧪 |
+| TC-075 | Deuda positiva y simulador (INV-04, INV-05) | Revisar una deuda con números que no cumplen una condición; usar el simulador | La deuda no se marca productiva y dice cuál condición falla. El simulador dice "Hipotético" y no cambia tus números | No | F3 | 🧪 |
+| TC-076 | Ingreso pasivo y niveles 5 a 8 (INV-06, NIV-01) | Marcar una categoría de ingreso como pasiva y abrir Plan | Patrimonio muestra el punto de cruce; Plan mide el nivel en que estás con lo que le falta, sin "se mide en la Fase 3" | Sí | F3 | 🧪 |
+
 ## Qué falta confirmar del uso real (Etapa 4)
 
 | Caso | Qué falta |

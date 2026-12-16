@@ -79,6 +79,7 @@ final class TransactionPresenter
             TransactionType::OpeningBalance => ['Saldo inicial: '.$main?->account->name, $mainCents, 'neutral'],
             TransactionType::Adjustment => ['Ajuste de '.$main?->account->name, $mainCents, (int) $main?->amount_mxn_cents < 0 ? 'out' : 'in'],
             TransactionType::FxRevaluation => ['Cambio del dólar', $mainCents, (int) $main?->amount_mxn_cents < 0 ? 'out' : 'in'],
+            TransactionType::Valuation => ['Nuevo valor de '.$main?->account->name, $mainCents, (int) $main?->amount_mxn_cents < 0 ? 'out' : 'in'],
         };
     }
 

@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\CycleCloseController;
 use App\Http\Controllers\Api\DebtController;
 use App\Http\Controllers\Api\DebtPaymentController;
+use App\Http\Controllers\Api\DebtReviewController;
 use App\Http\Controllers\Api\EnvelopeController;
 use App\Http\Controllers\Api\ExampleDataController;
 use App\Http\Controllers\Api\ExpenseController;
@@ -30,6 +31,8 @@ use App\Http\Controllers\Api\ScheduledPaymentController;
 use App\Http\Controllers\Api\StatementController;
 use App\Http\Controllers\Api\TransactionController;
 use App\Http\Controllers\Api\TransferController;
+use App\Http\Controllers\Api\WealthController;
+use App\Http\Controllers\Api\WealthGoalController;
 use App\Http\Controllers\Api\WishItemController;
 use Illuminate\Support\Facades\Route;
 
@@ -63,6 +66,11 @@ Route::middleware(['auth:sanctum', 'two-factor.confirmed', 'throttle:api'])->gro
         Route::get('/clients', [ClientController::class, 'index']);
         Route::post('/clients', [ClientController::class, 'store']);
         Route::patch('/clients/{client}', [ClientController::class, 'update']);
+        Route::get('/wealth', [WealthController::class, 'index']);
+        Route::post('/accounts/{account}/value', [WealthController::class, 'revalue']);
+        Route::post('/wealth-goals', [WealthGoalController::class, 'store']);
+        Route::patch('/wealth-goals/{wealthGoal}', [WealthGoalController::class, 'update']);
+        Route::post('/debts/{debt}/review', DebtReviewController::class);
         Route::patch('/', [LedgerController::class, 'update']);
 
         Route::post('/accounts', [AccountController::class, 'store']);

@@ -14,6 +14,7 @@ final class StoreCategoryRequest extends LedgerFormRequest
             'kind' => ['sometimes', Rule::enum(CategoryKind::class)],
             'essential' => ['sometimes', 'boolean'],
             'one_off' => ['sometimes', 'boolean'],
+            'passive' => ['sometimes', 'boolean'],
             'weekly_cap_cents' => ['nullable', ...$this->money()],
             'weekly_budget_cents' => ['nullable', ...$this->moneyOrZero()],
         ];

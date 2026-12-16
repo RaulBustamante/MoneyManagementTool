@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 final class CategoryService
 {
     /**
-     * @param  array{name: string, kind?: string, essential?: bool, one_off?: bool, weekly_cap_cents?: int|null, weekly_budget_cents?: int|null}  $details
+     * @param  array{name: string, kind?: string, essential?: bool, one_off?: bool, passive?: bool, weekly_cap_cents?: int|null, weekly_budget_cents?: int|null}  $details
      */
     public function create(Ledger $ledger, array $details): Category
     {
@@ -27,6 +27,7 @@ final class CategoryService
                 'name' => $details['name'],
                 'essential' => $details['essential'] ?? false,
                 'one_off' => $details['one_off'] ?? false,
+                'passive' => $details['passive'] ?? false,
                 'weekly_cap_cents' => $details['weekly_cap_cents'] ?? null,
             ]);
             $this->syncBudget($category, $details['weekly_budget_cents'] ?? null);
@@ -45,7 +46,7 @@ final class CategoryService
         }
 
         return DB::transaction(function () use ($category, $changes): Category {
-            $category->fill(array_intersect_key($changes, array_flip(['name', 'essential', 'one_off', 'weekly_cap_cents'])));
+            $category->fill(array_intersect_key($changes, array_flip(['name', 'essential', 'one_off', 'passive', 'weekly_cap_cents'])));
             if (array_key_exists('archived', $changes)) {
                 $category->archived_at = $changes['archived'] ? now() : null;
             }

@@ -117,9 +117,16 @@ Estados financieros (EST-01, EST-02), cierre mensual (EST-03), indicadores compl
 | 5.3 | Clientes y su ingreso recurrente (NEG-04); inversiones únicas del negocio aparte, con cuánto llevas recuperado y en cuántos meses termina (NEG-05; D-46); deudas liquidadas con lo que costaron (COM-09; D-47) | 10 | ✓ 16-dic |
 | 5.4 | Llaves de acceso (NFR-12) | 4 | Fuera: el dueño quitó la autenticación adicional el 13-dic |
 
-## Etapa 6: Fase 3 · Patrimonio (15-feb a 31-mar)
+## Etapa 6: Fase 3 · Patrimonio (desde el 16-dic)
 
-Inversiones con rendimiento real (INV-01), INFONAVIT, Afore y PPR (INV-02), metas de terreno (INV-03), calculadora de deuda positiva (INV-04), simulador (INV-05), ingreso pasivo (INV-06) y aportaciones a retiro (INV-07); con ellos se calculan los niveles 5 a 8. **40 h.** Se detalla al cerrar la Etapa 5.
+Inversiones con rendimiento real (INV-01), INFONAVIT, Afore y PPR (INV-02), metas de terreno (INV-03), calculadora de deuda positiva (INV-04), simulador (INV-05), ingreso pasivo (INV-06) y aportaciones a retiro (INV-07); con ellos se calculan los niveles 5 a 8. **40 h.** Empieza el 16-dic, en cuanto cerró la Etapa 5.
+
+| # | Tarea | Horas | Estado |
+|---|---|---|---|
+| 6.1 | Cuentas de retiro (Afore, PPR) y de vivienda (INFONAVIT) fuera del Libre y de la reserva; valor de mercado de hoy y rendimiento antes y después de inflación con la UDI del Diario Oficial (INV-01, INV-02; D-48, D-49) | 12 | ✓ 16-dic |
+| 6.2 | Retiro deducible del año contra su tope, 10 % de los ingresos o 5 UMA (INV-07); ingreso pasivo por fuente y punto de cruce (INV-06; D-50) | 8 | ✓ 16-dic |
+| 6.3 | Metas de patrimonio con aportación semanal sugerida (INV-03); las cuatro condiciones de deuda positiva con marca en la deuda (INV-04); simulador de interés compuesto hipotético (INV-05; D-51) | 10 | ✓ 16-dic |
+| 6.4 | Niveles 5 a 8 medidos con los datos, pantalla Patrimonio para celular y PC (NIV-01; D-52) | 10 | ✓ 16-dic |
 
 ## Fase 4 (opcional): producto
 

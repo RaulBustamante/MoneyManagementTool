@@ -90,7 +90,7 @@ function PersonalPlan() {
       <ScreenHead title="Tu plan">
         {weekly > 0 ? <>Tu semana esencial cuesta <strong><Money cents={weekly} /></strong>. Eso se aparta antes de decirte cuánto tienes libre.</> : 'Dile a la app cuánto cuesta tu semana esencial y lo aparta antes de decirte cuánto tienes libre.'}
       </ScreenHead>
-      <NumbersLink />
+      <NumbersLink wealth />
       <Columns main={main} side={side} />
       <Levels />
     </>
@@ -98,10 +98,11 @@ function PersonalPlan() {
 }
 
 /** EST-01 to EST-03 live on their own screen, one tap from the plan. */
-function NumbersLink({ clients = false }: { clients?: boolean }) {
+function NumbersLink({ clients = false, wealth = false }: { clients?: boolean; wealth?: boolean }) {
   return (
     <div className="head-actions">
       <button className="btn btn-secondary" type="button" onClick={() => navigate('/numeros')}><Icon name="chart" small />Ver tus números</button>
+      {wealth && <button className="btn btn-secondary" type="button" onClick={() => navigate('/patrimonio')}><Icon name="growth" small />Ver tu patrimonio</button>}
       {clients && <button className="btn btn-secondary" type="button" onClick={() => navigate('/clientes')}><Icon name="people" small />Ver clientes</button>}
     </div>
   )

@@ -1,6 +1,6 @@
 import { LevelPanel } from '../components/LevelPanel'
 import { Section } from '../components/ScreenHead'
-import { LEVELS, MEASURED_LEVELS } from '../lib/levels'
+import { LEVELS } from '../lib/levels'
 import { useOverview } from '../state/ledger'
 
 /** NIV-01: the staircase of docs/METODO.md, with the level that the data says. */
@@ -20,7 +20,7 @@ export function Levels() {
               <span className="level-index" aria-hidden="true">{number < current ? '✓' : number}</span>
               <div>
                 <p className="level-name">{level.name}{number < current && <span className="visually-hidden">, completado</span>}</p>
-                <p className="level-exit">{level.exit}{number > MEASURED_LEVELS && ' Se mide en la Fase 3.'}</p>
+                <p className="level-exit">{level.exit}</p>
               </div>
             </li>
           )

@@ -19,6 +19,8 @@ final class BalanceSheet
         'cash' => [AccountType::Debit, AccountType::Cash],
         'savings' => [AccountType::Savings],
         'investments' => [AccountType::Investment],
+        'retirement' => [AccountType::Retirement],
+        'housing' => [AccountType::Housing],
         'vouchers' => [AccountType::Voucher],
         'receivable' => [AccountType::Receivable],
     ];

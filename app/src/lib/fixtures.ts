@@ -3,12 +3,12 @@ import type { Account, Category, Commitment, Debt, Envelope, Overview } from './
 /** Synthetic data for the tests (NFR-11): Monday 14-dic-2026, paid on Thursday 17. */
 
 export const category = (data: Partial<Category> = {}): Category => ({
-  id: 1, kind: 'expense', name: 'Categoría', system_key: null, essential: false, one_off: false, weekly_cap_cents: null,
+  id: 1, kind: 'expense', name: 'Categoría', system_key: null, essential: false, one_off: false, passive: false, weekly_cap_cents: null,
   weekly_budget_cents: null, spent_cents: 0, uses: 0, last_account_id: null, ...data,
 })
 
 export const account = (data: Partial<Account> = {}): Account => ({
-  id: 1, type: 'debit', name: 'Banco Norte', institution: null, currency: 'MXN', for_living: true, liquid: true,
+  id: 1, type: 'debit', name: 'Banco Norte', institution: null, currency: 'MXN', for_living: true, liquid: true, deductible: false,
   balance_cents: 0, balance_mxn_cents: 0, updated_on: null, stale: false, ...data,
 })
 

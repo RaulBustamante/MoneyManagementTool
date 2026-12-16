@@ -18,7 +18,7 @@ export interface Me {
   example_data: boolean
 }
 
-export type AccountType = 'debit' | 'cash' | 'savings' | 'investment' | 'voucher' | 'receivable' | 'credit_card' | 'loan' | 'payable'
+export type AccountType = 'debit' | 'cash' | 'savings' | 'investment' | 'retirement' | 'housing' | 'voucher' | 'receivable' | 'credit_card' | 'loan' | 'payable'
 
 export interface Account {
   id: number
@@ -28,6 +28,8 @@ export interface Account {
   currency: string
   for_living: boolean
   liquid: boolean
+  /** INV-07: a PPR or Afore contributions that stay until 65. */
+  deductible: boolean
   balance_cents: number
   balance_mxn_cents: number
   updated_on: Day | null
@@ -42,6 +44,8 @@ export interface Category {
   essential: boolean
   /** NEG-05: a one-off investment of the business, shown apart with its payback. */
   one_off: boolean
+  /** INV-06: income that comes without working for it, such as a rent. */
+  passive: boolean
   weekly_cap_cents: number | null
   weekly_budget_cents: number | null
   spent_cents: number
@@ -286,6 +290,19 @@ export interface Level {
   reserve_goal_cents: number | null
   expensive: { cents: number; items: { id: number; cents: number }[]; unknown: number[] }
   recover: number | null
+  /** Level 8 and everything it asks for. */
+  top: boolean
+  /** What levels 5 to 8 ask for; only measured from level 4 on. */
+  future: LevelFuture | null
+}
+
+export interface LevelFuture {
+  retirement_months: number
+  /** Null without a business: level 6 does not apply. */
+  business_months: number | null
+  goal: { name: string; saved_cents: number; target_cents: number } | null
+  crossing_percent: number | null
+  unproductive: number
 }
 
 export type Destination = 'debt_extra' | 'reserve_transfer' | 'weekly_cap' | 'charity' | 'keep_free'
@@ -483,6 +500,56 @@ export interface ClientBoard {
   lost_cents: number
   billed_cents: number
   history: { month: string; mrr_cents: number }[]
+}
+
+/** INV-01, INV-02: an investment, a retirement or a housing account. */
+export interface Investment {
+  id: number
+  name: string
+  type: 'investment' | 'retirement' | 'housing'
+  institution: string | null
+  deductible: boolean
+  value_cents: number
+  contributed_cents: number
+  gain_cents: number
+  nominal_percent: number | null
+  real_percent: number | null
+  since: Day | null
+  valued_on: Day | null
+}
+
+export interface WealthGoal {
+  id: number
+  name: string
+  account_id: number
+  account: string
+  target_cents: number
+  target_on: Day | null
+  saved_cents: number
+  percent: number
+  weekly_cents: number | null
+  reached: boolean
+}
+
+export interface WealthDebt {
+  id: number
+  name: string
+  type: DebtType
+  owed_cents: number
+  cat: string | null
+  productive: boolean
+  checked_on: Day | null
+}
+
+/** Fase 3 · Patrimonio (INV-01 to INV-07). */
+export interface Wealth {
+  investments: Investment[]
+  retirement: { year: number; deductible_cents: number; income_cents: number; cap_cents: number; uma_cap_cents: number; left_cents: number; months: number }
+  goals: WealthGoal[]
+  passive: { monthly_cents: number; essential_monthly_cents: number; crossing_percent: number | null; months: number; sources: { id: number; name: string; monthly_cents: number }[] }
+  debts: WealthDebt[]
+  worst_case_months: number
+  udi: { on: Day; value: string } | null
 }
 
 /** COM-09: a debt already paid off and closed. */

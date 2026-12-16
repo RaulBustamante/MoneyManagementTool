@@ -33,8 +33,9 @@ export function SideMenu({ path }: { path: string }) {
         <Icon name="plus" small />Registrar<kbd aria-hidden="true">Alt N</kbd>
       </button>
       <nav className="side-links" aria-label="Secciones">
-        {SECTIONS.map((section) => <SideLink key={section.path} {...section} isCurrent={path !== '/numeros' && path !== '/clientes' && current === section.path} />)}
+        {SECTIONS.map((section) => <SideLink key={section.path} {...section} isCurrent={!['/numeros', '/clientes', '/patrimonio'].includes(path) && current === section.path} />)}
         <SideLink path="/numeros" label="Números" icon="chart" isCurrent={path === '/numeros'} />
+        {type === 'personal' && <SideLink path="/patrimonio" label="Patrimonio" icon="growth" isCurrent={path === '/patrimonio'} />}
         {type === 'business' && <SideLink path="/clientes" label="Clientes" icon="people" isCurrent={path === '/clientes'} />}
       </nav>
       <div className="side-foot">

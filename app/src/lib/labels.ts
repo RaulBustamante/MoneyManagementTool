@@ -5,6 +5,8 @@ export const ACCOUNT_TYPES: Partial<Record<AccountType, string>> = {
   cash: 'Efectivo',
   savings: 'Ahorro',
   investment: 'Inversión',
+  retirement: 'Retiro: Afore o PPR',
+  housing: 'Vivienda: INFONAVIT',
   voucher: 'Vales',
 }
 

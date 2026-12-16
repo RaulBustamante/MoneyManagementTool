@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['ledger_id', 'kind', 'name', 'essential', 'one_off', 'weekly_cap_cents', 'system_key', 'archived_at'])]
+#[Fillable(['ledger_id', 'kind', 'name', 'essential', 'one_off', 'passive', 'weekly_cap_cents', 'system_key', 'archived_at'])]
 class Category extends Model
 {
     use BelongsToLedger, SoftDeletes;
@@ -21,6 +21,7 @@ class Category extends Model
             'system_key' => SystemCategory::class,
             'essential' => 'boolean',
             'one_off' => 'boolean',
+            'passive' => 'boolean',
             'weekly_cap_cents' => 'integer',
             'archived_at' => 'datetime',
         ];

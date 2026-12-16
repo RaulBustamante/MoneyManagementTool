@@ -13,8 +13,8 @@ export const LEVELS = [
   { name: 'Deuda positiva y libertad', exit: 'Toda tu deuda es productiva y tu ingreso pasivo es igual o mayor a tu gasto esencial.' },
 ]
 
-/** Levels 5 to 8 have no data to be measured with until Fase 3 (NIV-01). */
-export const MEASURED_LEVELS = 4
+/** Months in a row that levels 5 and 6 ask for (RetirementContributions, BusinessWithRules). */
+const MONTHS_IN_A_ROW = 3
 
 export const levelName = (number: number) => LEVELS[Math.min(number, LEVELS.length) - 1].name
 
@@ -58,8 +58,47 @@ export function levelStatus(level: Level, indicators: Indicators, setupCompleted
         ].join(' '),
       }
     }
+    case 5: {
+      const months = level.future?.retirement_months ?? 0
+      return {
+        priority: null, progress: { done: months, goal: MONTHS_IN_A_ROW },
+        text: `Llevas ${months} de ${MONTHS_IN_A_ROW} meses seguidos aportando a tu retiro con deducción (un PPR o tu Afore) ${next}.`,
+      }
+    }
+    case 6: {
+      const months = level.future?.business_months ?? 0
+      return {
+        priority: null, progress: { done: months, goal: MONTHS_IN_A_ROW },
+        text: `Tu negocio lleva ${months} de ${MONTHS_IN_A_ROW} meses seguidos con utilidad y pagándote un retiro de dueño ${next}.`,
+      }
+    }
+    case 7: {
+      const goal = level.future?.goal ?? null
+      const debt = level.expensive.cents > 0 ? ` Además, liquida ${formatMoney(level.expensive.cents)} de deuda cara.` : ''
+      if (goal === null) return { priority: null, progress: null, text: `Ponle una meta a tu terreno o casa en Patrimonio.${debt}` }
+      return {
+        priority: null, progress: { done: goal.saved_cents, goal: goal.target_cents },
+        text: `Llevas ${formatMoney(goal.saved_cents)} de ${formatMoney(goal.target_cents)} para ${goal.name}.${debt}`,
+      }
+    }
     default:
-      return { priority: null, progress: null, text: 'Este nivel se mide en la Fase 3.' }
+      return lastLevel(level)
+  }
+}
+
+function lastLevel(level: Level): LevelStatus {
+  if (level.top) {
+    return { priority: null, progress: null, text: 'Llegaste: toda tu deuda es productiva y tu ingreso pasivo cubre tu gasto esencial.' }
+  }
+  const crossing = level.future?.crossing_percent ?? null
+  const unproductive = level.future?.unproductive ?? 0
+  return {
+    priority: null, progress: crossing === null ? null : { done: Math.min(crossing, 100), goal: 100 },
+    text: [
+      crossing === null ? 'Falta saber cuánto cuesta tu semana esencial.' : `Tu ingreso pasivo cubre ${crossing} % de tu gasto esencial.`,
+      ...(unproductive === 0 ? [] : [`${unproductive === 1 ? 'Una deuda todavía no pasa' : `${unproductive} deudas todavía no pasan`} las cuatro condiciones de deuda positiva.`]),
+      ...(level.expensive.cents > 0 ? [`Tienes ${formatMoney(level.expensive.cents)} de deuda cara.`] : []),
+    ].join(' '),
   }
 }
 
@@ -69,6 +108,15 @@ function toRecover(level: Level, indicators: Indicators): LevelStatus {
   }
   if (level.recover === 3) {
     return { priority: 'Liquida la deuda cara nueva', progress: null, text: `Tienes ${formatMoney(level.expensive.cents)} que generan intereses altos.` }
+  }
+  if (level.recover === 5) {
+    return { priority: 'Vuelve a aportar a tu retiro', progress: null, text: 'Este mes y el pasado no hubo aportación deducible. Retoma tu PPR o tu Afore.' }
+  }
+  if (level.recover === 6) {
+    return { priority: 'Tu negocio necesita volver a sus reglas', progress: null, text: 'El último mes no dejó utilidad, no te pagó retiro o tuviste que meterle dinero.' }
+  }
+  if (level.recover === 8) {
+    return { priority: 'Recupera tu punto de cruce', progress: null, text: 'Tu ingreso pasivo ya no cubre tu gasto esencial o tienes una deuda que no es productiva.' }
   }
   const goal = level.reserve_goal_cents ?? 0
   return {
