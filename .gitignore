@@ -21,6 +21,8 @@ backups/
 *.sql
 *.csv
 *.pdf
+# The printed manual is built from app/src/lib/guide.ts: no personal data.
+!app/public/manual-solvencia.pdf
 *.ofx
 *.qfx
 *.qif

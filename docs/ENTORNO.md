@@ -121,7 +121,7 @@ Una vez por clon, para que el hook de secretos corra antes de cada commit:
 git config core.hooksPath .githooks
 ```
 
-El hook bloquea el commit si gitleaks encuentra un posible secreto o si hay hojas de cálculo, CSV, PDF, volcados o archivos `.env` en lo que se va a subir.
+El hook bloquea el commit si gitleaks encuentra un posible secreto o si hay hojas de cálculo, CSV, PDF, volcados o archivos `.env` en lo que se va a subir. La única excepción es el manual (`app/public/manual-solvencia.pdf`), que se imprime de la guía y no lleva datos personales.
 
 | Para | En `api/` | En `app/` |
 |---|---|---|

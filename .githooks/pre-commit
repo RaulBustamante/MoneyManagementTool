@@ -14,9 +14,10 @@ if ! gitleaks git --pre-commit --staged --redact --no-banner; then
 fi
 
 # Real personal data never lives in this public repository: spreadsheets, statements, dumps and env files.
+# The one PDF allowed is the manual, printed from app/src/lib/guide.ts (D-53).
 blocked=$(git diff --cached --name-only --diff-filter=ACMR \
   | grep -E -i '\.(xlsx|xls|xlsm|ods|csv|pdf|ofx|qfx|qif|sql|dump|age|gpg|enc)$|(^|/)\.env(\..+)?$' \
-  | grep -v -E '^(api/)?tests/fixtures/.+\.csv$|(^|/)\.env\.example$' || true)
+  | grep -v -E '^(api/)?tests/fixtures/.+\.csv$|(^|/)\.env\.example$|^app/public/manual-solvencia\.pdf$' || true)
 if [ -n "$blocked" ]; then
   echo "pre-commit: these files must not be committed:" >&2
   echo "$blocked" >&2
