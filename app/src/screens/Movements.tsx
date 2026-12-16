@@ -7,6 +7,7 @@ import { ScreenHead } from '../components/ScreenHead'
 import { MovementRow } from '../components/rows'
 import { api } from '../lib/api'
 import { capitalize, longDate } from '../lib/dates'
+import { navigate } from '../lib/router'
 import type { Movement } from '../lib/types'
 import { useOverview } from '../state/ledger'
 import { useUi } from '../state/ui'
@@ -52,6 +53,7 @@ export function Movements() {
           ? <>Esta semana gastaste <strong><Money cents={overview.spending.total_cents} /></strong>; <strong><Money cents={overview.spending.unplanned_cents} /></strong> sin planear.</>
           : 'Todo lo que entró, salió o cambió de cuenta.'}
       </ScreenHead>
+      {isPersonal && <div className="head-actions"><button className="btn btn-secondary" type="button" onClick={() => navigate('/importar')}>Importar estado de cuenta</button></div>}
       <Segmented<Filter>
         label="Filtro" value={filter} onChange={setFilter}
         options={[{ value: 'all', label: 'Todo' }, ...(isPersonal ? [{ value: 'unplanned' as const, label: 'Sin planear' }] : []), { value: 'voided', label: 'Anulados' }]}

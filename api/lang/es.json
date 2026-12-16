@@ -41,5 +41,9 @@
     "The provided password was incorrect.": "La contraseña no coincide.",
     "Example data only goes into an empty account.": "Los datos de ejemplo solo se cargan en una cuenta vacía.",
     "Only example data is erased this way.": "Solo se pueden borrar así los datos de ejemplo.",
-    "That month has not started yet.": "Ese mes todavía no empieza."
+    "That month has not started yet.": "Ese mes todavía no empieza.",
+    "Statements are imported into a bank account or a card.": "Los estados de cuenta se importan a una cuenta de banco o a una tarjeta.",
+    "Each movement to import needs its category.": "Cada movimiento que importes necesita su categoría.",
+    "The category does not match the movement.": "La categoría no corresponde: los cargos van a un gasto y los abonos a un ingreso.",
+    "One of the categories is not part of this ledger.": "Una de las categorías no es de este libro."
 }

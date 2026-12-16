@@ -13,7 +13,7 @@ export type SheetRequest =
   | { kind: 'movePayday' }
   | { kind: 'commitment'; commitment?: Commitment }
   | { kind: 'account'; account?: Account; reserve?: boolean }
-  | { kind: 'reconcile'; account: Pick<Account, 'id' | 'name' | 'currency' | 'balance_cents'>; owed?: boolean }
+  | { kind: 'reconcile'; account: Pick<Account, 'id' | 'name' | 'currency' | 'balance_cents'>; owed?: boolean; target?: number }
   | { kind: 'debt'; debt?: Debt }
   | { kind: 'statement'; debt: Debt; statement?: Statement }
   | { kind: 'envelope'; envelope?: Envelope }

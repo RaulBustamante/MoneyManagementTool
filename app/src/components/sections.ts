@@ -11,7 +11,7 @@ export const SECTIONS: { path: string; label: string; icon: IconName }[] = [
   { path: '/plan', label: 'Plan', icon: 'steps' },
 ]
 
-export const currentSection = (path: string) => (path.startsWith('/deudas/') ? '/compromisos' : path === '/quiero' ? '/hoy' : path === '/numeros' ? '/plan' : path)
+export const currentSection = (path: string) => (path.startsWith('/deudas/') ? '/compromisos' : path === '/quiero' ? '/hoy' : path === '/numeros' ? '/plan' : path === '/importar' ? '/movimientos' : path)
 
 export const LEDGER_NAMES = { personal: 'Personal', business: 'Mi negocio' } as const
 

@@ -10,10 +10,11 @@ import { useOverview } from '../state/ledger'
 import { useAction } from '../state/useAction'
 
 /** CTA-04: the bank is right; the difference stays written with its reason. */
-export function ReconcileSheet({ account, owed = false }: { account: Pick<Account, 'id' | 'name' | 'currency' | 'balance_cents'>; owed?: boolean }) {
+export function ReconcileSheet({ account, owed = false, target }: { account: Pick<Account, 'id' | 'name' | 'currency' | 'balance_cents'>; owed?: boolean; target?: number }) {
   const { url } = useOverview()
   const { run, busy, error } = useAction()
-  const [amount, setAmount] = useState(moneyInput(account.balance_cents))
+  // After importing a statement, it starts at what the bank says today (IMP-01).
+  const [amount, setAmount] = useState(moneyInput(target ?? account.balance_cents))
   const [reason, setReason] = useState('')
   const cents = parseMoney(amount)
   const difference = cents === null ? 0 : cents - account.balance_cents

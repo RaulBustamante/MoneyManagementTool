@@ -39,7 +39,7 @@ function content(request: SheetRequest): ReactNode {
     case 'movePayday': return <MovePaydaySheet />
     case 'commitment': return <CommitmentSheet commitment={request.commitment} />
     case 'account': return <AccountSheet account={request.account} reserve={request.reserve} />
-    case 'reconcile': return <ReconcileSheet account={request.account} owed={request.owed} />
+    case 'reconcile': return <ReconcileSheet account={request.account} owed={request.owed} target={request.target} />
     case 'debt': return <DebtSheet debt={request.debt} />
     case 'statement': return <StatementSheet debt={request.debt} statement={request.statement} />
     case 'envelope': return <EnvelopeSheet envelope={request.envelope} />

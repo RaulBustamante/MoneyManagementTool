@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\ExampleDataController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\FreeMoneyController;
 use App\Http\Controllers\Api\FxRateController;
+use App\Http\Controllers\Api\ImportController;
 use App\Http\Controllers\Api\IncomeController;
 use App\Http\Controllers\Api\LedgerController;
 use App\Http\Controllers\Api\MeController;
@@ -54,6 +55,8 @@ Route::middleware(['auth:sanctum', 'two-factor.confirmed', 'throttle:api'])->gro
     Route::prefix('/ledgers/{ledger}')->middleware(['can:update,ledger', 'replay-safe'])->scopeBindings()->group(function (): void {
         Route::get('/overview', OverviewController::class);
         Route::get('/statements', StatementController::class);
+        Route::post('/imports/preview', [ImportController::class, 'preview'])->middleware('throttle:30,1,imports');
+        Route::post('/imports', [ImportController::class, 'store'])->middleware('throttle:30,1,imports');
         Route::patch('/', [LedgerController::class, 'update']);
 
         Route::post('/accounts', [AccountController::class, 'store']);

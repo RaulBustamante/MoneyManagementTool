@@ -33,6 +33,18 @@ test('shows the app with example weeks and erases them to start the Foto de hoy'
   await page.locator('.screen-head').getByRole('button', { name: 'Plan' }).click()
   await expect(page.getByRole('heading', { name: 'Tu plan' })).toBeVisible()
 
+  // 5.2: a bank statement in CSV, with the bank's preamble, brought in without typing it.
+  await visit(page, 'Movimientos')
+  await press(page, 'Importar estado de cuenta')
+  await expect(page.getByRole('heading', { name: 'Importar estado de cuenta', level: 1 })).toBeVisible()
+  const day = (back: number) => new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10).split('-').reverse().join('/')
+  const csv = ['BANCO DE EJEMPLO', 'Fecha,Descripción,Cargo,Abono,Saldo', `${day(2)},FARMACIA DEL CENTRO,"123.45",,`, `${day(1)},"CAFE, LA ESQUINA","67.89",,`].join('\n')
+  await page.locator('input[type="file"]').setInputFiles({ name: 'estado.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) })
+  await expect(page.getByText('FARMACIA DEL CENTRO')).toBeVisible()
+  await page.getByLabel('Cargos sin categoría a').selectOption({ label: 'Café' })
+  await press(page, 'Importar 2 movimientos')
+  await expect(page.getByRole('heading', { name: 'Importaste 2 movimientos' })).toBeVisible()
+
   await note.getByRole('button', { name: 'Borrarlos' }).click()
   await sheet(page).getByRole('button', { name: 'Borrar y empezar mi Foto de hoy' }).click()
   await expect(page.getByRole('heading', { name: 'Empecemos con tu Foto de hoy' })).toBeVisible()
