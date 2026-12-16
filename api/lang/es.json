@@ -45,5 +45,6 @@
     "Statements are imported into a bank account or a card.": "Los estados de cuenta se importan a una cuenta de banco o a una tarjeta.",
     "Each movement to import needs its category.": "Cada movimiento que importes necesita su categoría.",
     "The category does not match the movement.": "La categoría no corresponde: los cargos van a un gasto y los abonos a un ingreso.",
-    "One of the categories is not part of this ledger.": "Una de las categorías no es de este libro."
+    "One of the categories is not part of this ledger.": "Una de las categorías no es de este libro.",
+    "A client cannot leave before it started.": "Un cliente no puede irse antes de haber empezado."
 }

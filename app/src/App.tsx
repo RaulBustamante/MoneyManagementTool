@@ -8,6 +8,7 @@ import { TopBar } from './components/TopBar'
 import { navigate, usePath } from './lib/router'
 import { useScreenSize } from './lib/screen'
 import { Access } from './screens/access/Access'
+import { Clients } from './screens/Clients'
 import { Commitments } from './screens/Commitments'
 import { Import } from './screens/Import'
 import { DebtScreen } from './screens/DebtScreen'
@@ -78,7 +79,7 @@ function Shell() {
   )
 }
 
-const SCREENS = /^\/(hoy|movimientos|compromisos|plan|numeros|importar|ajustes|foto|cierre|quiero|deudas\/\d+)$/
+const SCREENS = /^\/(hoy|movimientos|compromisos|plan|numeros|importar|clientes|ajustes|foto|cierre|quiero|deudas\/\d+)$/
 
 function Screen({ path }: { path: string }) {
   if (path === '/movimientos') return <Movements />
@@ -86,6 +87,7 @@ function Screen({ path }: { path: string }) {
   if (path === '/plan') return <Plan />
   if (path === '/numeros') return <Numbers />
   if (path === '/importar') return <Import />
+  if (path === '/clientes') return <Clients />
   if (path === '/ajustes') return <Settings />
   if (path === '/quiero') return <Wishes />
   if (path.startsWith('/deudas/')) return <DebtScreen key={path} id={Number(path.split('/')[2])} />

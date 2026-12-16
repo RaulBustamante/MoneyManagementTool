@@ -5,16 +5,18 @@ import { Meter } from '../components/Meter'
 import { Money } from '../components/Money'
 import { ScreenHead, Section } from '../components/ScreenHead'
 import { CommitmentRow } from '../components/rows'
-import { addDays, dayName, dayRange } from '../lib/dates'
+import { StatementLine } from '../components/Figures'
+import { addDays, dayAndMonth, dayName, dayRange } from '../lib/dates'
 import { DEBT_TYPES } from '../lib/labels'
 import { navigate } from '../lib/router'
 import { useScreenSize } from '../lib/screen'
 import { dueTotal, EXPENSIVE_CAT, paidPercent } from '../lib/rules'
 import { formatMoney, sum } from '../lib/money'
-import type { Commitment, Debt } from '../lib/types'
+import type { Commitment, Debt, PaidOffDebt } from '../lib/types'
 import { useOverview } from '../state/ledger'
 import { useUi } from '../state/ui'
 import { useOpenCommitment } from '../state/useOpenCommitment'
+import { useRemote } from '../state/useRemote'
 
 /** COM-01, COM-05: what is owed and when it comes due. */
 export function Commitments() {
@@ -39,7 +41,7 @@ export function Commitments() {
         {head}
         <Columns
           main={<Section title="Lo que viene" aside={<button className="link" type="button" onClick={() => open({ kind: 'commitment' })}>Agregar un pago</button>}><Agenda /></Section>}
-          side={<Section title="Tus deudas" aside={<button className="link" type="button" onClick={() => open({ kind: 'debt' })}>Agregar una deuda</button>}><Debts debts={overview.debts} /></Section>}
+          side={<><Section title="Tus deudas" aside={<button className="link" type="button" onClick={() => open({ kind: 'debt' })}>Agregar una deuda</button>}><Debts debts={overview.debts} /></Section><PaidOff /></>}
         />
       </>
     )
@@ -49,7 +51,7 @@ export function Commitments() {
     <>
       {head}
       <Segmented label="Vista" value={view} onChange={setView} options={[{ value: 'date', label: 'Por fecha' }, { value: 'debt', label: 'Por deuda' }]} />
-      {view === 'date' ? <Agenda /> : <Debts debts={overview.debts} />}
+      {view === 'date' ? <Agenda /> : <><Debts debts={overview.debts} /><PaidOff /></>}
       <div className="section">
         {view === 'date'
           ? <button className="btn btn-secondary btn-block" type="button" onClick={() => open({ kind: 'commitment' })}>Agregar un pago</button>
@@ -88,6 +90,29 @@ function Group({ title, items }: { title: string; items: Commitment[] }) {
   return (
     <Section small title={title} aside={<Money cents={dueTotal(overview, items)} tone="comprometido" />}>
       <ul className="rows">{items.map((item) => <CommitmentRow key={item.id} commitment={item} today={overview.today} onClick={() => openCommitment(item)} />)}</ul>
+    </Section>
+  )
+}
+
+/** COM-09: what each debt already paid off cost over what was borrowed. */
+function PaidOff() {
+  const { url } = useOverview()
+  const { data } = useRemote<{ data: PaidOffDebt[] }>(`${url}/paid-off-debts`)
+  const debts = data?.data ?? []
+  if (debts.length === 0) return null
+  const cost = sum(debts, (debt) => debt.cost_cents)
+  return (
+    <Section title="Deudas que ya liquidaste" aside={<Money cents={cost} tone="muted" />}>
+      <p className="fine-print" style={{ marginTop: 0 }}>Te costaron <strong>{formatMoney(cost)}</strong> en intereses, IVA, comisiones y seguros, además de lo que pediste.</p>
+      <ul className="statement">
+        {debts.map((debt) => (
+          <StatementLine
+            key={debt.id} label={debt.name}
+            detail={`Pagaste ${formatMoney(debt.paid_cents)} por ${formatMoney(debt.original_cents)}${debt.from === null ? '' : `, del ${dayAndMonth(debt.from)}`} al ${dayAndMonth(debt.paid_off_on)}`}
+            value={debt.cost_percent === null ? formatMoney(debt.cost_cents) : `${formatMoney(debt.cost_cents)} (${debt.cost_percent} %)`}
+          />
+        ))}
+      </ul>
     </Section>
   )
 }

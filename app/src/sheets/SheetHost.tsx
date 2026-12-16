@@ -7,6 +7,7 @@ import { BenefitSheet } from './BenefitSheet'
 import { BreakdownSheet } from './BreakdownSheet'
 import { BusinessRecordSheet } from './BusinessRecordSheet'
 import { CategorySheet } from './CategorySheet'
+import { ClientSheet } from './ClientSheet'
 import { CommitmentSheet } from './CommitmentSheet'
 import { DebtPaymentSheet } from './DebtPaymentSheet'
 import { DebtSheet } from './DebtSheet'
@@ -44,6 +45,7 @@ function content(request: SheetRequest): ReactNode {
     case 'statement': return <StatementSheet debt={request.debt} statement={request.statement} />
     case 'envelope': return <EnvelopeSheet envelope={request.envelope} />
     case 'category': return <CategorySheet category={request.category} />
+    case 'client': return <ClientSheet client={request.client} />
     case 'benefit': return <BenefitSheet benefit={request.benefit} />
     case 'wish': return <WishSheet wish={request.wish} />
     case 'pending': return <PendingSheet item={request.item} />

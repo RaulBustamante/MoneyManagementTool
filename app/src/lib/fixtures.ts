@@ -3,7 +3,7 @@ import type { Account, Category, Commitment, Debt, Envelope, Overview } from './
 /** Synthetic data for the tests (NFR-11): Monday 14-dic-2026, paid on Thursday 17. */
 
 export const category = (data: Partial<Category> = {}): Category => ({
-  id: 1, kind: 'expense', name: 'Categoría', system_key: null, essential: false, weekly_cap_cents: null,
+  id: 1, kind: 'expense', name: 'Categoría', system_key: null, essential: false, one_off: false, weekly_cap_cents: null,
   weekly_budget_cents: null, spent_cents: 0, uses: 0, last_account_id: null, ...data,
 })
 

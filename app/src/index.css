@@ -2053,12 +2053,14 @@ a.btn {
 /* Tus números (EST-01 to EST-03, NIV-04). */
 .head-actions {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
   margin-top: var(--s4);
 }
 
 .month-nav {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--s3);
   margin-top: var(--s5);
 }
@@ -2071,8 +2073,11 @@ a.btn {
 }
 
 .month-nav .btn {
+  min-width: 0;
   min-height: var(--tap);
-  padding: 0 var(--s4);
+  padding: 0 var(--s3);
+  font-size: var(--fs-footnote);
+  white-space: nowrap;
 }
 
 .history-scroll {

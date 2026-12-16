@@ -39,7 +39,7 @@ export function Numbers() {
       </div>
       <Columns
         main={<><IncomeStatement numbers={numbers} /><CashFlow numbers={numbers} /></>}
-        side={<><BalanceSheet numbers={numbers} />{current !== null && <AgainstBefore current={current} previous={numbers.previous} />}<History months={numbers.history} /></>}
+        side={<><BalanceSheet numbers={numbers} />{numbers.recovery !== null && <Recovery recovery={numbers.recovery} />}{current !== null && <AgainstBefore current={current} previous={numbers.previous} />}<History months={numbers.history} /></>}
       />
     </>
   )
@@ -54,13 +54,45 @@ function IncomeStatement({ numbers }: { numbers: Statements }) {
         <StatementLine label="Te entró" value={formatMoney(statement.income_cents)} total />
       </ul>
       <ul className="statement">
-        {statement.expenses.map((line) => <StatementLine key={line.id} label={line.name} value={formatMoney(line.cents)} />)}
-        <StatementLine label="Gastaste" value={formatMoney(statement.expenses_cents)} detail={statement.unplanned_cents > 0 ? `${formatMoney(statement.unplanned_cents)} sin planear` : undefined} total />
+        {statement.expenses.filter((line) => !line.one_off).map((line) => <StatementLine key={line.id} label={line.name} value={formatMoney(line.cents)} />)}
+        <StatementLine
+          label={statement.one_off_cents > 0 ? 'Gastos de operación' : 'Gastaste'} value={formatMoney(statement.expenses_cents - statement.one_off_cents)}
+          detail={statement.unplanned_cents > 0 ? `${formatMoney(statement.unplanned_cents)} sin planear` : undefined} total
+        />
       </ul>
+      {statement.one_off_cents > 0 && (
+        <>
+          <ul className="statement">
+            <StatementLine label={statement.operating_cents >= 0 ? 'Resultado de operación' : 'La operación perdió'} value={formatMoney(Math.abs(statement.operating_cents))} total />
+          </ul>
+          <ul className="statement">
+            {statement.expenses.filter((line) => line.one_off).map((line) => <StatementLine key={line.id} label={line.name} value={formatMoney(line.cents)} />)}
+            <StatementLine label="Inversiones únicas" value={formatMoney(statement.one_off_cents)} detail="Se recuperan con lo que deja la operación" total />
+          </ul>
+        </>
+      )}
       <ul className="statement">
         <StatementLine label={statement.result_cents >= 0 ? 'Te quedó' : 'Te faltó'} value={formatMoney(Math.abs(statement.result_cents))} total />
       </ul>
       <p className="fine-print">Las compras a meses cuentan completas el mes en que las hiciste. Lo que pasas a tu ahorro no es gasto.</p>
+    </Section>
+  )
+}
+
+/** NEG-05: one-off investments, paid back by what running the business leaves. */
+function Recovery({ recovery }: { recovery: NonNullable<Statements['recovery']> }) {
+  const pace = recovery.months_left === 0
+    ? 'Ya la recuperaste completa.'
+    : recovery.months_left === null
+      ? 'Cuando la operación deje ganancia un mes completo, te digo en cuánto tiempo la recuperas.'
+      : `Al paso de los últimos meses, te faltan ${recovery.months_left === 1 ? '1 mes' : `${recovery.months_left} meses`}.`
+  return (
+    <Section title="Recuperación de tus inversiones">
+      <ul className="statement">
+        <StatementLine label="Invertiste" value={formatMoney(recovery.invested_cents)} detail={`Desde ${monthTitle(recovery.since).toLowerCase()}`} />
+        <StatementLine label="Llevas recuperado" value={`${formatMoney(recovery.recovered_cents)} (${recovery.percent} %)`} total />
+      </ul>
+      <p className="fine-print">{pace}</p>
     </Section>
   )
 }

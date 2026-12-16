@@ -98,10 +98,11 @@ function PersonalPlan() {
 }
 
 /** EST-01 to EST-03 live on their own screen, one tap from the plan. */
-function NumbersLink() {
+function NumbersLink({ clients = false }: { clients?: boolean }) {
   return (
     <div className="head-actions">
       <button className="btn btn-secondary" type="button" onClick={() => navigate('/numeros')}><Icon name="chart" small />Ver tus números</button>
+      {clients && <button className="btn btn-secondary" type="button" onClick={() => navigate('/clientes')}><Icon name="people" small />Ver clientes</button>}
     </div>
   )
 }
@@ -155,7 +156,7 @@ function BusinessPlan() {
   return (
     <>
       <ScreenHead title="Reglas del negocio">Primero se apartan los impuestos, luego los pagos del mes; lo que queda es lo que te puedes retirar.</ScreenHead>
-      <NumbersLink />
+      <NumbersLink clients />
       <Columns
         main={(
           <>

@@ -40,6 +40,8 @@ export interface Category {
   name: string
   system_key: string | null
   essential: boolean
+  /** NEG-05: a one-off investment of the business, shown apart with its payback. */
+  one_off: boolean
   weekly_cap_cents: number | null
   weekly_budget_cents: number | null
   spent_cents: number
@@ -424,6 +426,7 @@ export interface StatementItem {
   id: number
   name: string
   cents: number
+  one_off: boolean
 }
 
 /** EST-01 to EST-03, LIB-05: the numbers of a month (api/app/Services/Statements). */
@@ -452,8 +455,45 @@ export interface Statements {
     result_cents: number
     spent_cents: number
     unplanned_cents: number
+    one_off_cents: number
+    operating_cents: number
   }
   cash_flow: { opening_cents: number; lines: { type: string; cents: number }[]; closing_cents: number }
   previous: MonthSummary | null
   history: MonthSummary[]
+  /** NEG-05: how much of the one-off investments the business has paid back; only in the business ledger. */
+  recovery: { since: string; invested_cents: number; recovered_cents: number; percent: number; months_left: number | null } | null
+}
+
+/** NEG-04: a client of the business and its subscription without VAT. */
+export interface Client {
+  id: number
+  name: string
+  monthly_cents: number | null
+  started_on: Day
+  ended_on: Day | null
+  active: boolean
+}
+
+export interface ClientBoard {
+  clients: Client[]
+  mrr_cents: number
+  active: number
+  new_cents: number
+  lost_cents: number
+  billed_cents: number
+  history: { month: string; mrr_cents: number }[]
+}
+
+/** COM-09: a debt already paid off and closed. */
+export interface PaidOffDebt {
+  id: number
+  name: string
+  type: DebtType
+  from: Day | null
+  paid_off_on: Day
+  original_cents: number
+  paid_cents: number
+  cost_cents: number
+  cost_percent: number | null
 }

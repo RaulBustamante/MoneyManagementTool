@@ -49,10 +49,10 @@ it('says what came in, what went out and how the money at hand moved (EST-02)', 
     $data = ($this->statements)()->json('data');
 
     expect($data['income_statement'])->toMatchArray([
-        'income' => [['id' => $this->s->salary->id, 'name' => 'Sueldo', 'cents' => 785000]],
+        'income' => [['id' => $this->s->salary->id, 'name' => 'Sueldo', 'cents' => 785000, 'one_off' => false]],
         'expenses' => [
-            ['id' => $this->s->named('Súper')->id, 'name' => 'Súper', 'cents' => 90000],
-            ['id' => $this->s->named('Café')->id, 'name' => 'Café', 'cents' => 5500],
+            ['id' => $this->s->named('Súper')->id, 'name' => 'Súper', 'cents' => 90000, 'one_off' => false],
+            ['id' => $this->s->named('Café')->id, 'name' => 'Café', 'cents' => 5500, 'one_off' => false],
         ],
         'income_cents' => 785000, 'expenses_cents' => 95500, 'result_cents' => 689500, 'spent_cents' => 95500, 'unplanned_cents' => 5500,
     ])
@@ -68,6 +68,7 @@ it('compares the month with the one before and keeps the history (EST-03, NIV-04
     $data = ($this->statements)()->json('data');
     $november = [
         'month' => '2026-11', 'income_cents' => 785000, 'expenses_cents' => 170000, 'result_cents' => 615000, 'spent_cents' => 170000, 'unplanned_cents' => 50000,
+        'one_off_cents' => 0, 'operating_cents' => 615000,
         'unplanned_percent' => 29, 'savings_percent' => 0, 'interest_cents' => 0, 'debt_cents' => 50000, 'net_worth_cents' => 1965000,
     ];
 

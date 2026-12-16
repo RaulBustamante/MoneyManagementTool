@@ -82,6 +82,7 @@ final class LedgerCatalog
             'name' => $category->name,
             'system_key' => $category->system_key?->value,
             'essential' => (bool) $category->essential,
+            'one_off' => (bool) $category->one_off,
             'weekly_cap_cents' => $category->weekly_cap_cents,
             'weekly_budget_cents' => isset($budgets[$category->id]) ? (int) $budgets[$category->id] : null,
             'spent_cents' => $spent[$category->id] ?? 0,

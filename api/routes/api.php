@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\BenefitController;
 use App\Http\Controllers\Api\BusinessController;
 use App\Http\Controllers\Api\CardStatementController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\CycleCloseController;
 use App\Http\Controllers\Api\DebtController;
 use App\Http\Controllers\Api\DebtPaymentController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Api\LedgerController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\NoticeController;
 use App\Http\Controllers\Api\OverviewController;
+use App\Http\Controllers\Api\PaidOffDebtController;
 use App\Http\Controllers\Api\OwnerTransferController;
 use App\Http\Controllers\Api\PayController;
 use App\Http\Controllers\Api\PushSubscriptionController;
@@ -57,6 +59,10 @@ Route::middleware(['auth:sanctum', 'two-factor.confirmed', 'throttle:api'])->gro
         Route::get('/statements', StatementController::class);
         Route::post('/imports/preview', [ImportController::class, 'preview'])->middleware('throttle:30,1,imports');
         Route::post('/imports', [ImportController::class, 'store'])->middleware('throttle:30,1,imports');
+        Route::get('/paid-off-debts', PaidOffDebtController::class);
+        Route::get('/clients', [ClientController::class, 'index']);
+        Route::post('/clients', [ClientController::class, 'store']);
+        Route::patch('/clients/{client}', [ClientController::class, 'update']);
         Route::patch('/', [LedgerController::class, 'update']);
 
         Route::post('/accounts', [AccountController::class, 'store']);

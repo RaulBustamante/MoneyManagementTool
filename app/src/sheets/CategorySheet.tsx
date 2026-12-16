@@ -16,13 +16,16 @@ export function CategorySheet({ category }: { category?: Category }) {
   const [name, setName] = useState(category?.name ?? '')
   const [kind, setKind] = useState<'expense' | 'income'>(category?.kind ?? 'expense')
   const [essential, setEssential] = useState(category?.essential ?? false)
+  const [oneOff, setOneOff] = useState(category?.one_off ?? false)
   const [amount, setAmount] = useState(moneyInput(category?.essential ? category.weekly_budget_cents : category?.weekly_cap_cents))
   const cents = parseMoney(amount) || null
   const isSpending = isPersonal && kind === 'expense'
+  const isBusinessExpense = !isPersonal && kind === 'expense'
 
   const body = {
     name: name.trim(),
     ...(isSpending ? { essential, weekly_budget_cents: essential ? cents : null, weekly_cap_cents: essential ? null : cents } : {}),
+    ...(isBusinessExpense ? { one_off: oneOff } : {}),
   }
 
   return (
@@ -31,6 +34,7 @@ export function CategorySheet({ category }: { category?: Category }) {
         {category === undefined && isPersonal && <Segmented label="De qué es" value={kind} options={[{ value: 'expense', label: 'Gasto' }, { value: 'income', label: 'Ingreso' }]} onChange={setKind} />}
         <div>
           <TextRow label="Nombre" value={name} onChange={setName} autoFocus={category === undefined} />
+          {isBusinessExpense && <ToggleRow label="Es inversión única" hint="Equipo, un curso o un sitio: se ve aparte, con cuánto llevas recuperado" checked={oneOff} onChange={setOneOff} />}
           {isSpending && <ToggleRow label="Es esencial" hint="Se aparta cada semana antes de tu libre" checked={essential} onChange={setEssential} />}
           {isSpending && <MoneyRow label={essential ? 'Cuesta a la semana' : 'Tope a la semana'} hint={essential ? undefined : 'Te avisa; no aparta dinero'} value={amount} onChange={setAmount} placeholder={essential ? '$0' : 'Sin tope'} />}
         </div>

@@ -13,6 +13,7 @@ final class StoreCategoryRequest extends LedgerFormRequest
             'name' => ['required', 'string', 'max:40'],
             'kind' => ['sometimes', Rule::enum(CategoryKind::class)],
             'essential' => ['sometimes', 'boolean'],
+            'one_off' => ['sometimes', 'boolean'],
             'weekly_cap_cents' => ['nullable', ...$this->money()],
             'weekly_budget_cents' => ['nullable', ...$this->moneyOrZero()],
         ];

@@ -26,6 +26,7 @@ final class MonthlyStatements
         private readonly CashFlow $_cash,
         private readonly SavingsRate $_savings,
         private readonly InterestPaid $_interest,
+        private readonly OneOffRecovery $_recovery,
     ) {}
 
     /** @return array<string, mixed> */
@@ -55,6 +56,7 @@ final class MonthlyStatements
             'cash_flow' => $this->_cash->between($ledger->id, $range->from, $range->to),
             'previous' => $previous,
             'history' => $history,
+            'recovery' => $ledger->isPersonal() ? null : $this->_recovery->of($ledger->id, $today),
         ];
     }
 
