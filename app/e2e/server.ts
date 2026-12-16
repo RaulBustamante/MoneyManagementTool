@@ -12,6 +12,7 @@ const DIST = join(import.meta.dirname, '../dist')
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json',
+  '.pdf': 'application/pdf', // the manual (D-53); nginx sends it from its own mime.types
 }
 
 const site = readFileSync(join(import.meta.dirname, '../../ops/nginx-site.conf'), 'utf8')
