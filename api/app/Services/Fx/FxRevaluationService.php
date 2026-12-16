@@ -28,7 +28,20 @@ final class FxRevaluationService
     {
         return DB::transaction(function () use ($user, $currency, $rate, $on): FxRate {
             $saved = $this->_fx->setManualRate($user->id, $currency, $rate, $on);
+            $this->revalue($user, $currency, $on);
+
+            return $saved;
+        });
+    }
+
+    /** Restates every account of the person in that currency with the rate in force on that day. */
+    public function revalue(User $user, string $currency, string $on): void
+    {
+        DB::transaction(function () use ($user, $currency, $on): void {
             $quote = $this->_fx->quote($currency, $on, $user->id);
+            if ($quote === null) {
+                return;
+            }
             $accounts = Account::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
                 ->whereIn('ledger_id', Ledger::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->select('id')->where('user_id', $user->id))
                 ->where('currency', $currency)
@@ -43,8 +56,6 @@ final class FxRevaluationService
             if ($drafts !== []) {
                 $this->_transactions->recordGroup($drafts);
             }
-
-            return $saved;
         });
     }
 }

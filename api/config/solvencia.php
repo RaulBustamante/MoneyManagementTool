@@ -6,6 +6,8 @@ return [
     'require_two_factor' => (bool) env('SOLVENCIA_REQUIRE_TWO_FACTOR', false),
 
     'default_timezone' => 'America/Mexico_City',
+    // The dollar FIX as the Diario Oficial publishes it; the dates go at the end of the address (FX-01).
+    'official_fx_url' => env('SOLVENCIA_OFFICIAL_FX_URL', 'https://sidof.segob.gob.mx/dof/sidof/indicadores/158'),
     'days_until_stale' => 7,      // a balance or exchange rate older than this is flagged (MOT-04)
     'days_until_stale_card' => 35, // a card without a newer cut than this is missing a statement
     'agenda_horizon_days' => 62,

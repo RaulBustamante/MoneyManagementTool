@@ -59,7 +59,7 @@ function situation(item: RuleCase): Overview {
       id: index + 1, name, essential: entry.weekly_budget_cents !== undefined, weekly_budget_cents: entry.weekly_budget_cents ?? null, weekly_cap_cents: entry.weekly_cap_cents ?? null,
     })),
     envelopes: Object.entries(item.envelopes ?? {}).map(([name, entry], index) => envelope({ id: index + 1, name, type: 'goal', balance_cents: entry.balance_cents })),
-    fx: Object.entries(item.rates ?? {}).map(([currency, rate]) => ({ currency, rate, rate_on: '2026-12-10', stale: false })),
+    fx: Object.entries(item.rates ?? {}).map(([currency, rate]) => ({ currency, rate, rate_on: '2026-12-10', source: 'manual', stale: false })),
   })
   data.free!.lines = lines
   return data

@@ -93,7 +93,7 @@ describe('suggested move for a shortfall (TC-014, MOT-03)', () => {
 
 describe('totals of the agenda', () => {
   it('leaves payroll deductions out and values dollars at the last rate (RN-06, RN-10)', () => {
-    const data = overview(0, { fx: [{ currency: 'USD', rate: '18.200000', rate_on: '2026-12-14', stale: false }] })
+    const data = overview(0, { fx: [{ currency: 'USD', rate: '18.200000', rate_on: '2026-12-14', source: 'manual', stale: false }] })
     expect(dueTotal(data, [
       commitment({ remaining_cents: 65000 }),
       commitment({ id: 2, remaining_cents: 52000, payroll_deducted: true }),

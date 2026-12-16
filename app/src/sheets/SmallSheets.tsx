@@ -19,8 +19,12 @@ export function RateSheet() {
   return (
     <Sheet title="Tipo de cambio del dólar">
       <Form onSubmit={() => void run(() => api('POST', '/api/fx-rates', { currency: 'USD', rate: rate.trim() }))}>
-        <div><NumberRow label="Pesos por dólar" hint={current?.rate_on == null ? undefined : `El último es del ${dayAndMonth(current.rate_on)}`} value={rate} onChange={setRate} decimal placeholder="18.50" /></div>
-        <p className="fine-print">Usa el que te da tu banco o casa de cambio hoy. Lo que ya registraste no cambia.</p>
+        <div><NumberRow label="Pesos por dólar" hint={current?.rate_on == null ? undefined : `El último es del ${dayAndMonth(current.rate_on)}${current.source === 'dof' ? ', FIX de Banxico' : ''}`} value={rate} onChange={setRate} decimal placeholder="18.50" /></div>
+        <p className="fine-print">
+          {current?.source === 'dof'
+            ? 'El FIX de Banxico llega solo cada día hábil. Pon otro solo si quieres usar el de tu banco hoy; lo que ya registraste no cambia.'
+            : 'El FIX de Banxico llega solo cada día hábil. Mientras, usa el que te da tu banco o casa de cambio hoy. Lo que ya registraste no cambia.'}
+        </p>
         <Submit busy={busy} error={error} disabled={!isValid}>Guardar</Submit>
       </Form>
     </Sheet>

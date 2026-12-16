@@ -64,7 +64,7 @@ export function Settings() {
       <Section title="Dólar">
         <ul className="rows">
           <Row onClick={() => open({ kind: 'rate' })}>
-            <RowText title="Tipo de cambio" sub={usd?.rate_on == null ? 'Solo hace falta si tienes algo en dólares' : `Del ${dayName(usd.rate_on)}`} />
+            <RowText title="Tipo de cambio" sub={usd?.rate_on == null ? 'Llega solo de Banxico cuando tengas algo en dólares' : `Del ${dayName(usd.rate_on)}${usd.source === 'dof' ? ', FIX de Banxico' : ', el tuyo'}`} />
             <span className="row-amount num">{usd?.rate == null ? 'Poner' : `$${Number(usd.rate).toFixed(2)}`}</span>
           </Row>
         </ul>

@@ -127,7 +127,7 @@ final class LedgerCatalog
             ->map(function (string $currency) use ($ledger, $today, $limit): array {
                 $quote = $this->_fx->quote($currency, $today->toDateString(), $ledger->ownerId());
 
-                return ['currency' => $currency, 'rate' => $quote?->rate, 'rate_on' => $quote?->on, 'stale' => $quote === null || $quote->on < $limit];
+                return ['currency' => $currency, 'rate' => $quote?->rate, 'rate_on' => $quote?->on, 'source' => $quote?->source, 'stale' => $quote === null || $quote->on < $limit];
             })->values()->all();
     }
 

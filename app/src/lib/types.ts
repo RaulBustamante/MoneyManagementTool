@@ -234,6 +234,8 @@ export interface FxQuote {
   currency: string
   rate: string | null
   rate_on: Day | null
+  /** 'dof' is the Banxico FIX that arrives by itself (FX-01); 'manual' is the one typed. */
+  source: string | null
   stale: boolean
 }
 
