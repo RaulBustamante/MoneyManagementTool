@@ -1,7 +1,7 @@
 ---
 type: change-log
 project: solvencia
-updated: 2026-12-13
+updated: 2026-12-16
 ---
 
 # Change Log: Solvencia
@@ -87,4 +87,8 @@ Formato: `[YYYY-MM-DD] TIPO: qué cambió | MOTIVO: por qué | IMPACTO: qué doc
 [2026-12-13] CAMBIO: La pantalla para recuperar la contraseña sale de la Entrega 2 y el correo de respaldo queda listo, pero apagado hasta tener una cuenta de salida | MOTIVO: El dueño dejó fuera lo de autenticación; el correo depende de una cuenta que no existe. | IMPACTO: 3.6, AVI-05. Los avisos push no dependen de esto.
 
 [2026-12-13] CAMBIO: Las pruebas corren solo en el CI, con recorridos completos en teléfono, iPhone y PC además de las pruebas de la API y de la app | MOTIVO: El dueño no quiere pruebas en su equipo. | IMPACTO: D-15, D-40 y TC-031, TC-056 y TC-058.
+
+[2026-12-16] CAMBIO: La Etapa 4 empieza con un ensayo sobre datos de ejemplo (4.0): cuatro semanas inventadas y cerradas, con un botón para verlas antes de la Foto de hoy y otro para borrarlas de un toque | MOTIVO: El dueño pidió avanzar con datos falsos y borrarlos al final para cargar los suyos. | IMPACTO: BUILD_PLAN (4.0, 4.1 y 4.3), ARCHITECTURE (D-41), DATA_SOURCES (`users.example_data_at`) y TC-063. +3 h. Los cierres reales del 24-dic, 31-dic y 7-ene no cambian.
+
+[2026-12-16] AVANCE: Línea base de beneficios (4.3): sección "Contra tu inicio" en Plan con el gasto sin planear y los intereses por semana de las 2 primeras semanas cerradas contra las 2 últimas | MOTIVO: Medir el −30 % del charter desde la app y no a mano. | IMPACTO: ARCHITECTURE (D-42) y TC-064. La cifra real sale con las semanas del dueño. En producción el 16-dic, con el ensayo cargado en la cuenta del dueño.
 

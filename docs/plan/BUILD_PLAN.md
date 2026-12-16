@@ -2,7 +2,7 @@
 type: build-plan
 project: solvencia
 status: linea-base-propuesta
-updated: 2026-12-13
+updated: 2026-12-16
 ---
 
 # Build Plan: Solvencia
@@ -34,10 +34,10 @@ updated: 2026-12-13
 | 1 Base técnica | Entorno, repo, acceso con 2FA, partida doble con capital, motor con pruebas, servidor | 23 | 10 a 14-dic |
 | 2 Entrega 1 · Orden | Foto de hoy y prestaciones, movimientos, compromisos, Hoy, ¿Me alcanza?, apartados, libro del negocio, PWA | 33 | 13 a 18-dic (compromiso 22-dic) |
 | 3 Entrega 2 · Ciclo | Cierre del jueves, Pareto, reparto en dos capas, niveles, Lo pienso 24 h, avisos, sin conexión | 31 | 19 a 24-dic (compromiso 31-dic) |
-| 4 Uso real | 3 cierres, correcciones y confirmación de la línea base de beneficios | 6 | 24-dic a 14-ene |
+| 4 Uso real | Ensayo con datos de ejemplo, 3 cierres, correcciones y confirmación de la línea base de beneficios | 9 | 16-dic a 14-ene |
 | 5 Fase 2 · Estrategia | Estados financieros, KPIs, importación, Banxico, MRR, cierre mensual, passkeys | 40 | 15-ene a 12-feb |
 | 6 Fase 3 · Patrimonio | Inversiones, INFONAVIT, Afore, PPR, terreno, deuda positiva, ingreso pasivo | 40 | 15-feb a 31-mar |
-| **Total** | | **183 h** | MVP (0 a 4): 103 h |
+| **Total** | | **186 h** | MVP (0 a 4): 106 h |
 
 **Palanca si se atrasa:** la Foto de hoy y el destino del aguinaldo se hacen sin la app (en las notas privadas, con Claude), así que diciembre no espera a la Entrega 1.
 
@@ -97,13 +97,14 @@ Terminada el 11-dic, servidor incluido. Fuera de la app quedan dos pendientes de
 | 3.8 | Revisión de código, recorridos de Playwright en el CI (D-15) y correcciones | 3 | — | ✓ 13-dic |
 | 3.9 | UAT de la Entrega 2 y despliegue | 2 | UAT | ▶ en producción el 13-dic; la UAT espera al dueño |
 
-## Etapa 4: Uso real y estabilización (24-dic a 14-ene)
+## Etapa 4: Uso real y estabilización (16-dic a 14-ene)
 
 | # | Tarea | Horas | Estado |
 |---|---|---|---|
-| 4.1 | Cierres del 24-dic, 31-dic y 7-ene con conciliación | (dueño) | — |
-| 4.2 | Correcciones de lo que salga en el uso real | 5 | — |
-| 4.3 | Confirmar la línea base de beneficios: gasto sin planear e intereses de las 2 primeras semanas de uso (18 al 31-dic) | 1 | — |
+| 4.0 | Ensayo con datos de ejemplo: cuatro semanas inventadas y cerradas, cargadas con los mismos servicios de la app y borrables de un toque (D-41) | 3 | ✓ 16-dic, a pedido del dueño para avanzar sin sus datos |
+| 4.1 | Cierres del 24-dic, 31-dic y 7-ene con conciliación | (dueño) | — los reales; el ensayo cerró 4 semanas de ejemplo el 16-dic |
+| 4.2 | Correcciones de lo que salga en el uso real | 5 | ▶ 16-dic: el ensayo encontró que, al escribir un saldo rápido, a veces se perdía el primer dígito (corregido); lo demás espera el uso real |
+| 4.3 | Confirmar la línea base de beneficios: gasto sin planear e intereses de las 2 primeras semanas de uso (18 al 31-dic) | 1 | ▶ cálculo y sección "Contra tu inicio" en Plan el 16-dic (D-42); la cifra real sale con las 2 primeras semanas cerradas del dueño |
 
 ## Etapa 5: Fase 2 · Estrategia (15-ene a 12-feb)
 

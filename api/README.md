@@ -27,6 +27,7 @@ php artisan serve            # http://127.0.0.1:8000
 php vendor/bin/pest          # pruebas contra "solvencia_test" (MySQL debe estar arriba)
 php vendor/bin/pint --test   # estilo
 php artisan solvencia:invite persona@example.com   # invitación de un solo uso
+php artisan solvencia:example-data 1               # cuatro semanas de ejemplo en una cuenta vacía (--erase las borra)
 ```
 
 Las pruebas usan datos sintéticos (`tests/Support/Scenario.php`) y corren contra una base real: MariaDB local o, para no levantar MySQL, SQLite en memoria (`DB_CONNECTION=sqlite DB_DATABASE=:memory:`). El CI las repite contra MySQL 8.0, el del servidor, y 8.4.

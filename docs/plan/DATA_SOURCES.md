@@ -2,7 +2,7 @@
 type: data-sources
 project: solvencia
 status: linea-base-propuesta
-updated: 2026-12-13
+updated: 2026-12-16
 ---
 
 # Fuentes de datos y modelo: Solvencia
@@ -81,7 +81,7 @@ erDiagram
 
 | Entidad | Para qué | Campos clave |
 |---|---|---|
-| `users` | Dueño de los datos; base multiusuario | email, contraseña (hash), secreto 2FA (cifrado), `timezone`, `daily_reminder` y `daily_reminder_at` (recordatorio diario y su hora), `notices_by_email` |
+| `users` | Dueño de los datos; base multiusuario | email, contraseña (hash), secreto 2FA (cifrado), `timezone`, `daily_reminder` y `daily_reminder_at` (recordatorio diario y su hora), `notices_by_email`, `example_data_at` (la cuenta muestra datos de ejemplo que se pueden borrar de un toque; D-41) |
 | `ledgers` | Libro Personal o de negocio | user_id, tipo (`personal`, `business`), nombre, moneda base, `setup_step` y `setup_completed_at` (Foto de hoy retomable), `income_tax_bp` (ISR estimado en puntos base), `owner_draw_bp` y `profit_bp` (reparto del negocio), `level` y `level_reached_on` (el nivel alcanzado no baja, RN-15) |
 | `accounts` | Activos, pasivos y capital | ledger_id, `balance_confirmed_on` (última vez que se cotejó con el banco), nombre (cifrado: el de una tarjeta suele nombrar al acreedor), tipo (`debit`, `cash`, `savings`, `investment`, `voucher`, `receivable`, `credit_card`, `loan`, `payable`, `equity`), moneda, `for_living`, `liquid`, institución (cifrada), archivada |
 | `categories` | Ingresos y gastos | ledger_id, tipo, `essential`, `weekly_cap_cents` (tope), orden por uso |

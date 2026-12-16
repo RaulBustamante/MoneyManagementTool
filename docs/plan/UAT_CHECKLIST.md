@@ -2,7 +2,7 @@
 type: uat
 project: solvencia
 status: entregas-1-y-2-por-confirmar
-updated: 2026-12-13
+updated: 2026-12-16
 ---
 
 # UAT Checklist: Solvencia
@@ -100,6 +100,8 @@ Los casos de cálculo se automatizan además como pruebas (Pest y Vitest); aquí
 | TC-055 | Aviso del jueves (AVI-02) | Jueves de cobro | Llega "Hoy cobras: dale destino" | No | E2 | 🧪 |
 | TC-056 | Abrir sin red (OFF-01) | Abrir la app en modo avión | Muestra los últimos datos y la marca "Sin conexión" | No | E2 | 🧪 |
 | TC-062 | Lo pienso 24 horas (ALC-02, ALC-03) | "Lo pienso 24 horas" sobre una compra; volver antes y después del plazo | Antes dice cuántas horas faltan; después pide decidir: comprar, apartar (máximo lo Libre) o descartar. Esperar no mueve el Libre | No | E2 | 🧪 |
+| TC-063 | Datos de ejemplo (D-41) | En una cuenta vacía, "Ver primero con datos de ejemplo"; después "Borrarlos" | Aparecen 4 semanas cerradas y el aviso "Estás viendo datos de ejemplo" en cada pantalla. Al borrar, los dos libros quedan vacíos y abre la Foto de hoy. En una cuenta con datos reales no se puede cargar ni borrar así | Sí | E3 | 🧪 |
+| TC-064 | Contra tu inicio (D-42) | Semanas sin planear de $475 (3 días), $1,695, $1,020 y $880 | Al empezar $1,519 por semana; ahora $950; cambio −37 % contra una meta de −30 % | No | E3 | 🧪 |
 | TC-057 | Carga de Hoy (NFR-02) | Abrir Hoy con red 4G | Lista en < 1.5 s | No | E1 | ⬜ |
 
 ## Seguridad
@@ -140,3 +142,10 @@ Los casos de cálculo se automatizan además como pruebas (Pest y Vitest); aquí
 | TC-055 | El contenido y la hora están comprobados; falta verlo llegar un jueves de cobro |
 | TC-031, TC-056 | Pasan en el CI con Chromium; falta repetirlos en el iPhone con modo avión |
 | TC-026 | El primer cierre con datos reales: diferencia de conciliación de $50 o menos |
+
+## Qué falta confirmar del uso real (Etapa 4)
+
+| Caso | Qué falta |
+|---|---|
+| TC-063 | Ver la app con los datos de ejemplo y borrarlos antes de hacer la Foto de hoy con los datos reales |
+| TC-064 | La cifra real de "Contra tu inicio" sale con las 2 primeras semanas cerradas del dueño |

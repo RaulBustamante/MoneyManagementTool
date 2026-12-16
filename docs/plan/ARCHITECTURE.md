@@ -2,7 +2,7 @@
 type: architecture
 project: solvencia
 status: linea-base-propuesta
-updated: 2026-12-13
+updated: 2026-12-16
 ---
 
 # Arquitectura: Solvencia
@@ -100,6 +100,8 @@ flowchart LR
 | D-38 | **Sin llaves VAPID la app funciona igual y no ofrece avisos.** Las crea `solvencia:push-keys` en el entorno del servidor y no se muestran | D-09, NFR-11 |
 | D-39 | **Primero se envía lo pendiente y después se lee.** Cada respuesta del servidor reemplaza lo calculado en el equipo; un gasto enviado deja de sumarse aparte solo cuando llega una lectura hecha después de él. Así nunca se cuenta dos veces, ni por un momento | OFF-02, RN-01 |
 | D-40 | **Recorridos de Playwright en el CI**, contra la compilación de producción, sus mismas cabeceras y MySQL: teléfono (Chromium), iPhone (WebKit) y PC. Incluyen el modo avión, el ancho de 320 a 2560 px y las reglas de accesibilidad con axe en los dos temas | D-15, NFR-07, NFR-13 |
+| D-41 | **Datos de ejemplo vividos día por día con los servicios de la app** (`ExampleDataLoader`): la Foto de hoy, gastos, cobros, conciliación, reparto y cierres pasan por el mismo código que usa la persona, con el reloj puesto al mediodía de cada día, así cada cifra es una que la app calculó. Solo entran a una cuenta vacía y solo se borran mientras `users.example_data_at` existe; el borrado quita los dos libros completos y deja dos nuevos, vacíos | RN-20, NFR-05 |
+| D-42 | **Línea base por semana, calculada por día** (`Baseline`): las 2 primeras semanas cerradas contra las 2 últimas, en gasto sin planear e intereses. La primera semana cuenta desde el primer día de uso, no desde el jueves anterior. La comparación aparece con 4 semanas cerradas; la meta es −30 % | Charter (beneficios), NIV-03 |
 
 ## 4. Componentes
 
