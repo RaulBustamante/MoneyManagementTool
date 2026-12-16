@@ -77,6 +77,7 @@ export function MoneyRow({ label, hint, value, onChange, placeholder = '$0' }: R
   const id = useId()
   const field = useRef<HTMLInputElement>(null)
   const isFresh = useRef(false)
+  const hasTyped = useRef(false)
   const [isEditing, setEditing] = useState(false)
   const cents = parseMoney(value)
 
@@ -92,17 +93,19 @@ export function MoneyRow({ label, hint, value, onChange, placeholder = '$0' }: R
         value={isEditing || cents === null ? value : formatMoney(cents)}
         onFocus={() => {
           isFresh.current = true
+          hasTyped.current = false
           setEditing(true)
         }}
         onClick={() => {
           // The click that gives the focus also moves the caret, and Safari moves it again after this event.
-          // The next clicks are to correct a digit.
-          if (isFresh.current) window.setTimeout(() => field.current?.select(), 0)
+          // The next clicks are to correct a digit, and a digit typed in between is never selected away.
+          if (isFresh.current) window.setTimeout(() => hasTyped.current || field.current?.select(), 0)
           isFresh.current = false
         }}
         onBlur={() => setEditing(false)}
         onChange={(event) => {
           isFresh.current = false
+          hasTyped.current = true
           onChange(event.target.value)
         }}
       />

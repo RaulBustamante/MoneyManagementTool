@@ -19,6 +19,7 @@ test('registers the pay, gives it a destination and closes the week', async ({ p
   await expect(bank).toHaveValue('$11,645')
   await bank.click() // as a person does: what is typed replaces the balance that was there
   await page.keyboard.type('11610')
+  await expect(bank).toHaveValue('11610')
   await page.getByLabel('Motivo').fill('Comisión')
   await go('Registrar el ajuste y seguir')
 
