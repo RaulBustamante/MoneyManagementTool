@@ -1,4 +1,4 @@
-/* Tokens and components of DESIGN.md: Restrained color, one meaning per color, system sans. */
+/* Tokens and components of DESIGN.md: a brand color for action, one meaning per color, system sans. */
 
 :root {
   color-scheme: light;
@@ -20,6 +20,26 @@
   --comprometido-soft: oklch(0.965 0.03 80);
   --faltante: oklch(0.46 0.165 28);
   --faltante-soft: oklch(0.96 0.025 28);
+  /* Brand (D-54): petróleo for action, selection and progress; jade, amber and coral keep the states of money. */
+  --brand: oklch(0.42 0.075 212);
+  --brand-hover: oklch(0.36 0.07 212);
+  --on-brand: oklch(1 0 0);
+  --brand-ink: oklch(0.42 0.075 212);
+  --brand-soft: oklch(0.95 0.022 212);
+  --data-1: oklch(0.4 0.075 212);
+  --data-2: oklch(0.53 0.09 205);
+  --data-3: oklch(0.65 0.095 190);
+  --data-4: oklch(0.77 0.08 178);
+  --data-5: oklch(0.87 0.05 170);
+  --hero-bg: oklch(0.38 0.07 212);
+  --hero-glow: oklch(0.48 0.1 172);
+  --hero-short-bg: oklch(0.42 0.14 28);
+  --hero-short-glow: oklch(0.5 0.15 40);
+  --hero-business-bg: oklch(0.27 0.02 235);
+  --hero-business-glow: oklch(0.4 0.05 212);
+  --hero-ink: oklch(0.995 0.003 212);
+  --hero-muted: oklch(0.93 0.02 212);
+  --hero-shadow: 0 14px 32px -18px oklch(0.3 0.08 212 / 0.7);
 
   --backdrop: oklch(0.15 0 0 / 0.38);
 
@@ -73,6 +93,25 @@
   --comprometido-soft: oklch(0.27 0.04 70);
   --faltante: oklch(0.74 0.14 30);
   --faltante-soft: oklch(0.27 0.045 28);
+  --brand: oklch(0.8 0.085 205);
+  --brand-hover: oklch(0.86 0.07 205);
+  --on-brand: oklch(0.17 0.03 212);
+  --brand-ink: oklch(0.82 0.085 205);
+  --brand-soft: oklch(0.27 0.04 212);
+  --data-1: oklch(0.86 0.07 200);
+  --data-2: oklch(0.74 0.09 200);
+  --data-3: oklch(0.62 0.09 192);
+  --data-4: oklch(0.5 0.075 185);
+  --data-5: oklch(0.4 0.05 178);
+  --hero-bg: oklch(0.33 0.065 212);
+  --hero-glow: oklch(0.45 0.09 172);
+  --hero-short-bg: oklch(0.38 0.12 28);
+  --hero-short-glow: oklch(0.46 0.13 38);
+  --hero-business-bg: oklch(0.25 0.02 235);
+  --hero-business-glow: oklch(0.36 0.045 212);
+  --hero-ink: oklch(0.99 0.003 212);
+  --hero-muted: oklch(0.92 0.02 212);
+  --hero-shadow: 0 14px 32px -18px oklch(0 0 0 / 0.8);
   --backdrop: oklch(0 0 0 / 0.55);
 }
 
@@ -95,6 +134,25 @@
     --comprometido-soft: oklch(0.27 0.04 70);
     --faltante: oklch(0.74 0.14 30);
     --faltante-soft: oklch(0.27 0.045 28);
+    --brand: oklch(0.8 0.085 205);
+    --brand-hover: oklch(0.86 0.07 205);
+    --on-brand: oklch(0.17 0.03 212);
+    --brand-ink: oklch(0.82 0.085 205);
+    --brand-soft: oklch(0.27 0.04 212);
+    --data-1: oklch(0.86 0.07 200);
+    --data-2: oklch(0.74 0.09 200);
+    --data-3: oklch(0.62 0.09 192);
+    --data-4: oklch(0.5 0.075 185);
+    --data-5: oklch(0.4 0.05 178);
+    --hero-bg: oklch(0.33 0.065 212);
+    --hero-glow: oklch(0.45 0.09 172);
+    --hero-short-bg: oklch(0.38 0.12 28);
+    --hero-short-glow: oklch(0.46 0.13 38);
+    --hero-business-bg: oklch(0.25 0.02 235);
+    --hero-business-glow: oklch(0.36 0.045 212);
+    --hero-ink: oklch(0.99 0.003 212);
+    --hero-muted: oklch(0.92 0.02 212);
+    --hero-shadow: 0 14px 32px -18px oklch(0 0 0 / 0.8);
     --backdrop: oklch(0 0 0 / 0.55);
   }
 }
@@ -136,7 +194,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
@@ -361,8 +419,8 @@ button {
 }
 
 .btn-primary {
-  background: var(--ink);
-  color: var(--on-ink);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 .btn-secondary {
@@ -559,12 +617,12 @@ button {
   overflow: hidden;
 }
 
-/* Progress is neutral ink: jade is reserved for "libre". */
+/* Progress is in the brand: jade is reserved for "libre". */
 .meter > span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--ink);
+  background: var(--brand);
   transition: width 400ms var(--ease-out);
 }
 
@@ -702,8 +760,8 @@ button {
 }
 
 .chip[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--on-ink);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 /* Amount entry. */
@@ -881,7 +939,7 @@ button {
 }
 
 .tab[aria-current="page"] {
-  color: var(--ink);
+  color: var(--brand-ink);
 }
 
 .tab-add .tab-add-circle {
@@ -890,8 +948,8 @@ button {
   width: 34px;
   height: 34px;
   border-radius: var(--radius-pill);
-  background: var(--ink);
-  color: var(--on-ink);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 .tab-add .tab-add-circle .icon {
@@ -918,7 +976,7 @@ button {
 }
 
 .stepper span.is-done {
-  background: var(--ink);
+  background: var(--brand);
 }
 
 .figures {
@@ -996,8 +1054,8 @@ button {
 }
 
 .level.is-current .level-index {
-  background: var(--ink);
-  color: var(--on-ink);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 .level.is-future .level-name {
@@ -1047,7 +1105,8 @@ button {
   width: 32px;
   height: 32px;
   border-radius: var(--radius-pill);
-  background: var(--surface);
+  background: var(--brand-soft);
+  color: var(--brand-ink);
   font-size: var(--fs-footnote);
   font-weight: 700;
 }
@@ -1112,10 +1171,11 @@ p {
 
 .link {
   position: relative;
+  color: var(--brand-ink);
   font-size: var(--fs-footnote);
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: var(--hairline);
+  text-decoration-color: color-mix(in oklch, var(--brand-ink) 35%, transparent);
   text-underline-offset: 4px;
 }
 
@@ -1346,7 +1406,7 @@ p {
 }
 
 .switch:checked {
-  background: var(--ink);
+  background: var(--brand);
 }
 
 .switch:checked::before {
@@ -1472,8 +1532,8 @@ p {
 }
 
 .check-mark.is-yes {
-  background: var(--ink);
-  color: var(--on-ink);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 .check-mark.is-no {
@@ -1651,7 +1711,7 @@ a.btn {
 
 @media (hover: hover) {
   .btn-primary:hover {
-    background: color-mix(in oklch, var(--ink) 86%, var(--bg));
+    background: var(--brand-hover);
   }
 
   .btn-secondary:hover,
@@ -1772,8 +1832,8 @@ a.btn {
 
   .side-link[aria-current="page"],
   .side-link[aria-current="page"]:visited {
-    background: var(--surface-2);
-    color: var(--ink);
+    background: var(--brand-soft);
+    color: var(--brand-ink);
     font-weight: 600;
   }
 
@@ -1934,8 +1994,8 @@ a.btn {
   }
 
   .steps-rail button[aria-current="step"] .level-index {
-    background: var(--ink);
-    color: var(--on-ink);
+    background: var(--brand);
+    color: var(--on-brand);
   }
 
   .steps-rail button[disabled] {
@@ -2137,7 +2197,7 @@ a.btn {
 }
 
 .file-pick:focus-within {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
 
@@ -2262,7 +2322,7 @@ a.btn {
   gap: 6px;
   min-height: var(--tap);
   margin-top: var(--s1);
-  color: var(--muted);
+  color: var(--brand-ink);
   font-size: var(--fs-footnote);
   font-weight: 600;
   text-decoration: underline;
@@ -2314,7 +2374,7 @@ a.btn {
 
 .cycle strong::before {
   content: counter(fase) " ";
-  color: var(--muted);
+  color: var(--brand-ink);
 }
 
 .cycle li > span:last-child {
@@ -2377,11 +2437,11 @@ a.btn {
   border-right: 0;
 }
 
-.share-1 { background: var(--ink); }
-.share-2 { background: color-mix(in oklch, var(--ink) 72%, var(--surface-2)); }
-.share-3 { background: color-mix(in oklch, var(--ink) 50%, var(--surface-2)); }
-.share-4 { background: color-mix(in oklch, var(--ink) 34%, var(--surface-2)); }
-.share-5 { background: color-mix(in oklch, var(--ink) 20%, var(--surface-2)); }
+.share-1 { background: var(--data-1); }
+.share-2 { background: var(--data-2); }
+.share-3 { background: var(--data-3); }
+.share-4 { background: var(--data-4); }
+.share-5 { background: var(--data-5); }
 
 .swatch {
   display: inline-block;
@@ -2648,13 +2708,10 @@ a.btn {
 
 .guide-screen {
   margin: var(--s6) 0;
-  padding: var(--s5) var(--s5) var(--s6);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
 }
 
 .guide-screen .panel-kicker {
-  margin-bottom: var(--s3);
+  margin-bottom: var(--s2);
 }
 
 .guide-screen-amount {
@@ -2687,4 +2744,83 @@ a.btn {
   color: var(--muted);
   font-size: var(--fs-footnote);
   text-wrap: pretty;
+}
+
+/*
+ * Hoy (D-54): the figure lives on a card of the brand, the way a bank card does. The sentence says the
+ * state; the card repeats it in coral when the money falls short. Text on the card stays light, from 5:1 up.
+ */
+.hero-card {
+  position: relative;
+  margin-top: var(--s3);
+  padding: var(--s5) var(--s5) var(--s6);
+  border-radius: 16px;
+  background: radial-gradient(130% 120% at 100% 0%, var(--hero-glow) 0%, transparent 62%), var(--hero-bg);
+  color: var(--hero-ink);
+  box-shadow: var(--hero-shadow);
+}
+
+.hero-card.is-short {
+  --hero-bg: var(--hero-short-bg);
+  --hero-glow: var(--hero-short-glow);
+}
+
+/* The business ledger has its own card, graphite, so it is never mistaken for personal money. */
+.hero-card.is-business {
+  --hero-bg: var(--hero-business-bg);
+  --hero-glow: var(--hero-business-glow);
+}
+
+.hero-card .screen-lead {
+  color: var(--hero-muted);
+}
+
+/* The level is the next step: it carries the brand. */
+.level-panel {
+  background: var(--brand-soft);
+}
+
+.level-panel .panel-kicker {
+  color: var(--brand-ink);
+}
+
+.hero-card + .note {
+  margin-top: var(--s4);
+}
+
+.hero-card .hero-line {
+  color: var(--hero-muted);
+}
+
+.hero-card .hero-line strong,
+.hero-card .hero-amount,
+.hero-card .hero-amount.is-short,
+.hero-card .hero-amount.is-neutral,
+.hero-card .hero-link,
+.hero-card .inline-amount,
+.hero-card .num.is-libre,
+.hero-card .num.is-faltante,
+.hero-card .num.is-comprometido,
+.hero-card .screen-lead strong,
+.hero-card .guide-screen-amount {
+  color: var(--hero-ink);
+}
+
+.hero-card .hero-amount {
+  font-size: min(var(--fs-hero), 14vw);
+}
+
+.hero-card .inline-amount {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--hero-ink) 45%, transparent);
+  text-underline-offset: 4px;
+}
+
+.hero-card :focus-visible {
+  outline-color: var(--hero-ink);
+}
+
+.hero-card .btn-primary {
+  background: var(--hero-ink);
+  color: var(--hero-bg);
 }

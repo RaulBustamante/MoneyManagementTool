@@ -231,9 +231,11 @@ function Block({ block }: { block: GuideBlock }) {
       return (
         <figure className="guide-screen">
           <figcaption className="panel-kicker">{block.caption}</figcaption>
-          <p className="hero-line">{block.before}</p>
-          <p className={`guide-screen-amount num is-${block.tone}`}>{formatMoney(block.cents)}</p>
-          <p className="hero-line">{block.after}</p>
+          <div className={block.tone === 'faltante' ? 'hero-card is-short' : 'hero-card'}>
+            <p className="hero-line">{block.before}</p>
+            <p className="guide-screen-amount num">{formatMoney(block.cents)}</p>
+            <p className="hero-line">{block.after}</p>
+          </div>
         </figure>
       )
     case 'defs':

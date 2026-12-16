@@ -28,6 +28,23 @@ colors:
   comprometido-soft-dark: "oklch(0.27 0.04 70)"
   faltante-dark: "oklch(0.74 0.14 30)"
   faltante-soft-dark: "oklch(0.27 0.045 28)"
+  brand: "oklch(0.42 0.075 212)"
+  brand-soft: "oklch(0.95 0.022 212)"
+  on-brand: "oklch(1 0 0)"
+  brand-dark: "oklch(0.8 0.085 205)"
+  brand-soft-dark: "oklch(0.27 0.04 212)"
+  on-brand-dark: "oklch(0.17 0.03 212)"
+  hero-bg: "oklch(0.38 0.07 212)"
+  hero-glow: "oklch(0.48 0.1 172)"
+  hero-short-bg: "oklch(0.42 0.14 28)"
+  hero-business-bg: "oklch(0.27 0.02 235)"
+  hero-ink: "oklch(0.995 0.003 212)"
+  hero-muted: "oklch(0.93 0.02 212)"
+  data-1: "oklch(0.4 0.075 212)"
+  data-2: "oklch(0.53 0.09 205)"
+  data-3: "oklch(0.65 0.095 190)"
+  data-4: "oklch(0.77 0.08 178)"
+  data-5: "oklch(0.87 0.05 170)"
 typography:
   hero:
     fontFamily: "-apple-system, BlinkMacSystemFont, SF Pro Display, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
@@ -81,8 +98,8 @@ spacing:
   s8: "40px"
 components:
   button-primary:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.bg}"
+    backgroundColor: "{colors.brand}"
+    textColor: "{colors.on-brand}"
     typography: "{typography.body}"
     rounded: "{rounded.pill}"
     padding: "0 20px"
@@ -102,14 +119,22 @@ components:
     padding: "0 16px"
     height: "38px"
   chip-selected:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.bg}"
+    backgroundColor: "{colors.brand}"
+    textColor: "{colors.on-brand}"
     rounded: "{rounded.pill}"
+  hero-card:
+    backgroundColor: "{colors.hero-bg}"
+    textColor: "{colors.hero-ink}"
+    rounded: "16px"
+    padding: "20px 20px 24px"
+  hero-card-short:
+    backgroundColor: "{colors.hero-short-bg}"
+    textColor: "{colors.hero-ink}"
+  hero-card-business:
+    backgroundColor: "{colors.hero-business-bg}"
+    textColor: "{colors.hero-ink}"
   hero-amount:
-    textColor: "{colors.libre}"
-    typography: "{typography.hero}"
-  hero-amount-short:
-    textColor: "{colors.faltante}"
+    textColor: "{colors.hero-ink}"
     typography: "{typography.hero}"
   verdict:
     backgroundColor: "{colors.libre-soft}"
@@ -124,8 +149,8 @@ components:
     rounded: "{rounded.lg}"
     padding: "8px 16px 24px"
   tab-add:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.bg}"
+    backgroundColor: "{colors.brand}"
+    textColor: "{colors.on-brand}"
     rounded: "{rounded.pill}"
     size: "34px"
 ---
@@ -136,11 +161,11 @@ components:
 
 **Creative North Star: "La claridad de Apple Wallet con la seriedad de un estado financiero."**
 
-Solvencia es una herramienta que se abre para contestar una pregunta y se cierra. Todo en la pantalla trabaja para una cifra: cuánto tienes libre hasta el jueves. El sistema es **Restrained**: superficies en blanco o negro puro, tinta neutra con un leve matiz jade y tres colores que solo hablan de dinero. El movimiento es **Responsive**: retroalimentación y cambios de estado de 150 a 280 ms con curvas de salida suaves, sin coreografías.
+Solvencia es una herramienta que se abre para contestar una pregunta y se cierra. Todo en la pantalla trabaja para una cifra: cuánto tienes libre hasta el jueves. El sistema es **Restrained con una marca**: superficies en blanco o negro puro, tinta neutra con un leve matiz jade, un color de marca (petróleo) para actuar y avanzar, y tres colores que solo hablan de dinero. La cifra principal vive en una tarjeta de color, como la de Apple Card: es lo único con fondo de color y sombra. El movimiento es **Responsive**: retroalimentación y cambios de estado de 150 a 280 ms con curvas de salida suaves, sin coreografías.
 
 **Referencias:**
 
-- **Apple Wallet y Apple Card:** una cifra sobria que se toca para ver su desglose; hojas que suben desde abajo.
+- **Apple Wallet y Apple Card:** una cifra sobria en una tarjeta de color que se toca para ver su desglose; hojas que suben desde abajo.
 - **Nu México:** oraciones claras en español.
 - **Stripe Dashboard:** cifras alineadas que se leen como estado de cuenta.
 
@@ -163,7 +188,7 @@ En dos columnas se ve junto lo que en el celular pide un toque: el Libre con "C�
 
 ## 2. Colors: La paleta de un solo significado
 
-**The Restrained Rule.** Los neutros (`bg`, `surface`, `ink`, `muted`, `hairline`) cubren más del 90 % de cualquier pantalla. El color nunca decora.
+**The Restrained Rule.** Los neutros (`bg`, `surface`, `ink`, `muted`, `hairline`) cubren la mayor parte de cualquier pantalla. El color nunca decora: la marca dice "aquí se actúa o se avanza" y los tres estados dicen qué pasa con el dinero.
 
 **The One Meaning Rule.** Cada color dice una sola cosa y nada más:
 
@@ -171,11 +196,15 @@ En dos columnas se ve junto lo que en el celular pide un toque: el Libre con "C�
 - **Comprometido** (`comprometido`, ámbar): lo que ya tiene destino, como pagos que vienen y apartados.
 - **Faltante** (`faltante`, coral): lo que falta, lo vencido y el tope que se pasó.
 
-**The Ink Action Rule.** La acción principal va en tinta (negro en claro, blanco en oscuro), como los botones de Apple Pay. Las barras de avance (nivel, deuda pagada, topes) también van en tinta: avanzar no es "libre".
+**The Brand Action Rule** (D-54). La acción principal, lo seleccionado y el avance van en la marca, petróleo (hue 212; `brand` en claro, un petróleo claro en oscuro): botón primario, "Registrar", chip y pestaña activos, interruptores, pasos hechos, nivel actual y barras de avance (nivel, deuda pagada, topes). Avanzar no es "libre", por eso no va en jade. El texto que se toca (enlaces, "Cómo funciona") usa `brand-ink`.
+
+**La tarjeta de la cifra.** En Hoy, la oración con la cifra va en una tarjeta petróleo con un brillo radial hacia el jade (`hero-bg`, `hero-glow`); en coral cuando falta (`hero-short-bg`), y en grafito para el libro del negocio (`hero-business-bg`). Dentro, todo el texto es claro (`hero-ink`, `hero-muted`): el estado lo dice el color de la tarjeta y la oración, no el de la cifra. El panel de nivel usa `brand-soft`.
+
+**Gráficas.** Las partes de un todo (el reparto del cobro, los porcentajes) usan la rampa `data-1` a `data-5`, de petróleo a jade claro, ordenada de la parte más grande a la más chica y siempre con su texto al lado.
 
 **Fondos suaves.** `libre-soft`, `comprometido-soft` y `faltante-soft` solo se usan detrás de una oración que explica ese estado (veredicto de "¿Me alcanza?", jugada sugerida, aviso de intereses).
 
-**Contraste.** El texto de cuerpo supera 4.5:1 en ambos temas (`muted` claro ≈ 6.8:1; `muted` oscuro ≈ 8:1). La cifra principal llega a 7:1 o más: en claro, `libre` ≈ 7.0:1 y `faltante` ≈ 7.8:1 sobre blanco; en oscuro, ≈ 9:1 y ≈ 8:1. `comprometido` en claro supera 5:1.
+**Contraste.** El texto de cuerpo supera 4.5:1 en ambos temas (`muted` claro ≈ 6.8:1; `muted` oscuro ≈ 8:1). La cifra principal llega a 7:1 o más: en claro, `libre` ≈ 7.0:1 y `faltante` ≈ 7.8:1 sobre blanco; en oscuro, ≈ 9:1 y ≈ 8:1. `comprometido` en claro supera 5:1. En la tarjeta, el texto claro sobre petróleo, coral o grafito supera 8:1, y 4.5:1 aun sobre el brillo. El botón de marca supera 8:1 en los dos temas.
 
 ## 3. Typography
 
@@ -196,20 +225,20 @@ En dos columnas se ve junto lo que en el celular pide un toque: el Libre con "C�
 
 ## 4. Elevation
 
-**Plano por defecto.** No hay sombras en tarjetas, botones ni paneles. Las capas se separan por superficie (`surface`, `sheet-bg`) y por el velo del fondo (`backdrop`: negro al 38 % en claro y al 55 % en oscuro). La hoja inferior en oscuro usa `sheet-bg-dark`, un poco más clara que el fondo, para leerse como capa elevada.
+**Plano por defecto.** No hay sombras en tarjetas, botones ni paneles; la única excepción es la tarjeta de la cifra, con una sombra suave de su mismo tono (`hero-shadow`) que la separa del fondo. Las capas se separan por superficie (`surface`, `sheet-bg`) y por el velo del fondo (`backdrop`: negro al 38 % en claro y al 55 % en oscuro). La hoja inferior en oscuro usa `sheet-bg-dark`, un poco más clara que el fondo, para leerse como capa elevada.
 
 ## 5. Components
 
 ### Buttons
 
-- **Primario:** píldora en tinta, 50 px de alto, texto de 17 px en 600. Uno por pantalla.
+- **Primario:** píldora en la marca, 50 px de alto, texto de 17 px en 600. Uno por pantalla. Dentro de la tarjeta de la cifra, se invierte (claro con texto petróleo).
 - **Secundario:** píldora en `surface`.
 - **Plano:** solo texto en tinta, para la tercera opción ("Mejor lo aparto para mi deuda").
 - Al presionarse, escala 0.97 en 120 ms. Deshabilitado al 35 % de opacidad.
 
 ### Chips
 
-Accesos rápidos de categoría: píldora de 38 px en `surface`; la seleccionada pasa a tinta. Se acomodan en filas que se envuelven.
+Accesos rápidos de categoría: píldora de 38 px en `surface`; la seleccionada pasa a la marca. Se acomodan en filas que se envuelven.
 
 ### Segmented control
 
@@ -229,11 +258,11 @@ Hoja inferior con radio de 14 px arriba, agarradera de 36 × 5 px, título y cer
 
 ### Hero
 
-Oración en Title 3 (500, `muted`), la cifra en Hero (color de su estado) y la continuación con el dato clave en tinta. La cifra es un botón que abre su desglose.
+Tarjeta de color con radio de 16 px (ver "La tarjeta de la cifra"): oración en Title 3 (500, `hero-muted`), la cifra en Hero (`hero-ink`) y la continuación con el dato clave en `hero-ink`. La cifra es un botón que abre su desglose. La jugada sugerida, cuando falta, va debajo de la tarjeta.
 
 ### Side menu (PC)
 
-Superficie `menu-bg`, sin línea que la separe. Arriba, los dos libros en un segmented control y "Registrar" en tinta (Alt + N); después las cuatro secciones, y Ajustes al pie. La sección activa va en `surface-2` y tinta. Las secciones son enlaces, para poder abrirlas en otra pestaña.
+Superficie `menu-bg`, sin línea que la separe. Arriba, los dos libros en un segmented control y "Registrar" en tinta (Alt + N); después las cuatro secciones, y Ajustes al pie. La sección activa va en `brand-soft` con texto `brand-ink`. Las secciones son enlaces, para poder abrirlas en otra pestaña.
 
 ### Dialog (PC)
 
@@ -245,7 +274,7 @@ Solo con puntero: los renglones tocables toman fondo `surface` sin mover su cont
 
 ### Tab bar
 
-Cinco espacios: Hoy, Movimientos, **Registrar** (círculo de 34 px en tinta), Compromisos y Plan. Etiquetas de 11 px alineadas en una misma línea base; la pestaña activa en tinta.
+Cinco espacios: Hoy, Movimientos, **Registrar** (círculo de 34 px en la marca), Compromisos y Plan. Etiquetas de 11 px alineadas en una misma línea base; la pestaña activa en `brand-ink`.
 
 ## 6. Do's and Don'ts
 
@@ -254,7 +283,7 @@ Cinco espacios: Hoy, Movimientos, **Registrar** (círculo de 34 px en tinta), Co
 - **Do** contestar cada pantalla con una oración que contiene la cifra.
 - **Do** hacer que toda cifra se pueda tocar para ver su desglose.
 - **Do** usar el color solo para los tres estados del dinero, siempre con texto o signo.
-- **Do** dejar el avance en tinta neutra.
+- **Do** dejar la acción, lo seleccionado y el avance en la marca, nunca en jade.
 - **Do** respetar el tema claro u oscuro del teléfono y `prefers-reduced-motion`.
 - **Do** escribir botones con verbo + objeto ("Registrar $380", "Abonar a Tarjeta Oro").
 
@@ -266,4 +295,4 @@ Cinco espacios: Hoy, Movimientos, **Registrar** (círculo de 34 px en tinta), Co
 - **Don't** parecer un tablero SaaS genérico: tarjetas iguales con ícono ni la cifra gigante con etiqueta chiquita y degradado.
 - **Don't** usar el verde billete ni el dorado de "riqueza".
 - **Don't** escribir copy que regaña o que celebra todo, ni usar guiones largos en la interfaz.
-- **Don't** usar sombras, degradados ni *glassmorphism*. Si parece que lleva sombra, sobra.
+- **Don't** usar sombras, degradados ni *glassmorphism* fuera de la tarjeta de la cifra. Si parece que lleva sombra y no es esa tarjeta, sobra.

@@ -43,7 +43,7 @@ export function Hero() {
   const left = free.free_cents
   if ((cycle.is_payday_today || cycle.is_pay_overdue) && pay !== null) {
     return (
-      <section className="hero">
+      <section className="hero hero-card">
         <p className="hero-line">{cycle.is_payday_today ? 'Hoy cobras' : <>Tu cobro del <strong>{payday}</strong> está sin registrar</>}</p>
         <p className="hero-amount is-neutral num">{formatMoney(pay.expected_net_cents)}</p>
         <p className="hero-line">
@@ -61,22 +61,24 @@ export function Hero() {
   const isShort = left < 0
   const amountClass = isShort ? 'hero-amount is-short num' : 'hero-amount num'
   return (
-    <section className="hero">
-      <p className="hero-line">{isShort ? 'Te faltan' : 'Te quedan'}</p>
-      {opensBreakdown
-        ? (
-          <button
-            className={amountClass} type="button" onClick={() => open({ kind: 'breakdown' })}
-            aria-label={isShort ? `Te faltan ${formatMoney(-left)} para llegar al ${payday}. Ver cómo salió` : `${formatMoney(left)} libres hasta el ${payday}. Ver cómo salió`}
-          >
-            {formatMoney(Math.abs(left))}
-          </button>
-        )
-        : <p className={amountClass}>{formatMoney(Math.abs(left))}</p>}
-      <p className="hero-line">{isShort ? 'para llegar al' : 'libres hasta el'} <strong>{payday}</strong></p>
-      {opensBreakdown && <button className="hero-link" type="button" onClick={() => open({ kind: 'breakdown' })}>Cómo salió<Icon name="chevronRight" small /></button>}
+    <>
+      <section className={isShort ? 'hero hero-card is-short' : 'hero hero-card'}>
+        <p className="hero-line">{isShort ? 'Te faltan' : 'Te quedan'}</p>
+        {opensBreakdown
+          ? (
+            <button
+              className={amountClass} type="button" onClick={() => open({ kind: 'breakdown' })}
+              aria-label={isShort ? `Te faltan ${formatMoney(-left)} para llegar al ${payday}. Ver cómo salió` : `${formatMoney(left)} libres hasta el ${payday}. Ver cómo salió`}
+            >
+              {formatMoney(Math.abs(left))}
+            </button>
+          )
+          : <p className={amountClass}>{formatMoney(Math.abs(left))}</p>}
+        <p className="hero-line">{isShort ? 'para llegar al' : 'libres hasta el'} <strong>{payday}</strong></p>
+        {opensBreakdown && <button className="hero-link" type="button" onClick={() => open({ kind: 'breakdown' })}>Cómo salió<Icon name="chevronRight" small /></button>}
+      </section>
       {isShort && <SuggestedMove />}
-    </section>
+    </>
   )
 }
 

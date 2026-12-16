@@ -68,7 +68,7 @@ La dirección es la contraria: una app *aesthetic*, limpia, súper clara, elegan
 2. **Toda cifra se puede auditar.** Tocar un número muestra de dónde sale, renglón por renglón. Si la app no puede explicar una cifra, no la muestra.
 3. **Capturar no cuesta.** Registrar un gasto toma dos o tres toques. Lo que la app puede calcular o recordar, no lo pregunta.
 4. **Siempre un siguiente paso.** La app dice qué sigue (el nivel, la acción de esta semana), no doce indicadores para interpretar.
-5. **Calma por defecto, señal cuando importa.** El color y el movimiento se reservan para los estados del dinero (libre, comprometido, faltante); todo lo demás es neutro.
+5. **Calma por defecto, señal cuando importa.** El color tiene dos trabajos: la marca (petróleo) marca dónde se actúa y cuánto se avanza, y los tres estados del dinero (libre, comprometido, faltante) dicen qué pasa. La cifra principal va en una tarjeta de color, como Apple Card; todo lo demás es neutro.
 
 ## Accessibility & Inclusion
 

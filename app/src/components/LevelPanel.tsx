@@ -11,7 +11,7 @@ export function LevelPanel({ children }: { children?: ReactNode }) {
 
   const status = levelStatus(level, indicators, overview.ledger.setup_completed, new Map(overview.debts.map((debt) => [debt.id, debt.name])))
   return (
-    <section className="section panel">
+    <section className="section panel level-panel">
       <p className="panel-kicker">Nivel {level.current} de {LEVELS.length}</p>
       <h2 className="panel-title">{status.priority ?? levelName(level.current)}</h2>
       {status.progress !== null && <Meter value={status.progress.done} total={status.progress.goal} label={`Avance de ${levelName(level.current)}`} />}

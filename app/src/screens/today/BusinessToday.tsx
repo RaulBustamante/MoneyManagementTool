@@ -47,7 +47,7 @@ export function BusinessToday({ business }: { business: Business }) {
   const main = (
     <>
       {eyebrow}
-      <section className="hero">
+      <section className="hero hero-card is-business">
         <p className="hero-line">Mi negocio tiene</p>
         <p className="hero-amount is-neutral num">{formatMoney(business.cash_cents)}</p>
         <p className="hero-line">en caja. <strong className="num is-comprometido">{formatMoney(business.tax_reserve_cents)}</strong> son impuestos apartados.</p>
