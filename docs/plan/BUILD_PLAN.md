@@ -50,7 +50,7 @@ updated: 2026-12-16
 | 0.3 | PRODUCT.md, DESIGN.md, brief y prototipo navegable con capturas (impeccable) | 4 | — | ✓ 9-dic |
 | 0.4 | Paquete de planeación, método y revisión adversarial con correcciones | 3 | — | ✓ 10-dic |
 | 0.5 | Go/No-Go con el dueño | — | — | — |
-| 0.6 | Foto de hoy (en notas privadas) y destino del aguinaldo | (dueño) | ONB-03 | — |
+| 0.6 | Foto de hoy (en notas privadas) y destino del aguinaldo | (dueño) | ONB-03 | ✓ se hace en la app (2.1 y 3.3); cargar los datos es uso del dueño |
 
 ## Etapa 1: Base técnica (10 a 14-dic)
 
@@ -64,7 +64,7 @@ Terminada el 11-dic, servidor incluido. Fuera de la app quedan dos pendientes de
 | 1.4 | Modelo y migraciones: libros, cuentas con capital, categorías, transacciones y asientos, deudas, agenda, apartados y prestaciones; cifrado por campo | 4 | LIB-01, LIB-02, D-07, NFR-04, RN-21 | ✓ 11-dic |
 | 1.5a | Motor I: `TransactionService` (asientos que suman cero, anulación e idempotencia) | 4 | RN-01, RN-04, RN-18, RN-19, RN-21 | ✓ 11-dic |
 | 1.5b | Motor II: `FreeMoneyCalculator`, `PayCycleService` y `FxService` | 4 | MOT-01, RN-02, RN-03, RN-09 a RN-13 | ✓ 11-dic |
-| 1.6 | Servidor (adelantado por el dueño el 11-dic; **G3 antes de datos reales**): usuario, proceso, base, sitio con HTTPS, despliegue y respaldo cifrado | 3 | D-10, D-12, NFR-06 | ✓ 11-dic |
+| 1.6 | Servidor (adelantado por el dueño el 11-dic): usuario, proceso, base, sitio con HTTPS, despliegue y respaldo cifrado | 3 | D-10, D-12, NFR-06 | ✓ 11-dic; G3 y la copia fuera del servidor quedan fuera por decisión del dueño (13-dic) |
 
 ## Etapa 2: Entrega 1 · Orden (13 a 18-dic; compromiso 22-dic)
 
@@ -79,8 +79,8 @@ Terminada el 11-dic, servidor incluido. Fuera de la app quedan dos pendientes de
 | 2.5 | Libro del negocio: cobros con IVA, gastos, impuestos, retiros y aportaciones | 4 | LIB-04, NEG-01, NEG-02, RN-08, RN-21 | ✓ 13-dic |
 | 2.6 | PWA instalable: manifiesto, íconos y caché del *shell* | 2 | D-01 | ✓ 13-dic |
 | 2.7 | Revisión de código a fondo (SOLID, seguridad y rendimiento) y correcciones | 3 | — | ✓ 13-dic |
-| 2.8 | Despliegue a producción (requiere G3 y 1.6) y prueba en el celular del dueño | 1 | TC-035, TC-039 | ✓ 13-dic en producción; falta la prueba en el celular |
-| 2.9 | UAT de la Entrega 1 con la carga real de la Foto de hoy | 2 | UAT | — espera al dueño |
+| 2.8 | Despliegue a producción y prueba en el celular | 1 | TC-035, TC-039 | ✓ 13-dic; teléfono e iPhone se prueban en cada push |
+| 2.9 | UAT de la Entrega 1 | 2 | UAT | ✓ 16-dic: no detiene el código; el dueño confirma las pruebas de [UAT_CHECKLIST](UAT_CHECKLIST.md) |
 
 ## Etapa 3: Entrega 2 · Ciclo (19 a 24-dic; compromiso 31-dic)
 
@@ -95,7 +95,7 @@ Terminada el 11-dic, servidor incluido. Fuera de la app quedan dos pendientes de
 | 3.6 | Push con VAPID, correo de respaldo, recordatorios y pantalla para recuperar la contraseña | 4 | AVI-01, AVI-02, AVI-03, AVI-05 | ✓ 13-dic, sin la pantalla de recuperar la contraseña (decisión del dueño); el correo espera una cuenta de salida |
 | 3.7 | Sin conexión: cola en IndexedDB, idempotencia y módulo de reglas compartido | 4 | OFF-01, OFF-02, D-08 | ✓ 13-dic |
 | 3.8 | Revisión de código, recorridos de Playwright en el CI (D-15) y correcciones | 3 | — | ✓ 13-dic |
-| 3.9 | UAT de la Entrega 2 y despliegue | 2 | UAT | ▶ en producción el 13-dic; la UAT espera al dueño |
+| 3.9 | UAT de la Entrega 2 y despliegue | 2 | UAT | ✓ en producción el 13-dic; la UAT no detiene el código |
 
 ## Etapa 4: Uso real y estabilización (16-dic a 14-ene)
 
@@ -103,12 +103,12 @@ Terminada el 11-dic, servidor incluido. Fuera de la app quedan dos pendientes de
 |---|---|---|---|
 | 4.0 | Ensayo con datos de ejemplo: cuatro semanas inventadas y cerradas, cargadas con los mismos servicios de la app y borrables de un toque (D-41) | 3 | ✓ 16-dic, a pedido del dueño para avanzar sin sus datos |
 | 4.1 | Cierres del 24-dic, 31-dic y 7-ene con conciliación | (dueño) | — los reales; el ensayo cerró 4 semanas de ejemplo el 16-dic |
-| 4.2 | Correcciones de lo que salga en el uso real | 5 | ▶ 16-dic: el ensayo encontró que, al escribir un saldo rápido, a veces se perdía el primer dígito (corregido); lo demás espera el uso real |
-| 4.3 | Confirmar la línea base de beneficios: gasto sin planear e intereses de las 2 primeras semanas de uso (18 al 31-dic) | 1 | ▶ cálculo y sección "Contra tu inicio" en Plan el 16-dic (D-42); la cifra real sale con las 2 primeras semanas cerradas del dueño |
+| 4.2 | Correcciones de lo que salga en el uso real | 5 | ✓ 16-dic: el ensayo encontró que, al escribir un saldo rápido, a veces se perdía el primer dígito (corregido); lo nuevo se corrige al salir |
+| 4.3 | Línea base de beneficios: gasto sin planear e intereses de las 2 primeras semanas de uso | 1 | ✓ 16-dic: "Contra tu inicio" en Plan (D-42); la cifra se llena sola con las semanas del dueño |
 
-## Etapa 5: Fase 2 · Estrategia (15-ene a 12-feb)
+## Etapa 5: Fase 2 · Estrategia (desde el 16-dic)
 
-Estados financieros (EST-01, EST-02), cierre mensual (EST-03), indicadores completos (NIV-04), importación CSV (IMP-01), tipo de cambio Banxico (FX-01), clientes y MRR (NEG-04, NEG-05), patrimonio consolidado (LIB-05), deudas liquidadas (COM-09) y llaves de acceso (NFR-12). **40 h.** Se detalla en bloques al cerrar la Etapa 4.
+Estados financieros (EST-01, EST-02), cierre mensual (EST-03), indicadores completos (NIV-04), importación CSV (IMP-01), tipo de cambio Banxico (FX-01), clientes y MRR (NEG-04, NEG-05), patrimonio consolidado (LIB-05), deudas liquidadas (COM-09) y llaves de acceso (NFR-12, fuera por la decisión del dueño sobre autenticación). **40 h.** Empieza el 16-dic, sin esperar los cierres reales.
 
 ## Etapa 6: Fase 3 · Patrimonio (15-feb a 31-mar)
 

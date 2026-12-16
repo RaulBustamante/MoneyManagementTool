@@ -92,3 +92,5 @@ Formato: `[YYYY-MM-DD] TIPO: qué cambió | MOTIVO: por qué | IMPACTO: qué doc
 
 [2026-12-16] AVANCE: Línea base de beneficios (4.3): sección "Contra tu inicio" en Plan con el gasto sin planear y los intereses por semana de las 2 primeras semanas cerradas contra las 2 últimas | MOTIVO: Medir el −30 % del charter desde la app y no a mano. | IMPACTO: ARCHITECTURE (D-42) y TC-064. La cifra real sale con las semanas del dueño. En producción el 16-dic, con el ensayo cargado en la cuenta del dueño.
 
+[2026-12-16] CAMBIO: La UAT ya no detiene el código y la Fase 2 empieza de inmediato | MOTIVO: El dueño pidió terminar el código lo antes posible; la app es para él y él confirma las pruebas cuando las aplica. | IMPACTO: 0.6, 2.8, 2.9, 3.9, 4.2 y 4.3 cerradas. G3, la copia de respaldos fuera del servidor y las llaves de acceso (NFR-12) quedan fuera, por las decisiones del 13-dic. La Etapa 5 empieza el 16-dic en vez del 15-ene.
+

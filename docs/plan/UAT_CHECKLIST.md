@@ -8,7 +8,7 @@ updated: 2026-12-16
 # UAT Checklist: Solvencia
 
 Estado: ⬜ sin probar · 🧪 pasa con datos ficticios (prueba automática o recorrido en el CI) y falta que el dueño lo confirme · ✅ pasa · ❌ falla · ⏸️ bloqueado. **Ninguna entrega se libera con un caso crítico en falla.**
-Los casos de cálculo se automatizan además como pruebas (Pest y Vitest); aquí el dueño los confirma con la app real.
+Los casos de cálculo se automatizan además como pruebas (Pest y Vitest); aquí el dueño los confirma con la app real. **La UAT no detiene el código** (decisión del dueño, 16-dic): cada entrega sale con sus pruebas automáticas en verde y el dueño confirma los casos cuando los aplica.
 
 ## Criterios de aceptación
 
