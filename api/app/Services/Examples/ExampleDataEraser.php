@@ -40,8 +40,8 @@ final class ExampleDataEraser
             DB::table('sent_notices')->where('user_id', $user->id)->delete();
 
             $user->forceFill(['example_data_at' => null])->save();
-            $this->_provisioner->provision($user);
-            $this->_audit->record($user, 'example_data_erased', userId: $user->id);
+            ['personal' => $personal] = $this->_provisioner->provision($user);
+            $this->_audit->record($personal, 'example_data_erased', userId: $user->id);
         });
     }
 

@@ -18,6 +18,7 @@ beforeEach(function () {
     // Wednesday 16-dic-2026 in Tijuana: the last payday was Thursday 10 and the first one, 19-nov.
     $this->travelTo('2026-12-16 18:00:00');
     $this->user = User::factory()->create(['timezone' => 'America/Tijuana']);
+    $this->user->forceFill(['two_factor_secret' => encrypt('JBSWY3DPEHPK3PXP'), 'two_factor_recovery_codes' => encrypt('[]'), 'two_factor_confirmed_at' => now()])->save();
     app(LedgerProvisioner::class)->provision($this->user);
     $this->ledger = fn (LedgerType $type = LedgerType::Personal): Ledger => Ledger::query()->withoutGlobalScopes()
         ->where('user_id', $this->user->id)->where('type', $type)->firstOrFail();
@@ -67,6 +68,7 @@ it('compares the last two closed weeks with the first two, per week and by day (
 
 it('waits for two closed weeks before there is a starting point', function () {
     $s = Scenario::create();
+    $s->confirmTwoFactor();
     $overview = signInWithSecondFactor($s->user)->getJson("/api/ledgers/{$s->personal->id}/overview")->assertOk();
 
     expect($overview->json('data.baseline'))->toBe([
@@ -99,6 +101,7 @@ it('loads and erases from the app, and says so in /me', function () {
 
 it('never goes into an account that is already in use', function () {
     $s = Scenario::create();
+    $s->confirmTwoFactor();
 
     signInWithSecondFactor($s->user)->postJson('/api/example-data')->assertUnprocessable();
     expect($s->user->refresh()->example_data_at)->toBeNull();
@@ -106,6 +109,7 @@ it('never goes into an account that is already in use', function () {
 
 it('erases nothing that is not example data, and nothing of anybody else', function () {
     $other = Scenario::create();
+    $other->confirmTwoFactor();
     $other->opening($other->checking, 400000);
     $before = ($this->transactions)($other->user);
 
