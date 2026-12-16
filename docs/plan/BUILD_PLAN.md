@@ -110,6 +110,13 @@ Terminada el 11-dic, servidor incluido. Fuera de la app quedan dos pendientes de
 
 Estados financieros (EST-01, EST-02), cierre mensual (EST-03), indicadores completos (NIV-04), importación CSV (IMP-01), tipo de cambio Banxico (FX-01), clientes y MRR (NEG-04, NEG-05), patrimonio consolidado (LIB-05), deudas liquidadas (COM-09) y llaves de acceso (NFR-12, fuera por la decisión del dueño sobre autenticación). **40 h.** Empieza el 16-dic, sin esperar los cierres reales.
 
+| # | Tarea | Horas | Estado |
+|---|---|---|---|
+| 5.1 | "Tus números": estado de resultados, flujo de efectivo y patrimonio de cada mes, con el negocio contado una sola vez, contra el mes anterior y con la historia de 6 meses (EST-01 a EST-03, NIV-04, LIB-05; D-43) | 12 | ✓ 16-dic |
+| 5.2 | Importar el CSV del banco o la tarjeta: lo ya importado, lo registrado a mano y lo que ya está en la Foto de hoy se quedan fuera, con sugerencia de categoría y conciliación al último día (IMP-01; D-44). El FIX de Banxico llega solo cada día hábil (FX-01; D-45) | 14 | ✓ 16-dic |
+| 5.3 | Clientes y su ingreso recurrente (NEG-04); inversiones únicas del negocio aparte, con cuánto llevas recuperado y en cuántos meses termina (NEG-05; D-46); deudas liquidadas con lo que costaron (COM-09; D-47) | 10 | ✓ 16-dic |
+| 5.4 | Llaves de acceso (NFR-12) | 4 | Fuera: el dueño quitó la autenticación adicional el 13-dic |
+
 ## Etapa 6: Fase 3 · Patrimonio (15-feb a 31-mar)
 
 Inversiones con rendimiento real (INV-01), INFONAVIT, Afore y PPR (INV-02), metas de terreno (INV-03), calculadora de deuda positiva (INV-04), simulador (INV-05), ingreso pasivo (INV-06) y aportaciones a retiro (INV-07); con ellos se calculan los niveles 5 a 8. **40 h.** Se detalla al cerrar la Etapa 5.

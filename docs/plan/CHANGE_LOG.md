@@ -94,3 +94,7 @@ Formato: `[YYYY-MM-DD] TIPO: qué cambió | MOTIVO: por qué | IMPACTO: qué doc
 
 [2026-12-16] CAMBIO: La UAT ya no detiene el código y la Fase 2 empieza de inmediato | MOTIVO: El dueño pidió terminar el código lo antes posible; la app es para él y él confirma las pruebas cuando las aplica. | IMPACTO: 0.6, 2.8, 2.9, 3.9, 4.2 y 4.3 cerradas. G3, la copia de respaldos fuera del servidor y las llaves de acceso (NFR-12) quedan fuera, por las decisiones del 13-dic. La Etapa 5 empieza el 16-dic en vez del 15-ene.
 
+[2026-12-16] AVANCE: Fase 2 completa en código y en producción el mismo día: "Tus números" (5.1), importar estados de cuenta CSV y el FIX de Banxico automático (5.2), clientes y MRR, inversiones únicas con su recuperación y deudas liquidadas (5.3) | MOTIVO: El dueño pidió terminar el proyecto lo antes posible. | IMPACTO: BUILD_PLAN (5.1 a 5.4), ARCHITECTURE (D-43 a D-47), DATA_SOURCES (`clients`, `categories.one_off`, `transactions.import_key` e `import_label`, fuente `dof`) y TC-065 a TC-070. NFR-12 queda fuera. Meta de la Fase 2: 12-feb; terminada el 16-dic.
+
+[2026-12-16] DECISIÓN: El tipo de cambio oficial se toma del Diario Oficial, que publica el FIX de Banxico sin pedir token, en vez de la API SIE | MOTIVO: Sin token no hay nada que configurar ni que guardar como secreto. | IMPACTO: D-45 y DATA_SOURCES. El tipo manual sigue como respaldo y gana el mismo día.
+

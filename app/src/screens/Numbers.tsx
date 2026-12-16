@@ -158,7 +158,7 @@ function History({ months }: { months: MonthSummary[] }) {
   if (months.length === 0) return null
   return (
     <Section title="Tu historia">
-      <div className="history-scroll">
+      <div className="history-scroll" tabIndex={0} role="region" aria-label="Tu historia por mes">
         <table className="history">
           <thead>
             <tr><th scope="col">Mes</th><th scope="col">Te quedó</th><th scope="col">Sin planear</th><th scope="col">Ahorro</th><th scope="col">Patrimonio</th></tr>

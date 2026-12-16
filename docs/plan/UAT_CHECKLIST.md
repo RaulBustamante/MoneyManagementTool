@@ -1,7 +1,7 @@
 ---
 type: uat
 project: solvencia
-status: entregas-1-y-2-por-confirmar
+status: entregas-1-y-2-y-fase-2-por-confirmar
 updated: 2026-12-16
 ---
 
@@ -142,6 +142,17 @@ Los casos de cálculo se automatizan además como pruebas (Pest y Vitest); aquí
 | TC-055 | El contenido y la hora están comprobados; falta verlo llegar un jueves de cobro |
 | TC-031, TC-056 | Pasan en el CI con Chromium; falta repetirlos en el iPhone con modo avión |
 | TC-026 | El primer cierre con datos reales: diferencia de conciliación de $50 o menos |
+
+## Fase 2 · Estrategia
+
+| ID | Caso | Entrada | Resultado esperado | Crítico | Entrega | Estado |
+|---|---|---|---|---|---|---|
+| TC-065 | Tus números (EST-01 a EST-03, LIB-05) | Plan → "Ver tus números"; cambiar al mes anterior | Estado de resultados, flujo de efectivo y patrimonio del mes; en Personal, el negocio cuenta una sola vez (lo que vale, no lo que le pusiste). La frase de arriba compara el gasto con el mes anterior | No | F2 | 🧪 |
+| TC-066 | Importar un estado de cuenta (IMP-01) | Movimientos → "Importar estado de cuenta"; elegir el CSV del banco; importar; volver a importar el mismo archivo | Lee la fecha, la descripción y el monto aunque el archivo traiga renglones del banco arriba. Lo ya registrado a mano sale marcado y sin palomita; lo anterior a la Foto de hoy, fuera. La segunda vez todo sale como "Ya se importó" | Sí | F2 | 🧪 |
+| TC-067 | Cuadrar con el banco (IMP-01, CTA-04) | Escribir el saldo final del estado de cuenta e importar | Muestra Solvencia contra el banco al último día; con diferencia, "Ajustar la diferencia" abre el ajuste con el monto de hoy ya calculado | Sí | F2 | 🧪 |
+| TC-068 | FIX de Banxico (FX-01) | Tener una cuenta en dólares y abrir Ajustes un día hábil | El tipo de cambio dice "FIX de Banxico" con su fecha y las cuentas en dólares se revalúan solas. Si pones uno a mano ese día, gana el tuyo | No | F2 | 🧪 |
+| TC-069 | Clientes y MRR (NEG-04) | En Mi negocio, Plan → "Ver clientes"; agregar 2 clientes con suscripción y marcar que uno se fue | El ingreso recurrente suma solo los activos; "Nuevo" y "Se fue" del mes; la historia de 6 meses | No | F2 | 🧪 |
+| TC-070 | Inversiones únicas y deudas liquidadas (NEG-05, COM-09) | Marcar una categoría del negocio como inversión única y registrar un gasto; liquidar y cerrar una deuda | En "Tus números" del negocio, la inversión va aparte del resultado de operación, con cuánto llevas recuperado. En Compromisos, la deuda cerrada dice cuánto pagaste por lo que pediste | No | F2 | 🧪 |
 
 ## Qué falta confirmar del uso real (Etapa 4)
 

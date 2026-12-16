@@ -3,7 +3,7 @@
 **Tu director financiero de bolsillo.** Cuánto tienes libre hasta el jueves, qué vence y cuál es tu siguiente paso.
 
 > Repositorio `MoneyManagementTool` · nombre de producto **Solvencia** (vive en configuración).
-> **Estado:** la Entrega 1 · Orden está en producción desde el 13-dic-2026, en celular y PC: Foto de hoy, registrar en 3 toques, deudas y tarjetas, agenda, ¿Me alcanza?, apartados y libro del negocio. La Entrega 2 · Ciclo también está en producción desde ese día: cierre del jueves completo, reparto del cobro, niveles 1 a 4, "Lo pienso 24 horas", avisos y uso sin conexión. Falta que el dueño la confirme con sus datos (UAT). La Etapa 4 · Uso real empezó el 16-dic con un ensayo sobre datos de ejemplo, que se borran de un toque, y la sección "Contra tu inicio" con la línea base de beneficios.
+> **Estado:** la Entrega 1 · Orden está en producción desde el 13-dic-2026, en celular y PC: Foto de hoy, registrar en 3 toques, deudas y tarjetas, agenda, ¿Me alcanza?, apartados y libro del negocio. La Entrega 2 · Ciclo también está en producción desde ese día: cierre del jueves completo, reparto del cobro, niveles 1 a 4, "Lo pienso 24 horas", avisos y uso sin conexión. Falta que el dueño la confirme con sus datos (UAT). La Etapa 4 · Uso real empezó el 16-dic con un ensayo sobre datos de ejemplo, que se borran de un toque, y la sección "Contra tu inicio" con la línea base de beneficios. La Fase 2 · Estrategia quedó en producción el mismo 16-dic: "Tus números" (estados financieros del mes e historia), importar estados de cuenta CSV, el FIX de Banxico automático, clientes y MRR, inversiones únicas con su recuperación y deudas liquidadas.
 
 <p>
   <img src="prototype/capturas/01-hoy-claro.png" alt="Pantalla Hoy en tema claro: Te quedan $1,600 libres hasta el jueves 17" width="230">
@@ -32,12 +32,12 @@ El método completo, con los mejores libros de finanzas personales adaptados a M
 | [docs/plan/PROJECT_CHARTER.md](docs/plan/PROJECT_CHARTER.md) | Objetivo, problema, entregables, fuera de alcance y criterios de éxito |
 | [docs/plan/REQUIREMENTS.md](docs/plan/REQUIREMENTS.md) | Requisitos con ID, reglas de negocio y casos de uso |
 | [docs/plan/DATA_SOURCES.md](docs/plan/DATA_SOURCES.md) | Fuentes, modelo en partida doble y esquema |
-| [docs/plan/ARCHITECTURE.md](docs/plan/ARCHITECTURE.md) | Arquitectura y decisiones D-01 a D-42 |
+| [docs/plan/ARCHITECTURE.md](docs/plan/ARCHITECTURE.md) | Arquitectura y decisiones D-01 a D-47 |
 | [docs/plan/MOCKUPS.md](docs/plan/MOCKUPS.md) | Pantallas, flujos y estados |
 | [docs/plan/BUILD_PLAN.md](docs/plan/BUILD_PLAN.md) | Etapas, horas, hitos, ruta crítica y Gantt |
 | [docs/plan/RIESGOS.md](docs/plan/RIESGOS.md) | Registro de riesgos |
 | [docs/plan/STAKEHOLDERS.md](docs/plan/STAKEHOLDERS.md) | Interesados, RACI y comunicación |
-| [docs/plan/UAT_CHECKLIST.md](docs/plan/UAT_CHECKLIST.md) | 64 casos de aceptación (31 críticos) |
+| [docs/plan/UAT_CHECKLIST.md](docs/plan/UAT_CHECKLIST.md) | 70 casos de aceptación (33 críticos) |
 | [docs/plan/GO-NO-GO.md](docs/plan/GO-NO-GO.md) | 12 checkpoints, condiciones y recomendación |
 | [docs/plan/CHANGE_LOG.md](docs/plan/CHANGE_LOG.md) | Bitácora de cambios de alcance |
 | [docs/ENTORNO.md](docs/ENTORNO.md) | Entorno local: versiones, `php.ini`, base de datos y cómo recuperarla |

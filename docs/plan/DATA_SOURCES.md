@@ -15,8 +15,8 @@ updated: 2026-12-16
 | Foto de hoy (primer uso) | Saldos iniciales contra "Patrimonio inicial", deudas, compromisos, cobro, prestaciones por cobrar y gasto esencial | E1 | Diseñada (prototipo) |
 | Estados de cuenta de tarjeta (captura) | Corte, fecha límite, saldos, pagos, intereses, IVA, comisiones y meses sin intereses | E1 | Manual por estado |
 | Tabla de amortización o recibo de nómina | Capital, interés, IVA y seguros de cada pago de préstamo | E1 | Manual; sin ella el saldo se marca como estimado |
-| Banxico SIE, serie FIX (SF43718) | Tipo de cambio diario con fecha y fuente | F2 | Por integrar (token gratuito) |
-| Estados de cuenta CSV | Conciliación e importación con detección de duplicados | F2 | Por integrar |
+| FIX de Banxico publicado en el Diario Oficial (SIDOF, indicador 158) | Tipo de cambio diario con fecha y fuente (`dof`) | F2 | En producción desde el 16-dic, sin token: se consulta los días hábiles a las 9:30 y a las 14:30 (hora del centro); si no responde, sigue el último y el manual (D-45). La API SIE de Banxico pide token y quedó descartada |
+| Estados de cuenta CSV | Importación con detección de duplicados y conciliación | F2 | En producción desde el 16-dic: el archivo se lee en el dispositivo; solo viajan fecha, descripción y monto de cada renglón (D-44) |
 | Avisos de bancos por correo | Movimientos propuestos para confirmar | Backlog | Solo si, después de un ciclo, la captura manual es el cuello de botella |
 
 ### Fuentes descartadas
@@ -84,8 +84,8 @@ erDiagram
 | `users` | Dueño de los datos; base multiusuario | email, contraseña (hash), secreto 2FA (cifrado), `timezone`, `daily_reminder` y `daily_reminder_at` (recordatorio diario y su hora), `notices_by_email`, `example_data_at` (la cuenta muestra datos de ejemplo que se pueden borrar de un toque; D-41) |
 | `ledgers` | Libro Personal o de negocio | user_id, tipo (`personal`, `business`), nombre, moneda base, `setup_step` y `setup_completed_at` (Foto de hoy retomable), `income_tax_bp` (ISR estimado en puntos base), `owner_draw_bp` y `profit_bp` (reparto del negocio), `level` y `level_reached_on` (el nivel alcanzado no baja, RN-15) |
 | `accounts` | Activos, pasivos y capital | ledger_id, `balance_confirmed_on` (última vez que se cotejó con el banco), nombre (cifrado: el de una tarjeta suele nombrar al acreedor), tipo (`debit`, `cash`, `savings`, `investment`, `voucher`, `receivable`, `credit_card`, `loan`, `payable`, `equity`), moneda, `for_living`, `liquid`, institución (cifrada), archivada |
-| `categories` | Ingresos y gastos | ledger_id, tipo, `essential`, `weekly_cap_cents` (tope), orden por uso |
-| `transactions` | El hecho | ledger_id, fecha, tipo (`expense`, `income`, `transfer`, `debt_payment`, `loan_disbursement`, `owner_draw`, `capital_contribution`, `card_charges`, `fx_revaluation`, `opening_balance`, `adjustment`), `planned`, `installment_months`, nota (cifrada), `transfer_group_id`, `voided_at`, `void_reason`, `client_uuid` y `fingerprint` (idempotencia sin red: el mismo uuid con otro contenido se rechaza), motivo de anulación cifrado. Sin borrado suave |
+| `categories` | Ingresos y gastos | ledger_id, tipo, `essential`, `one_off` (inversión única del negocio, aparte en el estado de resultados; D-46), `weekly_cap_cents` (tope), orden por uso |
+| `transactions` | El hecho | ledger_id, fecha, tipo (`expense`, `income`, `transfer`, `debt_payment`, `loan_disbursement`, `owner_draw`, `capital_contribution`, `card_charges`, `fx_revaluation`, `opening_balance`, `adjustment`), `planned`, `installment_months`, nota (cifrada), `transfer_group_id`, `voided_at`, `void_reason`, `client_uuid` y `fingerprint` (idempotencia sin red: el mismo uuid con otro contenido se rechaza), `import_key` y `import_label` (HMAC del renglón del estado de cuenta y de su descripción sin números: el mismo archivo no entra dos veces y la siguiente importación sugiere la categoría; D-44), motivo de anulación cifrado. Sin borrado suave |
 | `postings` | Asientos que suman cero | transaction_id, account_id **o** category_id, `amount_cents` con signo, moneda, `fx_rate`, `fx_date`, `fx_source`, `amount_mxn_cents` |
 | `debts` | Datos de la deuda | ledger_id, account_id, tipo, acreedor (cifrado), `ordinary_rate` (tasa anual sin IVA), `cat`, `payroll_deducted`, `productive` (F3), monto original, moneda |
 | `card_statements` | Estado de cuenta | debt_id, corte, fecha límite, saldo al corte, mínimo, pago sin intereses, `planned_payment_cents` (cuando se planea pagar menos), intereses, IVA, comisiones, límite, moneda |
@@ -102,7 +102,8 @@ erDiagram
 | `benefits` | Prestaciones por cobrar | ledger_id, tipo (`aguinaldo`, `ptu`, `vacation_premium`, `savings_fund`), monto esperado, fecha, transacción al recibirse |
 | `goals` | Metas | ledger_id, nombre, tipo, monto, fecha, apartado |
 | `assets` y `valuations` (F3) | Inversiones, INFONAVIT, Afore, PPR e inmuebles | ledger_id, tipo, valuaciones con fecha y fuente |
-| `fx_rates` | Tipo de cambio | fecha, moneda, tipo, fuente |
+| `fx_rates` | Tipo de cambio | fecha, moneda, tipo, fuente (`manual`, del usuario, o `dof`, oficial y sin usuario; el del usuario gana el mismo día) |
+| `clients` | Clientes del negocio (NEG-04) | ledger_id, nombre (cifrado), `monthly_cents` (suscripción sin IVA; nula si no tiene), `started_on`, `ended_on` |
 | `push_subscriptions` | Dispositivos que reciben avisos | user_id, `endpoint_hash` (para encontrarlo sin leerlo), endpoint y llaves (cifrados) |
 | `sent_notices` | Qué aviso ya salió | user_id, `notice_key` (única por usuario), `sent_at`. Solo la clave, por ejemplo `payday:2026-12-17` |
 | `audit_logs` | Bitácora (RN-18) | user_id, ledger_id, entidad, acción, cambios sin datos sensibles (NFR-04), fecha |
