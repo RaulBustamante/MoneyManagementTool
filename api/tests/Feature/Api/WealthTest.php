@@ -63,7 +63,7 @@ it('opens retirement and housing accounts outside the money to live on (INV-02)'
     expect($accounts['Afore'])->toMatchArray(['type' => 'retirement', 'for_living' => false, 'liquid' => false, 'deductible' => true])
         ->and($accounts['Subcuenta de vivienda'])->toMatchArray(['type' => 'housing', 'for_living' => false, 'liquid' => false, 'deductible' => false]);
 
-    $sheet = ($this->api)()->getJson("{$this->url}/statements?month=2026-12")->json('data.balance_sheet.assets');
+    $sheet = ($this->api)()->getJson("{$this->url}/statements?month=2026-12")->json('data.balance.assets');
     expect(array_column($sheet, 'cents', 'group'))->toMatchArray(['retirement' => 25000000, 'housing' => 9000000]);
     expect(collect(($this->wealth)()['investments'])->firstWhere('id', $id))->toMatchArray(['contributed_cents' => 25000000, 'gain_cents' => 0]);
 });
