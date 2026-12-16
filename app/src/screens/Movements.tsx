@@ -48,7 +48,7 @@ export function Movements() {
 
   return (
     <>
-      <ScreenHead title="Movimientos">
+      <ScreenHead title="Movimientos" guide="registrar">
         {isPersonal && overview.spending.total_cents > 0
           ? <>Esta semana gastaste <strong><Money cents={overview.spending.total_cents} /></strong>; <strong><Money cents={overview.spending.unplanned_cents} /></strong> sin planear.</>
           : 'Todo lo que entró, salió o cambió de cuenta.'}

@@ -12,6 +12,7 @@ import { Clients } from './screens/Clients'
 import { Commitments } from './screens/Commitments'
 import { Import } from './screens/Import'
 import { DebtScreen } from './screens/DebtScreen'
+import { Guide } from './screens/Guide'
 import { Movements } from './screens/Movements'
 import { Numbers } from './screens/Numbers'
 import { Plan } from './screens/Plan'
@@ -80,7 +81,7 @@ function Shell() {
   )
 }
 
-const SCREENS = /^\/(hoy|movimientos|compromisos|plan|numeros|importar|clientes|patrimonio|ajustes|foto|cierre|quiero|deudas\/\d+)$/
+const SCREENS = /^\/(hoy|movimientos|compromisos|plan|numeros|importar|clientes|patrimonio|ajustes|guia|guia\/[a-z]+|foto|cierre|quiero|deudas\/\d+)$/
 
 function Screen({ path }: { path: string }) {
   if (path === '/movimientos') return <Movements />
@@ -91,6 +92,7 @@ function Screen({ path }: { path: string }) {
   if (path === '/clientes') return <Clients />
   if (path === '/patrimonio') return <Wealth />
   if (path === '/ajustes') return <Settings />
+  if (path === '/guia' || path.startsWith('/guia/')) return <Guide path={path} />
   if (path === '/quiero') return <Wishes />
   if (path.startsWith('/deudas/')) return <DebtScreen key={path} id={Number(path.split('/')[2])} />
   return <Today />

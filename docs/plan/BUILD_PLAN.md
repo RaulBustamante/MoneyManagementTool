@@ -128,6 +128,16 @@ Inversiones con rendimiento real (INV-01), INFONAVIT, Afore y PPR (INV-02), meta
 | 6.3 | Metas de patrimonio con aportación semanal sugerida (INV-03); las cuatro condiciones de deuda positiva con marca en la deuda (INV-04); simulador de interés compuesto hipotético (INV-05; D-51) | 10 | ✓ 16-dic |
 | 6.4 | Niveles 5 a 8 medidos con los datos, pantalla Patrimonio para celular y PC (NIV-01; D-52) | 10 | ✓ 16-dic |
 
+## Etapa 7: Guía y manual (16-dic)
+
+Pedido del dueño al terminar la Fase 3: borrar el ensayo, un manual en PDF sencillo y visual, y la misma guía dentro de la app. **6 h.**
+
+| # | Tarea | Horas | Estado |
+|---|---|---|---|
+| 7.1 | Borrar los datos de ejemplo de la cuenta del dueño (TC-063) | 0.5 | ✓ 16-dic |
+| 7.2 | Guía dentro de la app: 12 temas con ejemplos, porcentajes, rangos sanos, escenarios y mejores prácticas (GUI-01; D-53) | 3.5 | ✓ 16-dic |
+| 7.3 | "Cómo funciona" en cada pantalla y manual en PDF de 14 páginas generado del mismo contenido (GUI-02; D-53) | 2 | ✓ 16-dic |
+
 ## Fase 4 (opcional): producto
 
 Registro abierto, planes y landing. **No está en esta línea base:** requiere su propio Go, con al menos 8 semanas de uso real como evidencia.

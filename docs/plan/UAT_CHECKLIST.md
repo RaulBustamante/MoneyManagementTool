@@ -165,6 +165,13 @@ Los casos de cálculo se automatizan además como pruebas (Pest y Vitest); aquí
 | TC-075 | Deuda positiva y simulador (INV-04, INV-05) | Revisar una deuda con números que no cumplen una condición; usar el simulador | La deuda no se marca productiva y dice cuál condición falla. El simulador dice "Hipotético" y no cambia tus números | No | F3 | 🧪 |
 | TC-076 | Ingreso pasivo y niveles 5 a 8 (INV-06, NIV-01) | Marcar una categoría de ingreso como pasiva y abrir Plan | Patrimonio muestra el punto de cruce; Plan mide el nivel en que estás con lo que le falta, sin "se mide en la Fase 3" | Sí | F3 | 🧪 |
 
+## Guía y manual
+
+| ID | Caso | Entrada | Resultado esperado | Crítico | Entrega | Estado |
+|---|---|---|---|---|---|---|
+| TC-077 | Guía en la app (GUI-01, GUI-02) | En Plan, tocar "Cómo funciona"; seguir con "Sigue"; abrir Guía desde el menú (PC) o el ícono del libro (celular) | Abre el tema del reparto con el ejemplo de $9,000; "Sigue" lleva al siguiente tema; en Los 8 niveles aparece "Vas aquí" en tu nivel; los escenarios se abren con un toque | No | E7 | 🧪 |
+| TC-078 | Manual en PDF (GUI-02) | Guía o Ajustes → "Descargar el manual" | Baja un PDF de 14 páginas, un tema por hoja, con lo mismo que la guía | No | E7 | 🧪 |
+
 ## Qué falta confirmar del uso real (Etapa 4)
 
 | Caso | Qué falta |

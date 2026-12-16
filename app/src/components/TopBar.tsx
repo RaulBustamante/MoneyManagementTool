@@ -15,7 +15,10 @@ export function TopBar() {
         {name}<Icon name="chevronDown" small />
       </button>
       {mark !== null && <span className="offline-pill" role="status">{mark}</span>}
-      <button className="icon-button" type="button" onClick={() => navigate('/ajustes')} aria-label="Ajustes"><Icon name="settings" /></button>
+      <span className="topbar-actions">
+        <button className="icon-button" type="button" onClick={() => navigate('/guia')} aria-label="Guía"><Icon name="book" /></button>
+        <button className="icon-button" type="button" onClick={() => navigate('/ajustes')} aria-label="Ajustes"><Icon name="settings" /></button>
+      </span>
     </header>
   )
 }

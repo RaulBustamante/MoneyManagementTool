@@ -168,6 +168,13 @@ Sin red se registran los gastos del libro Personal. Lo demás (cobros, abonos, c
 | INV-06 | Ingreso pasivo por fuente (para el punto de cruce del nivel 8) | M | F3 |
 | INV-07 | Aportaciones a retiro deducibles y al fondo de ahorro (para el nivel 5) | M | F3 |
 
+### Guía (GUI)
+
+| ID | Requisito | P | Entrega |
+|---|---|---|---|
+| GUI-01 | Guía dentro de la app, visual, para celular y PC: primeros pasos, la semana, dónde está cada cosa y 12 temas con ejemplos que cuadran, porcentajes sugeridos, rangos sanos, escenarios y mejores prácticas; marca el nivel en que vas | M | 16-dic |
+| GUI-02 | Cada pantalla principal lleva a su tema ("Cómo funciona"); la guía se abre desde el menú y Ajustes, y el mismo contenido se descarga como manual en PDF | S | 16-dic |
+
 ## 2. Requisitos no funcionales
 
 | ID | Requisito |

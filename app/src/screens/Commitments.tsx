@@ -28,7 +28,7 @@ export function Commitments() {
   const due = payday === null ? [] : overview.agenda.filter((commitment) => commitment.due_on <= payday)
   const isWide = useScreenSize() === 'wide'
   const head = (
-    <ScreenHead title="Compromisos">
+    <ScreenHead title="Compromisos" guide="deudas">
       {overview.debts.length === 0 ? 'No tienes deudas registradas.' : <>Debes <strong><Money cents={owed} /></strong> en {overview.debts.length === 1 ? '1 deuda' : `${overview.debts.length} deudas`}.</>}
       {payday !== null && <> Hasta el {dayName(payday)} pagas <strong><Money cents={dueTotal(overview, due)} tone="comprometido" /></strong>.</>}
     </ScreenHead>

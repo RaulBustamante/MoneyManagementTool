@@ -33,7 +33,7 @@ export function Wealth() {
 
   return (
     <>
-      <ScreenHead title="Patrimonio" back={back}>{lead}</ScreenHead>
+      <ScreenHead title="Patrimonio" back={back} guide="patrimonio">{lead}</ScreenHead>
       <Columns
         main={(
           <>

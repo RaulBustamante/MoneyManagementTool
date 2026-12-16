@@ -87,7 +87,7 @@ function PersonalPlan() {
 
   return (
     <>
-      <ScreenHead title="Tu plan">
+      <ScreenHead title="Tu plan" guide="reparto">
         {weekly > 0 ? <>Tu semana esencial cuesta <strong><Money cents={weekly} /></strong>. Eso se aparta antes de decirte cuánto tienes libre.</> : 'Dile a la app cuánto cuesta tu semana esencial y lo aparta antes de decirte cuánto tienes libre.'}
       </ScreenHead>
       <NumbersLink wealth />
@@ -156,7 +156,7 @@ function BusinessPlan() {
   const categories = overview.categories.filter((category) => category.kind === 'expense' && category.system_key === null)
   return (
     <>
-      <ScreenHead title="Reglas del negocio">Primero se apartan los impuestos, luego los pagos del mes; lo que queda es lo que te puedes retirar.</ScreenHead>
+      <ScreenHead title="Reglas del negocio" guide="negocio">Primero se apartan los impuestos, luego los pagos del mes; lo que queda es lo que te puedes retirar.</ScreenHead>
       <NumbersLink clients />
       <Columns
         main={(

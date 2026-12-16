@@ -102,3 +102,4 @@ Formato: `[YYYY-MM-DD] TIPO: qué cambió | MOTIVO: por qué | IMPACTO: qué doc
 
 [2026-12-16] DECISIÓN: El fondo de ahorro de INV-07 se registra como cuenta de retiro sin marca de deducible, y el nivel 6 no aplica a quien no tiene negocio | MOTIVO: El fondo de ahorro no es deducible para quien aporta; el método mide el negocio solo si existe. | IMPACTO: D-50 y D-52.
 
+[2026-12-16] AVANCE: Ensayo borrado y guía terminada: los datos de ejemplo salen de la cuenta del dueño, y la app trae una guía visual de 12 temas (ejemplos que cuadran, porcentajes por nivel, rangos sanos, escenarios y mejores prácticas) con "Cómo funciona" en cada pantalla y el mismo contenido como manual en PDF | MOTIVO: El dueño pidió borrar lo falso, un manual sencillo y la guía integrada. | IMPACTO: BUILD_PLAN (Etapa 7), REQUIREMENTS (GUI-01, GUI-02), ARCHITECTURE (D-53) y TC-077 y TC-078. +6 h. El primer cierre real usa ya los datos del dueño.

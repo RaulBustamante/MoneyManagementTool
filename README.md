@@ -32,14 +32,15 @@ El método completo, con los mejores libros de finanzas personales adaptados a M
 | [docs/plan/PROJECT_CHARTER.md](docs/plan/PROJECT_CHARTER.md) | Objetivo, problema, entregables, fuera de alcance y criterios de éxito |
 | [docs/plan/REQUIREMENTS.md](docs/plan/REQUIREMENTS.md) | Requisitos con ID, reglas de negocio y casos de uso |
 | [docs/plan/DATA_SOURCES.md](docs/plan/DATA_SOURCES.md) | Fuentes, modelo en partida doble y esquema |
-| [docs/plan/ARCHITECTURE.md](docs/plan/ARCHITECTURE.md) | Arquitectura y decisiones D-01 a D-52 |
+| [docs/plan/ARCHITECTURE.md](docs/plan/ARCHITECTURE.md) | Arquitectura y decisiones D-01 a D-53 |
 | [docs/plan/MOCKUPS.md](docs/plan/MOCKUPS.md) | Pantallas, flujos y estados |
 | [docs/plan/BUILD_PLAN.md](docs/plan/BUILD_PLAN.md) | Etapas, horas, hitos, ruta crítica y Gantt |
 | [docs/plan/RIESGOS.md](docs/plan/RIESGOS.md) | Registro de riesgos |
 | [docs/plan/STAKEHOLDERS.md](docs/plan/STAKEHOLDERS.md) | Interesados, RACI y comunicación |
-| [docs/plan/UAT_CHECKLIST.md](docs/plan/UAT_CHECKLIST.md) | 76 casos de aceptación (36 críticos) |
+| [docs/plan/UAT_CHECKLIST.md](docs/plan/UAT_CHECKLIST.md) | 78 casos de aceptación (36 críticos) |
 | [docs/plan/GO-NO-GO.md](docs/plan/GO-NO-GO.md) | 12 checkpoints, condiciones y recomendación |
 | [docs/plan/CHANGE_LOG.md](docs/plan/CHANGE_LOG.md) | Bitácora de cambios de alcance |
+| [app/public/manual-solvencia.pdf](app/public/manual-solvencia.pdf) | Manual de uso en PDF; se genera de la guía con `npm run manual` |
 | [docs/ENTORNO.md](docs/ENTORNO.md) | Entorno local: versiones, `php.ini`, base de datos y cómo recuperarla |
 
 ## Ver el prototipo

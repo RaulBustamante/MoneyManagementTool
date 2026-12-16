@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
 import { call, day, expect, settle, signUp, spent, test } from './support'
 
-const SCREENS = ['/hoy', '/movimientos', '/compromisos', '/plan', '/numeros', '/importar', '/clientes', '/patrimonio', '/quiero', '/ajustes', '/cierre']
+const GUIDE = ['foto', 'libre', 'registrar', 'cierre', 'reparto', 'deudas', 'niveles', 'numeros', 'patrimonio', 'negocio', 'escenarios', 'practicas'].map((topic) => `/guia/${topic}`)
+const SCREENS = ['/hoy', '/movimientos', '/compromisos', '/plan', '/numeros', '/importar', '/clientes', '/patrimonio', '/quiero', '/ajustes', '/cierre', '/guia', ...GUIDE]
 const WIDTHS = [320, 390, 768, 900, 1180, 1440, 2560]
 
 test.use({ reducedMotion: 'reduce' })

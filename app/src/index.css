@@ -2248,3 +2248,443 @@ a.btn {
   color: var(--faltante);
   font-weight: 700;
 }
+
+/* Guía (GUI-01): the same blocks the printed manual draws. Color only for the states of money. */
+.topbar-actions {
+  display: inline-flex;
+  align-items: center;
+}
+
+.guide-link,
+.guide-link:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  margin-top: var(--s1);
+  color: var(--muted);
+  font-size: var(--fs-footnote);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--hairline);
+  text-underline-offset: 4px;
+}
+
+.section-text {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-footnote);
+  text-wrap: pretty;
+}
+
+.guide-steps {
+  margin: 0;
+}
+
+.cycle {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: fase;
+}
+
+.cycle li {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: var(--s3) var(--s4) var(--s4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  counter-increment: fase;
+}
+
+.cycle-when {
+  color: var(--muted);
+  font-size: var(--fs-caption);
+  font-weight: 500;
+}
+
+.cycle strong {
+  font-size: var(--fs-title3);
+  font-weight: 700;
+}
+
+.cycle strong::before {
+  content: counter(fase) " ";
+  color: var(--muted);
+}
+
+.cycle li > span:last-child {
+  color: var(--muted);
+  font-size: var(--fs-footnote);
+  text-wrap: pretty;
+}
+
+.topic-row,
+.topic-row:visited {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.topic-row .icon {
+  color: var(--muted);
+}
+
+.topic-row[aria-current="page"] .row-title {
+  font-weight: 700;
+}
+
+.next-topic,
+.next-topic:visited {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-top: var(--s7);
+  padding: var(--s4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-title3);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.next-topic-kicker {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-footnote);
+  font-weight: 500;
+}
+
+.share-bar {
+  display: flex;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.share-bar > span {
+  height: 100%;
+  border-right: 2px solid var(--bg);
+}
+
+.share-bar > span:last-child {
+  border-right: 0;
+}
+
+.share-1 { background: var(--ink); }
+.share-2 { background: color-mix(in oklch, var(--ink) 72%, var(--surface-2)); }
+.share-3 { background: color-mix(in oklch, var(--ink) 50%, var(--surface-2)); }
+.share-4 { background: color-mix(in oklch, var(--ink) 34%, var(--surface-2)); }
+.share-5 { background: color-mix(in oklch, var(--ink) 20%, var(--surface-2)); }
+
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.share-legend {
+  margin: var(--s3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.share-legend li {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.share-legend li:last-child {
+  border-bottom: 0;
+}
+
+.share-label .detail {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-footnote);
+}
+
+.share-figures {
+  display: grid;
+  justify-items: end;
+  font-weight: 600;
+}
+
+.share-amount {
+  color: var(--muted);
+  font-size: var(--fs-footnote);
+  font-weight: 500;
+}
+
+.share-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  margin: 0 0 var(--s4);
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-footnote);
+}
+
+.share-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.share-rows {
+  display: grid;
+  gap: var(--s5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.share-row-label {
+  margin: 0 0 var(--s2);
+  font-weight: 600;
+}
+
+.share-row-text {
+  margin: var(--s2) 0 0;
+  color: var(--muted);
+  font-size: var(--fs-footnote);
+  text-wrap: pretty;
+}
+
+.ranges {
+  display: grid;
+  gap: var(--s5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.range-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px var(--s3);
+  margin: 0 0 var(--s2);
+}
+
+.range-head span {
+  color: var(--libre);
+  font-size: var(--fs-footnote);
+  font-weight: 600;
+}
+
+.range-track {
+  position: relative;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+
+.range-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--radius-pill);
+  background: var(--libre);
+}
+
+.range-scale {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin: var(--s1) 0 0;
+  color: var(--muted);
+  font-size: var(--fs-caption);
+}
+
+.range-edge {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.range-formula {
+  margin: var(--s1) 0 0;
+  color: var(--muted);
+  font-size: var(--fs-footnote);
+  text-wrap: pretty;
+}
+
+.tips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tips li {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  align-items: start;
+  gap: var(--s3);
+  padding: var(--s2) 0;
+  text-wrap: pretty;
+}
+
+.tips .icon {
+  margin-top: 4px;
+  stroke-width: 2.25;
+}
+
+.tips.is-do .icon {
+  color: var(--libre);
+}
+
+.tips.is-avoid .icon {
+  color: var(--faltante);
+}
+
+.scenarios {
+  display: grid;
+  gap: var(--s2);
+}
+
+.scenario {
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.scenario summary {
+  display: grid;
+  grid-template-columns: 1fr 12px;
+  align-items: center;
+  column-gap: var(--s3);
+  min-height: var(--tap);
+  padding: var(--s3) var(--s4);
+  cursor: pointer;
+  list-style: none;
+}
+
+.scenario summary::-webkit-details-marker {
+  display: none;
+}
+
+.scenario summary::after {
+  content: "";
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 8px;
+  height: 8px;
+  border-right: 1.75px solid var(--muted);
+  border-bottom: 1.75px solid var(--muted);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.scenario[open] summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.scenario-situation {
+  grid-column: 1;
+  font-weight: 600;
+}
+
+.scenario-answer {
+  grid-column: 1;
+  color: var(--muted);
+  font-size: var(--fs-footnote);
+}
+
+.scenario-steps {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0 var(--s4) var(--s4) calc(var(--s4) + 1.25em);
+  text-wrap: pretty;
+}
+
+.callout {
+  margin: var(--s6) 0;
+  padding: var(--s4);
+  border-radius: var(--radius-lg);
+  text-wrap: pretty;
+}
+
+/* The soft background says the state; the sentence stays in ink. */
+.callout.tone-libre { background: var(--libre-soft); }
+.callout.tone-comprometido { background: var(--comprometido-soft); }
+.callout.tone-faltante { background: var(--faltante-soft); }
+
+.guide-levels .level + .level {
+  border-top: 1px solid var(--hairline);
+}
+
+.guide-levels .level-exit strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--s3);
+}
+
+.compare .panel-title {
+  margin: 0 0 var(--s2);
+}
+
+.compare-text {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.guide-screen {
+  margin: var(--s6) 0;
+  padding: var(--s5) var(--s5) var(--s6);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.guide-screen .panel-kicker {
+  margin-bottom: var(--s3);
+}
+
+.guide-screen-amount {
+  margin: 2px 0;
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.defs {
+  margin: 0;
+}
+
+.defs > div {
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.defs > div:last-child {
+  border-bottom: 0;
+}
+
+.defs dt {
+  font-weight: 600;
+}
+
+.defs dd {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-footnote);
+  text-wrap: pretty;
+}

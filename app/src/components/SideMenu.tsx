@@ -40,6 +40,7 @@ export function SideMenu({ path }: { path: string }) {
       </nav>
       <div className="side-foot">
         {mark !== null && <span className="offline-pill" role="status">{mark}</span>}
+        <SideLink path="/guia" label="Guía" icon="book" isCurrent={path.startsWith('/guia')} />
         <SideLink path="/ajustes" label="Ajustes" icon="settings" isCurrent={current === '/ajustes'} />
       </div>
     </header>

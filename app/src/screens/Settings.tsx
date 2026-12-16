@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Columns } from '../components/Columns'
+import { Icon } from '../components/Icon'
 import { Segmented } from '../components/form'
 import { Money } from '../components/Money'
 import { Remove } from '../components/Remove'
@@ -7,6 +8,7 @@ import { NoticesSection } from '../components/NoticesSection'
 import { ScreenHead, Section } from '../components/ScreenHead'
 import { Row, RowText } from '../components/rows'
 import { dayName, weekdayName } from '../lib/dates'
+import { MANUAL_PATH } from '../lib/guide'
 import { ACCOUNT_TYPES } from '../lib/labels'
 import { formatMoney } from '../lib/money'
 import { navigate } from '../lib/router'
@@ -78,6 +80,14 @@ export function Settings() {
             setTheme(next)
           }}
         />
+      </Section>
+
+      <Section title="Guía">
+        <p className="section-text">Cómo usar la app, con ejemplos, porcentajes y escenarios.</p>
+        <div className="head-actions">
+          <button className="btn btn-secondary" type="button" onClick={() => navigate('/guia')}><Icon name="book" small />Abrir la guía</button>
+          <a className="btn btn-secondary" href={MANUAL_PATH} download="Manual de Solvencia.pdf"><Icon name="download" small />Descargar el manual</a>
+        </div>
       </Section>
 
       <Section title="Tu sesión">

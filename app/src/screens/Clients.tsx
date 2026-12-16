@@ -30,7 +30,7 @@ export function Clients() {
 
   return (
     <>
-      <ScreenHead title="Clientes" back={{ path: '/plan', label: 'Plan' }}>{lead}</ScreenHead>
+      <ScreenHead title="Clientes" back={{ path: '/plan', label: 'Plan' }} guide="negocio">{lead}</ScreenHead>
       <Columns
         main={(
           <Section title="Tus clientes" aside={add}>

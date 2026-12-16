@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react'
 import { navigate } from '../lib/router'
 import { Icon } from './Icon'
+import { InternalLink } from './InternalLink'
 
-export function ScreenHead({ title, eyebrow, back, children }: {
+export function ScreenHead({ title, eyebrow, back, guide, children }: {
   title: string
   eyebrow?: ReactNode
   back?: { path: string; label: string }
+  /** The topic of the guide that explains this screen (GUI-02). */
+  guide?: string
   children?: ReactNode
 }) {
   return (
@@ -16,6 +19,7 @@ export function ScreenHead({ title, eyebrow, back, children }: {
       {eyebrow !== undefined && <p className="eyebrow-line">{eyebrow}</p>}
       <h1 className="screen-title">{title}</h1>
       {children !== undefined && <p className="screen-lead">{children}</p>}
+      {guide !== undefined && <InternalLink className="guide-link" path={`/guia/${guide}`}><Icon name="book" small />Cómo funciona</InternalLink>}
     </div>
   )
 }

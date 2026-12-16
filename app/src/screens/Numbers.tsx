@@ -25,7 +25,7 @@ export function Numbers() {
   const canGoBack = numbers.first_month !== null && numbers.month > numbers.first_month
   return (
     <>
-      <ScreenHead title="Tus números" back={{ path: '/plan', label: 'Plan' }}>
+      <ScreenHead title="Tus números" back={{ path: '/plan', label: 'Plan' }} guide="numeros">
         {current === null ? 'Todavía no hay movimientos para sacar tus números.' : monthSentence(current, numbers.previous, numbers.is_current)}
       </ScreenHead>
       <div className="month-nav">

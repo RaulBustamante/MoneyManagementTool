@@ -10,6 +10,7 @@
     "test": "vitest run",
     "flows": "playwright test",
     "lint": "oxlint",
+    "manual": "node scripts/manual.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
