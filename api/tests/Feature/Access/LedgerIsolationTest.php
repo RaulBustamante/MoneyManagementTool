@@ -35,7 +35,8 @@ beforeEach(function () {
         'envelope' => $this->ana->envelope('Viaje', EnvelopeType::Goal, 10000)->id,
         'benefit' => Benefit::create(['ledger_id' => $this->ana->personal->id, 'type' => 'ptu', 'expected_cents' => 100, 'expected_on' => '2026-12-20'])->id,
         'wishItem' => WishItem::create(['ledger_id' => $this->ana->personal->id, 'description' => 'Audífonos', 'amount_cents' => 100])->id,
-        'client' => Client::create(['ledger_id' => $this->ana->business->id, 'name' => 'Cliente', 'started_on' => '2026-12-01'])->id,
+        // In the same ledger as the rest, so every route reaches its own checks (the app keeps clients in the business).
+        'client' => Client::create(['ledger_id' => $this->ana->personal->id, 'name' => 'Cliente', 'started_on' => '2026-12-01'])->id,
     ];
     $this->routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($r) => str_starts_with($r->uri(), 'api/') && str_contains($r->uri(), '{'));
 });
