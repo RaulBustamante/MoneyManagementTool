@@ -13,6 +13,7 @@ import type { BusinessSplit, Category, ClosedWeek } from '../lib/types'
 import { useOverview } from '../state/ledger'
 import { useUi } from '../state/ui'
 import { useRemote } from '../state/useRemote'
+import { Baseline } from './Baseline'
 import { Indicators } from './Indicators'
 import { Levels } from './Levels'
 
@@ -54,6 +55,7 @@ function PersonalPlan() {
   const side = (
     <>
       {overview.indicators !== null && <Indicators data={overview.indicators} />}
+      {overview.baseline !== null && <Baseline data={overview.baseline} />}
       <Section title="Apartados" aside={add('Agregar', () => open({ kind: 'envelope' }))}>
         {overview.envelopes.map((envelope) => <EnvelopeLine key={envelope.id} envelope={envelope} onClick={() => open({ kind: 'envelope', envelope })} />)}
       </Section>

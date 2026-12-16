@@ -6,6 +6,7 @@ import { Row, RowText } from '../components/rows'
 import { StepsRail } from '../components/StepsRail'
 import { api, ApiError } from '../lib/api'
 import { dayAndMonth, weekdayName } from '../lib/dates'
+import { forgetKept } from '../lib/device'
 import { BENEFIT_TYPES, DEBT_TYPES } from '../lib/labels'
 import { formatMoney, moneyInput, parseMoney } from '../lib/money'
 import { navigate } from '../lib/router'
@@ -101,6 +102,22 @@ export function Snapshot() {
 }
 
 function Intro({ onStart, onLater }: { onStart: () => void; onLater: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  // Four made-up weeks, to see the app in use before writing anything real; they go with one tap.
+  const tryExample = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      await api('POST', '/api/example-data')
+      await forgetKept()
+      window.location.assign('/hoy')
+    } catch (failure) {
+      setError(failure instanceof ApiError ? failure.message : 'No se pudo cargar el ejemplo. Inténtalo otra vez.')
+      setBusy(false)
+    }
+  }
+
   return (
     <section className="onboarding">
       <h1 className="screen-title">Empecemos con tu Foto de hoy</h1>
@@ -109,6 +126,9 @@ function Intro({ onStart, onLater }: { onStart: () => void; onLater: () => void 
         {STEPS.map((item) => <li key={item.title}><div><strong>{item.title}</strong><span>{item.lead}</span></div></li>)}
       </ol>
       <button className="btn btn-primary btn-block" type="button" onClick={onStart}>Empezar</button>
+      <button className="btn btn-secondary btn-block" type="button" style={{ marginTop: 12 }} disabled={busy} aria-busy={busy} onClick={() => void tryExample()}>{busy ? 'Preparando el ejemplo…' : 'Ver primero con datos de ejemplo'}</button>
+      {error !== null && <p className="form-error" role="alert">{error}</p>}
+      <p className="fine-print">El ejemplo son cuatro semanas inventadas, ya cerradas. Se borran con un toque cuando quieras empezar con lo tuyo.</p>
       <button className="btn btn-plain btn-block" type="button" onClick={onLater}>Más tarde</button>
     </section>
   )

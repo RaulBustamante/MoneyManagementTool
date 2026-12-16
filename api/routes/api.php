@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\CycleCloseController;
 use App\Http\Controllers\Api\DebtController;
 use App\Http\Controllers\Api\DebtPaymentController;
 use App\Http\Controllers\Api\EnvelopeController;
+use App\Http\Controllers\Api\ExampleDataController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\FreeMoneyController;
 use App\Http\Controllers\Api\FxRateController;
@@ -44,6 +45,8 @@ Route::middleware(['auth:sanctum', 'two-factor.confirmed', 'throttle:api'])->gro
     Route::post('/notices/sample', [NoticeController::class, 'sample'])->middleware('throttle:6,1,notices');
     Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store']);
     Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy']);
+    Route::post('/example-data', [ExampleDataController::class, 'store'])->middleware('throttle:6,1,example-data');
+    Route::delete('/example-data', [ExampleDataController::class, 'destroy'])->middleware('throttle:6,1,example-data');
 
     // Everything below belongs to one ledger: its owner is checked once here and scoped bindings make
     // sure every child id is part of that same ledger (NFR-05, TC-033).

@@ -2,12 +2,9 @@
 
 namespace App\Services\Plan;
 
-use App\Enums\SystemCategory;
 use App\Models\Account;
-use App\Models\Category;
 use App\Models\Cycle;
 use App\Models\Ledger;
-use App\Models\Posting;
 use App\Models\Scopes\OwnedByAuthenticatedUser;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -23,6 +20,7 @@ final class IndicatorService
     public function __construct(
         private readonly EssentialCost $_essential,
         private readonly SavingsRate $_savings,
+        private readonly InterestPaid $_interest,
     ) {}
 
     /**
@@ -41,22 +39,10 @@ final class IndicatorService
             'reserve_cents' => $reserve,
             'essential_daily_cents' => (int) round((float) $daily['cents']),
             'essential_is_estimate' => $daily['is_estimate'],
-            'interest_cents' => $this->interest($ledger->id, $today),
+            'interest_cents' => $this->_interest->between($ledger->id, $today->subDays(self::INTEREST_DAYS - 1)->toDateString(), $today->toDateString()),
             'unplanned_percent' => $this->unplannedPercent($ledger->id),
             'savings_percent' => $this->_savings->percent($ledger->id, $today),
         ];
-    }
-
-    private function interest(int $ledgerId, CarbonImmutable $today): int
-    {
-        return (int) Posting::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)
-            ->join('transactions as t', 't.id', '=', 'postings.transaction_id')
-            ->where('postings.ledger_id', $ledgerId)
-            ->whereIn('postings.category_id', Category::query()->withoutGlobalScope(OwnedByAuthenticatedUser::class)->select('id')
-                ->where('ledger_id', $ledgerId)->whereIn('system_key', [SystemCategory::Interest->value, SystemCategory::InterestVat->value]))
-            ->whereNull('t.voided_at')
-            ->whereBetween('t.occurred_on', [$today->subDays(self::INTEREST_DAYS - 1)->toDateString(), $today->toDateString().' 23:59:59'])
-            ->sum('postings.amount_mxn_cents');
     }
 
     /** Of what was spent in the last closed week. */

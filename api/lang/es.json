@@ -38,5 +38,7 @@
     "That benefit was already received.": "Esa prestación ya está registrada como recibida.",
     "The provided two factor authentication code was invalid.": "Ese código no coincide. Escribe el que aparece ahora en tu app.",
     "The provided two factor recovery code was invalid.": "Ese código de respaldo no coincide o ya se usó.",
-    "The provided password was incorrect.": "La contraseña no coincide."
+    "The provided password was incorrect.": "La contraseña no coincide.",
+    "Example data only goes into an empty account.": "Los datos de ejemplo solo se cargan en una cuenta vacía.",
+    "Only example data is erased this way.": "Solo se pueden borrar así los datos de ejemplo."
 }

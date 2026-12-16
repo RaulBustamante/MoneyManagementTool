@@ -14,6 +14,8 @@ export interface Me {
   id: number
   name: string
   email: string
+  /** The account shows made-up weeks that can be erased in one go. */
+  example_data: boolean
 }
 
 export type AccountType = 'debit' | 'cash' | 'savings' | 'investment' | 'voucher' | 'receivable' | 'credit_card' | 'loan' | 'payable'
@@ -334,7 +336,18 @@ export interface Overview {
   level: Level | null
   allocation: Allocation | null
   allocation_rules: AllocationRules | null
+  baseline: Baseline | null
   business: Business | null
+}
+
+/** 4.3: per week, the first closed weeks against the last ones. */
+export interface Baseline {
+  closed_weeks: number
+  weeks: number
+  goal_percent: number
+  start: { unplanned_cents: number; interest_cents: number } | null
+  recent: { unplanned_cents: number; interest_cents: number } | null
+  change_percent: number | null
 }
 
 export interface Movement {

@@ -234,6 +234,24 @@ button {
   margin: 0;
 }
 
+/* Made-up weeks on screen: said once at the top, with the way out next to it. */
+.example-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s1) var(--s3);
+  margin: var(--s2) 0 var(--s3);
+  padding: var(--s2) var(--s3);
+  border-radius: var(--radius-sm);
+  background: var(--comprometido-soft);
+  font-size: var(--fs-footnote);
+}
+
+.example-note p {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+
 /* Screen titles. */
 .screen-head {
   padding: var(--s2) 0 var(--s4);

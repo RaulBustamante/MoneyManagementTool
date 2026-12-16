@@ -17,6 +17,7 @@ final class MeController extends Controller
             'name' => $user->name,
             'email' => $user->email,
             'timezone' => $user->timezone,
+            'example_data' => $user->example_data_at !== null,
         ]]);
     }
 }

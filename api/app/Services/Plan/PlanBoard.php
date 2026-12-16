@@ -21,18 +21,19 @@ final class PlanBoard
         private readonly LevelService $_levels,
         private readonly AllocationService $_allocations,
         private readonly AllocationRulebook $_rules,
+        private readonly Baseline $_baseline,
     ) {}
 
     /**
      * @param  Collection<int, Account>  $accounts
      * @param  array<int, array{cents: int, mxn: int}>  $balances
      * @param  FreeMoney|null  $free  null in the business ledger
-     * @return array{indicators: array<string, mixed>|null, level: array<string, mixed>|null, allocation: array<string, mixed>|null, allocation_rules: array<string, mixed>|null}
+     * @return array{indicators: array<string, mixed>|null, level: array<string, mixed>|null, allocation: array<string, mixed>|null, allocation_rules: array<string, mixed>|null, baseline: array<string, mixed>|null}
      */
     public function build(Ledger $ledger, ?FreeMoney $free, Collection $accounts, array $balances, CarbonImmutable $today): array
     {
         if ($free === null) {
-            return ['indicators' => null, 'level' => null, 'allocation' => null, 'allocation_rules' => null];
+            return ['indicators' => null, 'level' => null, 'allocation' => null, 'allocation_rules' => null, 'baseline' => null];
         }
         $indicators = $this->_indicators->build($ledger, $accounts, $balances, $today);
 
@@ -42,6 +43,7 @@ final class PlanBoard
             'level' => $this->_levels->evaluate($ledger, $indicators, $balances, $today),
             'allocation' => $this->_allocations->board($ledger, $free),
             'allocation_rules' => $this->_rules->toArray($ledger),
+            'baseline' => $this->_baseline->of($ledger),
         ];
     }
 }

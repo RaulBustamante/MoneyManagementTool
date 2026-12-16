@@ -11,6 +11,7 @@ import { CommitmentSheet } from './CommitmentSheet'
 import { DebtPaymentSheet } from './DebtPaymentSheet'
 import { DebtSheet } from './DebtSheet'
 import { EnvelopeSheet } from './EnvelopeSheet'
+import { EraseExamplesSheet } from './ExampleSheet'
 import { IncomeTaxSheet, RateSheet, TaxesSheet } from './SmallSheets'
 import { MovementSheet } from './MovementSheet'
 import { MovePaydaySheet, PayScheduleSheet, PaydaySheet } from './PaySheets'
@@ -56,5 +57,6 @@ function content(request: SheetRequest): ReactNode {
     case 'businessRecord': return <BusinessRecordSheet mode={request.mode} payment={request.payment} />
     case 'taxes': return <TaxesSheet />
     case 'ownerTransfer': return <OwnerTransferSheet mode={request.mode} />
+    case 'eraseExamples': return <EraseExamplesSheet />
   }
 }

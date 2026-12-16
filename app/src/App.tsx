@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { ConnectionNote } from './components/ConnectionNote'
+import { ExampleNote } from './components/ExampleNote'
 import { Failure, Loading } from './components/Loading'
 import { SideMenu } from './components/SideMenu'
 import { TabBar } from './components/TabBar'
@@ -56,7 +57,7 @@ function Shell() {
 
   // One thing at a time, without the menu: the Foto de hoy and the weekly close.
   if (overview !== null && (path === '/foto' || path === '/cierre')) {
-    return <><main className="app app-focus app-steps"><ConnectionNote />{path === '/foto' ? <Snapshot /> : <WeekClose />}</main><SheetHost /></>
+    return <><main className="app app-focus app-steps"><ExampleNote /><ConnectionNote />{path === '/foto' ? <Snapshot /> : <WeekClose />}</main><SheetHost /></>
   }
 
   return (
@@ -65,7 +66,7 @@ function Shell() {
       <div className="app">
         {isPhone && <TopBar />}
         <main>
-          {overview !== null && <><ConnectionNote /><Screen path={path} /></>}
+          {overview !== null && <><ExampleNote /><ConnectionNote /><Screen path={path} /></>}
           {overview === null && (failure === null ? <Loading /> : <Failure message={failure} onRetry={() => void refresh().catch(() => null)} />)}
         </main>
       </div>

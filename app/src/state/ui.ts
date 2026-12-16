@@ -31,6 +31,7 @@ export type SheetRequest =
   | { kind: 'businessRecord'; mode: 'sale' | 'expense'; payment?: Commitment }
   | { kind: 'taxes' }
   | { kind: 'ownerTransfer'; mode: 'draw' | 'contribute' }
+  | { kind: 'eraseExamples' }
 
 export interface UiState {
   sheet: { id: number; request: SheetRequest; closing: boolean } | null

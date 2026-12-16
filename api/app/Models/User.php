@@ -31,6 +31,7 @@ class User extends Authenticatable
             'daily_reminder' => 'boolean',
             'notices_by_email' => 'boolean',
             'email_verified_at' => 'datetime',
+            'example_data_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
