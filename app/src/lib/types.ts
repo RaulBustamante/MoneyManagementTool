@@ -401,3 +401,57 @@ export interface DebtDetail {
   interest: { days: number; average_cents: number; interest_cents: number; vat_cents: number } | null
   movements: Movement[]
 }
+
+/** NIV-04: the totals of one month of the history. */
+export interface MonthSummary {
+  month: string
+  income_cents: number
+  expenses_cents: number
+  result_cents: number
+  spent_cents: number
+  unplanned_cents: number
+  unplanned_percent: number | null
+  /** Only in the personal ledger. */
+  savings_percent: number | null
+  interest_cents: number
+  debt_cents: number
+  net_worth_cents: number
+}
+
+export interface StatementItem {
+  id: number
+  name: string
+  cents: number
+}
+
+/** EST-01 to EST-03, LIB-05: the numbers of a month (api/app/Services/Statements). */
+export interface Statements {
+  month: string
+  from: Day
+  to: Day
+  is_current: boolean
+  first_month: string | null
+  balance: {
+    on: Day
+    assets: { group: string; cents: number }[]
+    liabilities: { group: string; cents: number }[]
+    assets_cents: number
+    liabilities_cents: number
+    net_worth_cents: number
+    /** What the business is worth; only in the personal ledger. */
+    business_cents: number | null
+    total_cents: number
+  }
+  income_statement: {
+    income: StatementItem[]
+    expenses: StatementItem[]
+    income_cents: number
+    expenses_cents: number
+    result_cents: number
+    spent_cents: number
+    unplanned_cents: number
+  }
+  cash_flow: { opening_cents: number; lines: { type: string; cents: number }[]; closing_cents: number }
+  previous: MonthSummary | null
+  history: MonthSummary[]
+}

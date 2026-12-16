@@ -40,5 +40,6 @@
     "The provided two factor recovery code was invalid.": "Ese código de respaldo no coincide o ya se usó.",
     "The provided password was incorrect.": "La contraseña no coincide.",
     "Example data only goes into an empty account.": "Los datos de ejemplo solo se cargan en una cuenta vacía.",
-    "Only example data is erased this way.": "Solo se pueden borrar así los datos de ejemplo."
+    "Only example data is erased this way.": "Solo se pueden borrar así los datos de ejemplo.",
+    "That month has not started yet.": "Ese mes todavía no empieza."
 }

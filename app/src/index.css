@@ -2049,3 +2049,70 @@ a.btn {
     animation: none !important;
   }
 }
+
+/* Tus números (EST-01 to EST-03, NIV-04). */
+.head-actions {
+  display: flex;
+  margin-top: var(--s4);
+}
+
+.month-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s3);
+  margin-top: var(--s5);
+}
+
+.month-nav strong {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  font-size: var(--fs-title3);
+  text-align: center;
+}
+
+.month-nav .btn {
+  min-height: var(--tap);
+  padding: 0 var(--s4);
+}
+
+.history-scroll {
+  overflow-x: auto;
+}
+
+.history {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-footnote);
+  font-variant-numeric: tabular-nums;
+}
+
+.history th,
+.history td {
+  padding: var(--s3) var(--s2);
+  border-bottom: 1px solid var(--hairline);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.history th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.history td:last-child,
+.history th:last-child {
+  padding-right: 0;
+}
+
+.history thead th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+@media (min-width: 600px) {
+  .month-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}

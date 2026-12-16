@@ -24,6 +24,7 @@ use App\Http\Controllers\Api\PayController;
 use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\Api\RecordController;
 use App\Http\Controllers\Api\ScheduledPaymentController;
+use App\Http\Controllers\Api\StatementController;
 use App\Http\Controllers\Api\TransactionController;
 use App\Http\Controllers\Api\TransferController;
 use App\Http\Controllers\Api\WishItemController;
@@ -52,6 +53,7 @@ Route::middleware(['auth:sanctum', 'two-factor.confirmed', 'throttle:api'])->gro
     // sure every child id is part of that same ledger (NFR-05, TC-033).
     Route::prefix('/ledgers/{ledger}')->middleware(['can:update,ledger', 'replay-safe'])->scopeBindings()->group(function (): void {
         Route::get('/overview', OverviewController::class);
+        Route::get('/statements', StatementController::class);
         Route::patch('/', [LedgerController::class, 'update']);
 
         Route::post('/accounts', [AccountController::class, 'store']);

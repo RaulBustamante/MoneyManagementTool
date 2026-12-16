@@ -33,7 +33,8 @@ export function SideMenu({ path }: { path: string }) {
         <Icon name="plus" small />Registrar<kbd aria-hidden="true">Alt N</kbd>
       </button>
       <nav className="side-links" aria-label="Secciones">
-        {SECTIONS.map((section) => <SideLink key={section.path} {...section} isCurrent={current === section.path} />)}
+        {SECTIONS.map((section) => <SideLink key={section.path} {...section} isCurrent={path !== '/numeros' && current === section.path} />)}
+        <SideLink path="/numeros" label="Números" icon="chart" isCurrent={path === '/numeros'} />
       </nav>
       <div className="side-foot">
         {mark !== null && <span className="offline-pill" role="status">{mark}</span>}

@@ -1,5 +1,6 @@
 import { BudgetLine, CapLine, EnvelopeLine } from '../components/Budget'
 import { Columns } from '../components/Columns'
+import { Icon } from '../components/Icon'
 import { Meter } from '../components/Meter'
 import { Money } from '../components/Money'
 import { ScreenHead, Section } from '../components/ScreenHead'
@@ -89,9 +90,19 @@ function PersonalPlan() {
       <ScreenHead title="Tu plan">
         {weekly > 0 ? <>Tu semana esencial cuesta <strong><Money cents={weekly} /></strong>. Eso se aparta antes de decirte cuánto tienes libre.</> : 'Dile a la app cuánto cuesta tu semana esencial y lo aparta antes de decirte cuánto tienes libre.'}
       </ScreenHead>
+      <NumbersLink />
       <Columns main={main} side={side} />
       <Levels />
     </>
+  )
+}
+
+/** EST-01 to EST-03 live on their own screen, one tap from the plan. */
+function NumbersLink() {
+  return (
+    <div className="head-actions">
+      <button className="btn btn-secondary" type="button" onClick={() => navigate('/numeros')}><Icon name="chart" small />Ver tus números</button>
+    </div>
   )
 }
 
@@ -144,6 +155,7 @@ function BusinessPlan() {
   return (
     <>
       <ScreenHead title="Reglas del negocio">Primero se apartan los impuestos, luego los pagos del mes; lo que queda es lo que te puedes retirar.</ScreenHead>
+      <NumbersLink />
       <Columns
         main={(
           <>

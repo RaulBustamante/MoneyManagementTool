@@ -17,6 +17,22 @@ test('shows the app with example weeks and erases them to start the Foto de hoy'
   await expect(baseline.getByText('$950', { exact: true })).toBeVisible()
   await expect(page.locator('section').filter({ has: page.getByRole('heading', { name: 'Semanas cerradas' }) }).getByText(/^Semana \d+$/)).toHaveCount(4)
 
+  // 5.1: the month as statements, and the months before it.
+  await press(page, 'Ver tus números')
+  await expect(page.getByRole('heading', { name: 'Tus números', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Estado de resultados' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Flujo de efectivo' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Patrimonio al / })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Tu historia' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Mes siguiente' })).toBeDisabled()
+  const previous = page.getByRole('button', { name: 'Mes anterior' })
+  if (await previous.isEnabled()) {
+    await previous.click()
+    await expect(page.getByRole('button', { name: 'Mes siguiente' })).toBeEnabled()
+  }
+  await page.locator('.screen-head').getByRole('button', { name: 'Plan' }).click()
+  await expect(page.getByRole('heading', { name: 'Tu plan' })).toBeVisible()
+
   await note.getByRole('button', { name: 'Borrarlos' }).click()
   await sheet(page).getByRole('button', { name: 'Borrar y empezar mi Foto de hoy' }).click()
   await expect(page.getByRole('heading', { name: 'Empecemos con tu Foto de hoy' })).toBeVisible()

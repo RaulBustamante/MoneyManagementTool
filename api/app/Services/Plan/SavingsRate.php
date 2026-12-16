@@ -23,7 +23,13 @@ final class SavingsRate
     /** Null when nothing came in. It can be negative: that month the reserve was used. */
     public function percent(int $ledgerId, CarbonImmutable $today): ?int
     {
-        $days = [$today->subDays(self::WINDOW_DAYS - 1)->toDateString(), $today->toDateString().' 23:59:59'];
+        return $this->between($ledgerId, $today->subDays(self::WINDOW_DAYS - 1)->toDateString(), $today->toDateString());
+    }
+
+    /** The same share over any span of days, such as a month of the history (NIV-04). */
+    public function between(int $ledgerId, string $from, string $to): ?int
+    {
+        $days = [$from, $to.' 23:59:59'];
         $income = $this->onAssets($ledgerId, $days)
             ->whereIn('t.type', [TransactionType::Income->value, TransactionType::OwnerDraw->value])
             ->where('postings.amount_mxn_cents', '>', 0)->sum('postings.amount_mxn_cents');
